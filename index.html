@@ -4842,7 +4842,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.100.4</div>
+      <div class="ver">גרסה 7.101.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -4926,6 +4926,8 @@ tr.lb-on td{ background-color:#eef5fd !important; }
         <button data-tab="meets"     onclick="gotoTab('meets')">פגישות</button>
         <button data-tab="paylinks"  onclick="gotoTab('paylinks')">קישורי תשלום</button>
         <button data-tab="revreq"    onclick="gotoTab('revreq')">בקשת ביקורת</button>
+        <!-- 7.101.0 — מודל התכנון לאנשי מכירות (רומן, 28/11/2026). לא לשונית: data-tab רק להסתרה לפי crm.planner -->
+        <button data-tab="planner"   onclick="plannerOpen()" title="נפתח בלשונית חדשה — תכנון מול לקוח, בלי מחירים">מודל תכנון</button>
       </div>
     </div>
     <!-- 7.51.0 — מחשבונים (רומן, 31/10/2026: "אולי נפתח כרטיס חדש בתפריט ״מחשבונים״?"): כלים שאינם רשומה אחת.
@@ -4991,7 +4993,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="inve2e-2026-11-28a">גרסה 7.100.4</div>
+    <div class="side-foot" title="plannerlink-2026-11-28a">גרסה 7.101.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6559,11 +6561,17 @@ window.navCanTab = t=>{
   /* 7.53.3 — רומן: "מחשבון סגירה אני רוצה שלא יראו עדיין ... יש שם עוד מה לשפר". crm.closecalc הוא שורש בלי שורות (0 לכולם),
      admin עוקף. כאן ולא ב-TAB_PERM: צריך את שני המפתחות — crm.deals (השער של crm.closing_calc) וגם ההרשאה החדשה. */
   if(t==='calc') return canView('crm.deals') && canView('crm.closecalc');
+  /* 7.101.0 — מודל התכנון (רומן, 28/11/2026: "אל תיתן לאף אחד גישה מלבדי"): crm.planner הוא שורש בלי שורות (0 לכולם), admin עוקף.
+     לא ב-TAB_PERM: זה קישור החוצה ולא מסך */
+  if(t==='planner') return canView('crm.planner');
   const k = TAB_PERM[t];
   return k ? canView(k) : true;
 };
 window.NAV_LAND_ORDER = ['today','tasks','leads','deals','customers','contacts','meets','paylinks','logi','revreq','docs','skus','inv','po','pays','sup','sinv','checks','prc','set','mkt','sana','comm','calc'];
 window.navLanding = ()=> NAV_LAND_ORDER.find(t=>navCanTab(t)) || null;
+/* 7.101.0 — הקישור למודל התכנון: מצב איש מכירות (בלי מחירים ובלי סל). כתובת קבועה — לא מהמסד ולא מהמשתמש */
+const PLANNER_URL = 'https://build.ironfitness.co.il/?mode=sales';
+window.plannerOpen = () => { if(!canView('crm.planner')) return; window.open(PLANNER_URL, '_blank', 'noopener'); };
 window.canView = k => window.pLevel(k) >= 1;
 window.canEdit = k => window.pLevel(k) >= 2;
 
@@ -17368,7 +17376,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'inve2e-2026-11-28a';
+const BUILD_ID = 'plannerlink-2026-11-28a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה

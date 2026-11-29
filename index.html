@@ -4889,7 +4889,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.109.1</div>
+      <div class="ver">גרסה 7.109.2</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5045,7 +5045,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="paunseg-2026-11-29a">גרסה 7.109.1</div>
+    <div class="side-foot" title="chatfix-2026-11-30a">גרסה 7.109.2</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6577,6 +6577,9 @@ setTimeout(()=>{ if(document.getElementById('bootsplash') && !BOOT_BUSY) showLog
 
 function showLogin(msg){
   killSplash();
+  /* 7.109.2 (סקירה) — #chatFl/#chatModal יושבים מחוץ ל-#app, ו-forceRelogin אינו טוען את הדף מחדש: בלי זה הכפתור הצף
+     והחלונית נשארו מעל מסך הכניסה עם השיחות של מי שהתנתק. try — showLogin יכול לרוץ לפני שהמודול נטען. */
+  try{ if(typeof chatStop === 'function') chatStop(); }catch(_e){}
   /* יציאה ממצב "בחירת סיסמה חדשה" — בלי זה, אם afterLogin נכשל אחרי איפוס
      מוצלח, הטופס נשאר בלי שדה דוא"ל ועם כפתור "מעדכן…" תקוע. */
   if(!PW_RECOVERY){
@@ -17713,7 +17716,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'paunseg-2026-11-29a';
+const BUILD_ID = 'chatfix-2026-11-30a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -40159,7 +40162,7 @@ const CHAT_CSS = `
   #chat-wrap .chat-cmp .ghost, #chat-wrap .chat-cmp .btn{ flex:1 1 0; min-height:var(--ctl-h-touch); justify-content:center; }
 }
 `;
-const CHAT = { on:false, uid:null, wired:false, fl:false, dir:[], by:{}, rooms:[], all:false, cur:null, msgs:[], more:false, busy:false, up:[], link:null,
+const CHAT = { on:false, uid:null, wired:false, fl:false, want:null, applied:0, sending:false, draft:{}, poll:null, dir:[], by:{}, rooms:[], all:false, cur:null, msgs:[], more:false, busy:false, up:[], link:null,
                ch:null, hb:null, t:null, pend:false, seq:0, urls:{}, lres:[], lseq:0, lt:null };
 const CHAT_MIME = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif', pdf:'application/pdf',
   doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -40197,6 +40200,8 @@ function chatFlVis(){
   const f = document.getElementById('chatFl'), t = document.getElementById('chatTopBtn'), p = document.getElementById('chatFlPanel');
   if(t) t.classList.toggle('hidden', !CHAT.on);
   if(f){ f.classList.toggle('hidden', !CHAT.on || chatTab()); f.classList.toggle('open', !!CHAT.fl); }
+  /* 7.109.2 (סקירה) — בלשונית התחקות הפס הקבוע בתחתית (.vas-bar, אותו z-index) כיסה את הכפתור. */
+  if(f && VAS){ const vb = document.querySelector('.vas-bar'); f.style.bottom = vb && vb.offsetHeight ? (vb.offsetHeight + 16) + 'px' : ''; }
   if(p) p.classList.toggle('hidden', !CHAT.fl);
   const b = document.getElementById('chatFlBtn'); if(b) b.setAttribute('aria-expanded', CHAT.fl ? 'true' : 'false');
 }
@@ -40297,20 +40302,44 @@ async function chatStart(){
   /* כניסה מחדש בלי טעינת דף (משתמש אחר באותה לשונית): המצב של הקודם לא נשאר על המסך. */
   chatStopHb();
   CHAT.on = true; CHAT.uid = uid; CHAT.rooms = []; CHAT.cur = null; CHAT.msgs = []; CHAT.all = false; CHAT.up = []; CHAT.link = null; CHAT.urls = {};
-  CHAT.fl = false;
+  CHAT.fl = false; CHAT.applied = CHAT.seq; CHAT.draft = {}; CHAT.sending = false;
+  { const ca = document.getElementById('chat-all'); if(ca) ca.checked = false; }   /* 7.109.2 — "כל השיחות" של המשתמש הקודם */
   chatCss(); chatFlVis();
   if(!CHAT.wired){
     CHAT.wired = true;
     try{
-      CHAT.ch = sb.channel('iron-chat').on('broadcast', { event:'msg' }, () => chatOnPing()).subscribe();
+      /* 7.109.2 (סקירה) — כל SUBSCRIBED (גם חיבור מחדש אחרי נפילה) מושך את הרשימה: שידורים שנשלחו בזמן הנפילה אבדו. */
+      CHAT.ch = sb.channel('iron-chat').on('broadcast', { event:'msg' }, () => chatOnPing())
+        .subscribe(st => { if(st === 'SUBSCRIBED' && CHAT.on) chatSync(false); });
     }catch(_e){ CHAT.ch = null; }
-    /* שידור שהתפספס כשהלשונית ברקע אינו משוחזר — בחזרה מושכים מחדש. */
-    document.addEventListener('visibilitychange', () => { if(!document.hidden) chatSync(true); });
+    /* שידור שהתפספס כשהלשונית ברקע אינו משוחזר — בחזרה מושכים מחדש.
+       7.109.2 (סקירה) — ובמעבר לרקע (אפליקציה אחרת, נעילת הטלפון) "כבר לא מולי" מיד: עד כאן הפעימה האחרונה הספיקה
+       כדי שתשובה בתוך 25 השניות הבאות לא תגיע לטלפון. */
+    document.addEventListener('visibilitychange', () => {
+      if(!CHAT.on) return;
+      if(document.hidden){ chatSeen(false); return; }
+      chatSync(true); if(CHAT.cur && chatHere()) chatSeen(true);
+    });
+    window.addEventListener('pagehide', () => { if(CHAT.on) chatSeen(false); });
+    /* רשת ביטחון לשידור: סקירה כל דקה כשהלשונית גלויה (שאילתה אחת קטנה). */
+    CHAT.poll = setInterval(() => { if(CHAT.on && !document.hidden) chatSync(false); }, 60000);
   }
   await chatLoadDir();
   await chatSync(false);
   /* המסך נפתח לפני שהספרייה נטענה (נחיתה על הצ׳אט, או התראה מהטלפון): מציירים שוב עם השמות. */
   if(chatHere()){ chatPaintList(); if(CHAT.cur && CHAT.msgs.length){ chatPaintHead(); chatPaintMsgs(true); } else chatPaintMain(); }
+  /* 7.109.2 (סקירה) — שיחה שהתבקשה לפני שהצ׳אט עלה (לחיצה על push בכניסה קרה: NF.start רץ לפני chatStart). */
+  if(CHAT.on && CHAT.want){ const w = CHAT.want; CHAT.want = null; window.chatOpenRoom(w); }
+}
+/* 7.109.2 (סקירה) — יציאה מהמערכת בלי טעינת דף (showLogin): הכול נסגר ומתרוקן, ותשובה שבדרך אינה מצוירת (seq). */
+function chatStop(){
+  chatStopHb();
+  CHAT.seq++; CHAT.applied = CHAT.seq;
+  CHAT.on = false; CHAT.uid = null; CHAT.fl = false; CHAT.cur = null; CHAT.msgs = []; CHAT.rooms = []; CHAT.dir = []; CHAT.by = {};
+  CHAT.up = []; CHAT.link = null; CHAT.urls = {}; CHAT.draft = {}; CHAT.want = null; CHAT.all = false; CHAT.sending = false; CHAT.busy = false;
+  ['chat-list', 'chat-main'].forEach(id => { const e = document.getElementById(id); if(e) e.innerHTML = ''; });
+  const m = document.getElementById('chatModal'); if(m) m.classList.add('hidden');
+  chatBadge(); chatFlVis();
 }
 /* כל שידור = "משהו זז". מקבצים 350ms ומושכים את הרשימה; אין כאן אמון בתוכן השידור. */
 function chatOnPing(){
@@ -40323,15 +40352,18 @@ async function chatSync(pinged){
   const seq = ++CHAT.seq;
   let rooms;
   try{ rooms = await chatRpc('chat_list', { p_all: !!CHAT.all }); }catch(_e){ return; }
-  if(seq !== CHAT.seq) return;   /* תשובה ישנה — יצאה משיכה חדשה יותר */
+  /* 7.109.2 (סקירה) — רק תשובה ישנה ממה שכבר צויר נזרקת. עד כאן נזרקה כל תשובה שאינה האחרונה שיצאה, ובפעילות רצופה
+     (שידור כל ~350ms מול רשת איטית) אף תשובה לא צוירה. */
+  if(seq < CHAT.applied) return;
+  CHAT.applied = seq;
   CHAT.rooms = Array.isArray(rooms) ? rooms : [];
   chatBadge();
   const here = chatHere();
   if(here) chatPaintList();   /* המונה (chatBadge, שורה למעלה) הוא ה"התראה" במחשב — 7.109.0 */
   if(CHAT.cur){
     const cur = chatRoom(CHAT.cur);
-    if(!cur && CHAT.msgs.length){   /* הוצאתי מהקבוצה / עזבתי */
-      CHAT.cur = null; CHAT.msgs = []; chatStopHb(); if(here){ chatPaintList(); chatPaintMain(); }
+    if(!cur){   /* הוצאתי מהקבוצה / עזבתי — 7.109.2: גם בחדר בלי הודעות, והטיוטה נזרקת */
+      chatDropDraft(); CHAT.cur = null; CHAT.msgs = []; chatStopHb(); if(here){ chatPaintList(); chatPaintMain(); }
     } else if(cur && here){
       const last = CHAT.msgs.length ? CHAT.msgs[CHAT.msgs.length - 1].id : 0;
       if((Number(cur.last_msg_id) || 0) > last) await chatPull(false); else chatPaintHead();
@@ -40398,6 +40430,7 @@ function chatPaintCmp(){
     + 'accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.mp4,.mov,.webm" onchange="chatAttach(this)">קובץ</label>'
     + '<button type="button" class="ghost" onclick="chatLinkPick()" title="קישור לליד, הזמנה, קריאת שירות…">קישור לרשומה</button>'
     + '<button type="button" class="btn" id="chat-send" onclick="chatSend()">שליחה</button></div>';
+  { const ti = document.getElementById('chat-in'), d = CHAT.draft[CHAT.cur]; if(ti && d){ ti.value = d; window.chatGrow(ti); } }
   chatPaintAtt();
 }
 function chatPaintAtt(){
@@ -40468,6 +40501,10 @@ window.chatFileOpen = async function(path, name, isImg){
 };
 window.chatOpenRoom = function(id){
   if(!CHAT_UUID.test(String(id || ''))) return;
+  /* 7.109.2 (סקירה) — nfGo עוטף ב-goCard, שמדליק CARD_NAV בלי כרטיס שיצרוך אותו. */
+  try{ if(typeof CARD_NAV !== 'undefined') CARD_NAV = false; }catch(_e){}
+  if(!CHAT.on){ CHAT.want = id; return; }   /* הצ׳אט עוד לא עלה — chatStart יפתח */
+  if(CHAT.sending && CHAT.cur && CHAT.cur !== id){ toast('ההודעה עוד נשלחת — רגע'); return; }
   if(CHAT.cur && CHAT.cur !== id){ chatSeen(false); chatDropDraft(); }
   if(CHAT.cur !== id){ CHAT.cur = id; CHAT.msgs = []; CHAT.more = false; }
   /* 7.109.0 — לא במסך המלא ⇒ החלונית הצפה (התראה מהטלפון, קישור) ולא מעבר מסך. chatFloat מצייר וממקד. */
@@ -40477,7 +40514,7 @@ window.chatOpenRoom = function(id){
 async function chatFocusRoom(){
   const id = CHAT.cur; if(!id) return;
   await chatPull(true);
-  if(CHAT.cur !== id) return;
+  if(CHAT.cur !== id || !chatHere()) return;   /* 7.109.2 — החלונית נסגרה בינתיים: בלי פעימה */
   chatStartHb();
   const inp = document.getElementById('chat-in');
   if(inp && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)){ try{ inp.focus(); }catch(_e){} }
@@ -40496,7 +40533,12 @@ async function chatPull(first){
   if(last === null){ CHAT.msgs = rows; CHAT.more = rows.length >= CHAT_PAGE; }
   else if(rows.length >= CHAT_PAGE){ return chatPull(true); }   /* פער של עמוד שלם — טעינה מחדש במקום חור */
   else { const have = {}; CHAT.msgs.forEach(m => { have[m.id] = 1; }); rows.forEach(m => { if(!have[m.id]) CHAT.msgs.push(m); }); }
-  chatPaintMsgs(true);
+  /* 7.109.2 (סקירה) — לתחתית רק כשכבר בתחתית, בפתיחה, או כשההודעה שלי; אחרת נשארים באותה נקודה. */
+  const box = document.getElementById('chat-msgs');
+  const near = last === null || !box || (box.scrollHeight - box.clientHeight - box.scrollTop) < 80 || rows.some(m => ME && m.sender_id === ME.id);
+  const st = box ? box.scrollTop : 0;
+  chatPaintMsgs(near);
+  if(!near){ const b2 = document.getElementById('chat-msgs'); if(b2) b2.scrollTop = st; }
   chatSeen(true);
 }
 window.chatOlder = async function(){
@@ -40524,7 +40566,7 @@ function chatSeen(viewing){
 }
 function chatStartHb(){
   chatStopHb();
-  CHAT.hb = setInterval(() => { if(CHAT.cur && chatHere() && !document.hidden) chatSeen(true); }, CHAT_HB_MS);
+  CHAT.hb = setInterval(() => { if(CHAT.cur && chatHere() && !document.hidden){ chatSeen(true); chatSync(false); } }, CHAT_HB_MS);
 }
 function chatStopHb(){ if(CHAT.hb){ clearInterval(CHAT.hb); CHAT.hb = null; } }
 /* יציאה מהמסך (gotoTab לכל לשונית אחרת). */
@@ -40534,6 +40576,7 @@ function chatBlur(){
   chatStopHb(); chatSeen(false);
 }
 window.chatBack = function(){
+  if(CHAT.sending){ toast('ההודעה עוד נשלחת — רגע'); return; }   /* 7.109.2 */
   chatSeen(false); chatStopHb(); chatDropDraft();
   CHAT.cur = null; CHAT.msgs = [];
   chatPaintList(); chatPaintMain();
@@ -40541,6 +40584,7 @@ window.chatBack = function(){
 /* שדה הכתיבה גדל עם הטקסט עד 140px (התקרה ב-CSS), ומתכווץ חזרה אחרי שליחה. */
 window.chatGrow = function(el){
   if(!el) return;
+  if(el.id === 'chat-in' && CHAT.cur) CHAT.draft[CHAT.cur] = el.value;   /* 7.109.2 — שורד ציור מחדש */
   el.style.height = 'auto';
   el.style.height = Math.min(el.scrollHeight + 2, 140) + 'px';
 };
@@ -40551,18 +40595,23 @@ window.chatKey = function(ev){
   ev.preventDefault(); window.chatSend();
 };
 window.chatSend = async function(){
+  /* 7.109.2 (סקירה) — CHAT.sending נפרד מ-CHAT.busy: טעינת "הודעות קודמות" או שמירת קבוצה כבר אינן חוסמות שליחה בשקט,
+     והחלפת חדר נחסמת בזמן שליחה (chatOpenRoom/chatBack) — אחרת chatDropDraft מחק את הקבצים שבדרך לשרת. */
   const id = CHAT.cur, inp = document.getElementById('chat-in');
-  if(!id || CHAT.busy || !chatCanSend()) return;
+  if(!id || CHAT.sending || !chatCanSend()) return;
   if(CHAT.up.some(x => x.busy)){ toast('ממתין לסיום העלאת הקבצים'); return; }
   const body = String((inp && inp.value) || '').trim();
   const files = CHAT.up.filter(x => x.room === id).map(x => ({ path:x.path, name:x.name }));
   const lk = CHAT.link;
   if(!body && !files.length && !lk) return;
-  CHAT.busy = true;
+  CHAT.sending = true;
   const btn = document.getElementById('chat-send'); if(btn) btn.disabled = true;
   try{
     await chatRpc('chat_send', { p_room:id, p_body:body, p_files:files,
       p_linked_type: lk ? lk.type : null, p_linked_id: lk ? lk.id : null, p_linked_label: lk ? lk.label : null });
+    delete CHAT.draft[id];
+    const sent = {}; files.forEach(f => { sent[f.path] = 1; });
+    chatOrphan(CHAT.up.filter(x => !x.busy && !sent[x.path]).map(x => x.path));   /* שאריות שלא שייכות לחדר */
     if(CHAT.cur === id){
       if(inp){ inp.value = ''; window.chatGrow(inp); }
       CHAT.up = []; CHAT.link = null; chatPaintAtt();
@@ -40571,7 +40620,7 @@ window.chatSend = async function(){
     chatSync(false);
   }catch(e){ toast('ההודעה לא נשלחה: ' + chatErr(e), 'err'); }
   finally{
-    CHAT.busy = false;
+    CHAT.sending = false;
     const b = document.getElementById('chat-send'); if(b) b.disabled = false;
     if(inp && CHAT.cur === id && inp.isConnected){ try{ inp.focus(); }catch(_e){} }
   }
@@ -40580,6 +40629,7 @@ window.chatAttach = async function(inp){
   const files = Array.from((inp && inp.files) || []); if(inp) inp.value = '';
   const id = CHAT.cur; if(!id || !files.length || !chatCanSend()) return;
   for(const f of files){
+    if(CHAT.cur !== id || !CHAT.on) break;   /* 7.109.2 (סקירה) — החדר התחלף: שאר הקבצים לא עולים */
     if(CHAT.up.length >= CHAT_MAX_FILES){ toast('עד ' + CHAT_MAX_FILES + ' קבצים בהודעה', 'err'); break; }
     const ext = (String(f.name || '').split('.').pop() || '').toLowerCase();
     if(!CHAT_MIME[ext]){ toast('סוג הקובץ ' + (f.name || '') + ' אינו נתמך', 'err'); continue; }
@@ -40590,6 +40640,8 @@ window.chatAttach = async function(inp){
       const up = await sb.storage.from('chat').upload(it.path, f, { contentType: CHAT_MIME[ext], upsert:false });
       if(up.error) throw up.error;
       it.busy = false;
+      /* 7.109.2 (סקירה) — הטיוטה נזרקה בזמן ההעלאה (החלפת חדר, יציאה): הקובץ יתום ונמחק מיד. */
+      if(CHAT.cur !== id || CHAT.up.indexOf(it) < 0){ CHAT.up = CHAT.up.filter(x => x !== it); chatOrphan([it.path]); break; }
     }catch(e){
       CHAT.up = CHAT.up.filter(x => x !== it);
       toast('העלאת ' + it.name + ' נכשלה: ' + chatErr(e), 'err');

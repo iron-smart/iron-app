@@ -9,7 +9,16 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="https://app.ironfitness.co.il/assets/icon-192.png">
 <!--
-  pay.html v6 — דף התשלום ללקוח (13/11/2026). נפרס מ-core.app_files.pay_view_html (gh-deploy v28).
+  pay.html v7 — דף התשלום ללקוח (30/11/2026). נפרס מ-core.app_files.pay_view_html (gh-deploy v28+).
+  v7 (30/11/2026, רומן: "האפל פיי לא עובד לי באתר ובcrm … ומה עם ה crm?"): **Apple Pay — כבוי עד שהדומיין נרשם בטרנזילה.**
+     🔴 נמדד: הכפתור "שלם עם Apple Pay" בטופס של טרנזילה אינו משלם בעצמו — הוא שולח postMessage לדף המארח, והדף המארח
+        פותח את ApplePaySession עם הדומיין שלו. בלי הסקריפט של טרנזילה כאן הלחיצה לא עשתה דבר (v6).
+     · APPLE = ApplePaySession במכשיר + (apple:true מ-pay-go, לפי ord.settings.pay_apple_pay — או apple=1 בכתובת, לבדיקה).
+       אז נטענים jQuery (SRI) ו-tranzilanapple_v4.js, ו-ap=1 נוסף לכתובת הטופס (pay-go v10 ⇒ apple_pay=1 + return_target=_self).
+     · שומר הודעות לפני הסקריפט: רק apple_pay_transaction מהטופס שלנו מגיע אליו (הסקריפט אינו בודק method).
+     · TOPNAV: כפתור "תשלום ב-Apple Pay" ⇒ הטופס המוטמע (nav=apple). בדף המלא של טרנזילה Apple Pay אינו יכול לעבוד.
+     ⚠️ בלי APPLE הדף מתנהג כמו v6.
+  v6 — 13/11/2026.
   v6 (13/11/2026, רומן: "עדיין חווה את זה לפעמים… זה משגע אותנו" · "כן, תבנה"): **כרטיס אשראי באייפון ובדפדפן פנימי — דף מלא, לא iframe.**
      🔴 נמדד 29/10–12/11 (סטטוס ה-3DS מטרנזילה × המכשיר): אימות בנק עם קוד הושלם 5 פעמים, כולן במחשב או בכרום באנדרואיד;
         באייפון ובדפדפן של וואטסאפ — אפס, וכל קודי 930/931 הגיעו משם. הטופס מוטמע כ-iframe חוצה-אתר, שם WebKit ו-WebView
@@ -266,6 +275,12 @@
   var navQ = String(q.get('nav') || '');
   var TOPNAV = navQ === 'top' || (navQ !== 'frame' && (IOS || INAPP));
   var CARD_LBL = 'תשלום בכרטיס אשראי';
+  /* v7 — Apple Pay. HAS_AP: המכשיר והדפדפן תומכים. APPLE נקבע ב-showPay (צריך את apple מהשרת). apple=1 / apple=0 בכתובת כופים. */
+  var TZ_ORIGIN = 'https://directng.tranzila.com';
+  var apQ = String(q.get('apple') || '');
+  var HAS_AP = false;
+  try { HAS_AP = !!window.ApplePaySession && window.ApplePaySession.canMakePayments() !== false; } catch(_e){ HAS_AP = false; }
+  var APPLE = false, apState = 0, formMode = '';
   var cur = null, hsAt = 0, tickT = null, pollT = null, verT = null, formOpen = false;
   var pageUrl = function(tok, st){ return location.origin + location.pathname + '?t=' + encodeURIComponent(tok) + '&s=' + encodeURIComponent(st) + (embed ? '&embed=1' : ''); };
   var postUp = function(msg){ if(!inFrame) return; try { window.parent.postMessage(msg, location.origin); } catch(_e){} };
@@ -324,7 +339,9 @@
 
   /* v2 — קישור פעיל: הסכום, כפתור, ורק אחרי הלחיצה הטופס (והשעון). */
   function showPay(o){
-    cur = o; formOpen = false;
+    cur = o; formOpen = false; formMode = '';
+    APPLE = HAS_AP && apQ !== '0' && (o.apple === true || apQ === '1');
+    if(APPLE) loadApple();
     document.body.classList.remove('st');
     var f = o.facts || {}, max = Math.max(1, Math.floor(Number(f.installments) || 1));
     if(!(instK >= 1 && instK <= max)) instK = max;   /* ברירת המחדל: הפריסה שסוכמה בהצעה; הלקוח יכול לבחור פחות */
@@ -342,10 +359,11 @@
       + factsHtml(o, 'pay', sel)
       + '<div class="cta">' + (TOPNAV
           ? '<button type="button" class="b p big" id="goBtn">' + CARD_LBL + '</button>'
+            + (APPLE ? '<button type="button" class="b g" id="apBtn">תשלום ב-Apple Pay</button>' : '')
             + '<button type="button" class="b g" id="bitBtn">תשלום ב-Bit</button>'
             + '<p class="secure">הסליקה באמצעות טרנזילה</p>'
           : '<button type="button" class="b p big" id="goBtn">המשך לתשלום</button>'
-            + '<p class="secure">בכרטיס אשראי או ב-Bit · הסליקה באמצעות טרנזילה</p>') + '</div>'
+            + '<p class="secure">' + (APPLE ? 'בכרטיס אשראי, ב-Bit או ב-Apple Pay' : 'בכרטיס אשראי או ב-Bit') + ' · הסליקה באמצעות טרנזילה</p>') + '</div>'
       + '<div class="warn" id="warn" role="status"></div>'
       + '<div class="frwrap" id="frwrap" hidden></div>'
       + '<div class="since" id="since"></div>'
@@ -353,7 +371,9 @@
     document.title = (o.title || 'תשלום') + ' — איירון פיטנס';
     document.getElementById('goBtn').addEventListener('click', TOPNAV ? goTop : openForm);
     var bitEl = document.getElementById('bitBtn');
-    if(bitEl) bitEl.addEventListener('click', openForm);
+    if(bitEl) bitEl.addEventListener('click', function(){ formMode = 'bit'; openForm(); });
+    var apEl = document.getElementById('apBtn');
+    if(apEl) apEl.addEventListener('click', function(){ formMode = 'apple'; openForm(); });
     var selEl = document.getElementById('instSel');
     if(selEl) selEl.addEventListener('change', function(){
       instK = Math.max(1, Math.min(max, parseInt(this.value, 10) || 1));
@@ -386,18 +406,47 @@
   }
   /* חזרה ב"אחורה" מהדף של טרנזילה (bfcache): הכפתור משתחרר, והדף בודק מיד אם התשלום נקלט בינתיים. */
   window.addEventListener('pageshow', function(e){ if(e && e.persisted){ goReset(); if(cur) poll(); } });
+  /* v7 — Apple Pay: הטופס של טרנזילה שולח לדף הזה apple_pay_transaction, והסקריפט שלה (tranzilanapple_v4.js) פותח כאן את
+     ApplePaySession ומחזיר לטופס את התוצאה. apState: 0 לא נטען · 1 בטעינה · 2 מוכן · -1 נכשל (אז הכפתור בטופס לא יעשה דבר, כמו v6).
+     🔴 השומר נרשם **לפני** הסקריפט ולכן רץ לפניו: הסקריפט אינו בודק method, והודעת iframe_height ממסך ה-Bit הייתה גורמת לו
+        לפתוח תשלום בלי סכום, להיכשל ולהחזיר 'fail' לטופס ⇒ דף "לא אושר". עובר רק apple_pay_transaction מה-iframe שלנו. */
+  function loadApple(){
+    if(apState) return;
+    apState = 1;
+    window.addEventListener('message', function(e){
+      if(e.origin !== TZ_ORIGIN) return;
+      var d = e.data, fr = document.getElementById('payfr');
+      var ok = !!(d && typeof d === 'object' && d.method === 'apple_pay_transaction' && d.data && typeof d.data === 'object'
+        && fr && e.source && e.source === fr.contentWindow);
+      if(!ok) e.stopImmediatePropagation();
+    });
+    var add = function(src, integrity, done){
+      var el = document.createElement('script');
+      el.src = src; el.async = true;
+      if(integrity){ el.integrity = integrity; el.crossOrigin = 'anonymous'; }
+      el.onload = done; el.onerror = function(){ apState = -1; };
+      document.head.appendChild(el);
+    };
+    add('https://code.jquery.com/jquery-3.6.0.min.js', 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=', function(){
+      try { window.$n = window.jQuery.noConflict(true); } catch(_e){ apState = -1; return; }
+      add(TZ_ORIGIN + '/assets/js/tranzilanapple_v4.js', '', function(){ apState = 2; });
+    });
+  }
   function openForm(){
     if(!goOk()) return;
     var wrap = document.getElementById('frwrap'), btn = document.getElementById('goBtn'), bitB = document.getElementById('bitBtn');
+    var apB = document.getElementById('apBtn'), apMode = TOPNAV && APPLE && formMode === 'apple';   /* v7 */
     wrap.hidden = false;
-    wrap.innerHTML = '<div class="bitnote">' + svg('info') + '<span>' + (TOPNAV
+    wrap.innerHTML = '<div class="bitnote">' + svg('info') + '<span>' + (apMode
+        ? 'בטופס שלמטה לחצו על "שלם עם Apple Pay" ואשרו במכשיר. אחרי האישור הדף הזה יתעדכן לבד.'
+        : TOPNAV
         ? 'בטופס שלמטה בחרו ב-Bit. אחרי האישור באפליקציה הדף הזה יתעדכן לבד תוך כמה שניות.'
         : 'משלמים ב-Bit? אחרי האישור באפליקציה הדף הזה יתעדכן לבד תוך כמה שניות.') + '</span></div>'
-      + '<iframe class="payfr" id="payfr" allow="payment" title="תשלום מאובטח — טרנזילה" src="' + esc(goUrl() + (TOPNAV ? '&nav=bit' : '') + '&n=' + Date.now()) + '"></iframe>'
+      + '<iframe class="payfr" id="payfr" allow="payment" allowpaymentrequest="true" title="תשלום מאובטח — טרנזילה" src="' + esc(goUrl() + (TOPNAV ? (apMode ? '&nav=apple' : '&nav=bit') : '') + (APPLE ? '&ap=1' : '') + '&n=' + Date.now()) + '"></iframe>'
       + '<div class="cover" id="cover"></div>'
       + '<p class="fallback">הטופס אינו מוצג? <a id="popout" href="' + esc(goUrl()) + '" target="_blank" rel="noopener">לפתיחת התשלום בחלון נפרד</a></p>';
     /* v6 — במצב TOPNAV כפתור הכרטיס נשאר מעל הטופס (כרטיס משלמים רק בדף המלא); נעלם רק כפתור ה-Bit שנלחץ. */
-    if(TOPNAV){ if(bitB) bitB.style.display = 'none'; } else if(btn) btn.style.display = 'none';
+    if(TOPNAV){ if(bitB) bitB.style.display = 'none'; if(apB) apB.style.display = 'none'; } else if(btn) btn.style.display = 'none';
     var se = document.getElementById('instSel'), hint = document.getElementById('instHint');
     if(se) se.disabled = true;      /* הטופס נפתח עם הפריסה הזו; שינוי עכשיו = DCdisable חדש = סיכון חיוב כפול */
     if(hint) hint.hidden = false;

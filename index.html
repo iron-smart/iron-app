@@ -2517,6 +2517,17 @@
   .plc-off .plc-img{ opacity:.45; }
   .plc-gh{ padding:var(--sp-2) var(--sp-4); font-size:var(--fs-xs); font-weight:800; color:var(--ink-3); background:var(--bg-subtle); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); }
   .pla-add .pla-in{ flex:1 1 150px; min-width:0; }
+  /* 7.111.1 plaretail: רשימת לקוחות הריטייל — בתוך הכרטיס מתחת לשורת ההוספה (.st-card חותך שכבה צפה), אריחים לפי הרוחב */
+  #pla-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(14rem, 1fr)); gap:var(--sp-1h); max-height:18rem; overflow:auto;
+    padding:var(--sp-2) var(--sp-4) var(--sp-3); background:var(--bg-subtle); border-bottom:1px solid var(--line-soft); }
+  #pla-list[hidden]{ display:none; }
+  #pla-list .pla-opt{ appearance:none; display:block; width:100%; box-sizing:border-box; text-align:start; font:inherit; color:inherit; cursor:pointer;
+    background:var(--surface); border:1px solid var(--line-soft); border-radius:var(--r-md); padding:var(--sp-2) var(--sp-2h); }
+  #pla-list .pla-opt:hover, #pla-list .pla-opt[aria-selected="true"]{ border-color:var(--navy); }
+  #pla-list .pla-opt:focus-visible{ outline:none; box-shadow:var(--sh-focus); }
+  #pla-list .pla-opt b{ display:block; font-size:var(--fs-sm); font-weight:700; color:var(--ink-1); }
+  #pla-list .pla-opt small{ display:block; font-size:var(--fs-xs); color:var(--ink-3); }
+  #pla-list .pla-empty{ grid-column:1 / -1; font-size:var(--fs-xs); color:var(--ink-3); }
   .pla-off .st-l > b{ color:var(--ink-3); }
   .plc-sum{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-2h) var(--sp-4); font-size:var(--fs-sm); color:var(--ink-2); flex-wrap:wrap; }
   /* plccompact (30/11/2026): כל קבוצה גריד של אריחים — כמה בשורה לפי הרוחב, במקום שורה ברוחב מלא לכל פריט */
@@ -4909,7 +4920,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.110.0</div>
+      <div class="ver">גרסה 7.111.1</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5065,7 +5076,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="chatava-2026-11-30a">גרסה 7.110.0</div>
+    <div class="side-foot" title="plaretail-2026-11-30a">גרסה 7.111.1</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6677,6 +6688,8 @@ window.navCanTab = t=>{
   /* 7.101.0 — מודל התכנון (רומן, 28/11/2026: "אל תיתן לאף אחד גישה מלבדי"): crm.planner הוא שורש בלי שורות (0 לכולם), admin עוקף.
      לא ב-TAB_PERM: זה קישור החוצה ולא מסך */
   if(t==='planner') return canView('crm.planner');
+  /* 7.111.0 — prc.print (שורש, בלי ירושה) פותח את המסך במצב "הדפסה בלבד" — ראו ppOpen */
+  if(t==='prc' && canView('prc.print')) return true;
   const k = TAB_PERM[t];
   return k ? canView(k) : true;
 };
@@ -17736,7 +17749,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'chatava-2026-11-30a';
+const BUILD_ID = 'plaretail-2026-11-30a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -17779,6 +17792,8 @@ const PV_CSS = `
 #tab-prc .pv-chip .pv-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; flex:none }
 #tab-prc .pv-chip:hover{ background:var(--bg-muted) }
 #tab-prc .pv-chip.on{ color:var(--dark); font-weight:600 }
+#tab-prc .pv-pp-chips{ display:flex; flex-wrap:wrap; gap:var(--sp-1h) }
+#tab-prc .pv-pp-u{ align-items:flex-start }
 #tab-prc .pv-chip.all.on{ background:var(--navy); border-color:var(--navy); color:#fff; font-weight:600 }
 #tab-prc .pv-gtag{ display:inline-block; font-size:var(--fs-sm); line-height:1.15; padding:7px 12px; border-radius:20px; white-space:nowrap; font-weight:700; color:var(--dark) }
 #tab-prc .pv-gtag .pv-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; margin-inline-end:var(--sp-1h); vertical-align:0 }
@@ -18428,11 +18443,14 @@ const prcEdit  = () => { try{ return canEdit('prc.pricing'); }catch(_e){ return 
    (בלוק עצמאי על ord.price_lists, prc.lists). לכן אסור להסתיר את כל הכניסה
    בתפריט לפי prc.pricing בלבד — משתמש עם prc.lists היה מאבד גישה למסך שלו. */
 const prcLists = () => { try{ return canView('prc.lists'); }catch(_e){ return false; } };
+/* 7.111.0 — "הדפסה בלבד": prc.print בלי גישה לתמחור המלא. המסך נטען מ-ord.prc_print_get בלבד,
+   ואף טבלת prc_* (עלויות) אינה נקראת — ה-RLS שלהן נשאר prc.pricing. */
+const prcPrintOnly = () => { try{ return !prcAdmin() && canView('prc.print'); }catch(_e){ return false; } };
 window.prcGate = function(){
   try{
     const n = document.getElementById('nav-prc');
     if(!n) return;
-    n.hidden = !(prcAdmin() || prcLists());
+    n.hidden = !(prcAdmin() || prcLists() || prcPrintOnly());
     const bPrc = n.querySelector('.submenu button[onclick*="gotoTab"]');
     if(bPrc) bPrc.hidden = !prcAdmin();
     const bLst = n.querySelector('.submenu button[onclick*="openPLBrowser"]');
@@ -18440,7 +18458,7 @@ window.prcGate = function(){
   }catch(e){}
 };
 if(typeof window.PRC_VIEW==='undefined' || !PRC_VIEW_ORDER.includes(window.PRC_VIEW)) window.PRC_VIEW='db';
-window.gotoPrc = v => { const av=prcAllowedViews(); if(!av.length) return; window.PRC_VIEW = av.includes(v)? v : av[0]; gotoTab('prc'); };
+window.gotoPrc = v => { const av=prcAllowedViews(); if(!av.length){ if(prcPrintOnly()) gotoTab('prc'); return; } window.PRC_VIEW = av.includes(v)? v : av[0]; gotoTab('prc'); };
 
 /* ---------- מצב ---------- */
 const DATA = { settings:{}, groups:[], matrix:[], products:[], bom:[], overrides:{}, excluded:{} };
@@ -19415,6 +19433,7 @@ PV.qFlush = ()=>{
   qLast = v; renderBody();
 };
 function renderBody(){
+  if(PPO.on){ ppPaint(); return; }
   /* סעיף 13 — שמירת מיקום הגלילה: renderBodyInner בונה מחדש את .pv-tblwrap
      שהיא עצמה אזור הגלילה, ולכן בלי שחזור מפורש המסך קופץ לראש הטבלה. */
   const _w = document.querySelector('#prc-body .pv-tblwrap');
@@ -19433,6 +19452,7 @@ function renderBody(){
   try{ window.scrollTo(_sx, _sy); }catch(_e){}
   edRefresh();
   focusRestore(_f);
+  ppPublishSoon();
 }
 /* איתור שורה לפי data-sku ולא לפי השוואת טקסט בתא — טקסט התא עלול להיות
    קישור, ולהשתנות בכל שינוי עיצוב. */
@@ -20033,7 +20053,13 @@ function plHead(g){
 function plModel(){
   const g = plGrp();
   /* סעיף 14.3 — רכיב פנימי אינו מוצג במחירון ללקוח, גם אם לא הוחרג ידנית. */
-  const rows = filteredProducts().filter(p=>!isPart(p.sku) && finalInc(p.sku,g)!=null && isIncluded(p.sku,g));
+  /* 7.111.0 — שני מקורות לאותו מחירון: המודול (finalInc) או, למשתמש "הדפסה בלבד", התמונה מהשרת (ppRows).
+     כל מה שמתחת — עיגול, הנחה, מחיר אתר, קיבוץ ומיון, ההדפסה והאקסל — משותף, ולכן אי אפשר ששני המסלולים
+     יראו שני מחירים שונים על אותו מק״ט. */
+  const rows = PPO.on ? ppRows() :
+    filteredProducts().filter(p=>!isPart(p.sku) && finalInc(p.sku,g)!=null && isIncluded(p.sku,g))
+      .map(p=>({ sku:p.sku, name:p.name, cat:p.cat, prod:p, img:(p.imgFull||p.img||''),
+                 raw:finalInc(p.sku,g), disc:discOf(p.sku,g), site:()=>sitePrice(p.sku) }));
   const round = plRound;
   /* העיגול חל על המחיר כולל מע״מ — המספר שהלקוח משלם — וה-ex נגזר ממנו.
      עיגול של כל אחד בנפרד היה נותן שתי עמודות שאינן מתיישבות (ex×1.18≠inc),
@@ -20048,7 +20074,7 @@ function plModel(){
   const rnd = v=> (v==null? null : (round<=1? v : Math.ceil(v/round - 1e-9)*round));
   /* עמודת ההנחה מופיעה רק כשיש הנחה כלשהי במחירון הזה — רומן ביקש
      במפורש "הנחה רק במידה ויש במחירון". */
-  const anyDisc = rows.some(p=>discOf(p.sku,g)!=null);
+  const anyDisc = rows.some(p=>p.disc!=null);
   /* 7.76.0 — מחיר האתר הוא sitePrice (ord.inv_items.price_vat — מה שהלקוח רואה היום),
      ולא המחיר שהמודל מחשב ל'אתר': ריטייל נגזר ממחיר הבסיס בפריוריטי, וכך ההנחה
      שמוצגת היא בדיוק 20%/25% שנקבעו, לפני עיגול. */
@@ -20062,17 +20088,188 @@ function plModel(){
     cats: Object.keys(cats).sort((a,b)=>String(a).localeCompare(String(b),'he')).map(k=>({
       name:k,
       items: cats[k].map(p=>{
-        const inc = rnd(finalInc(p.sku,g));
-        const sp = (showBase||showDisc)? sitePrice(p.sku) : null;
+        const inc = rnd(p.raw);
+        const sp = (showBase||showDisc)? p.site() : null;
         const site = (sp>0)? sp : null;
-        return { sku:p.sku, name:p.name, cat:p.cat, prod:p, img:(p.imgFull||p.img||''),
-                 disc:discOf(p.sku,g), inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
+        return { sku:p.sku, name:p.name, cat:p.cat, prod:p.prod, img:p.img,
+                 disc:p.disc, inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
                  site:site, siteEx:(site==null? null : site/(1+vatEff())),
                  siteDisc:((site==null || inc==null)? null : 1 - inc/site) };
       })
     })) };
 }
 PV.plModel = plModel;
+
+/* ===== מחירון להדפסה בלבד (7.111.0 prcprint) =====
+   רומן, 30/11/2026: "תבנה את זה שלא יראו עלויות ושאפשר לבחור שיראה רק סגמנט לבחירה לדוגמא ריטייל".
+   🔴 העלויות אינן מגיעות לדפדפן: במצב הזה אף טבלת prc_* אינה נקראת. השורות מגיעות מ-ord.prc_print_get —
+      מק״ט · שם · קטגוריה · תמונה · מחיר סופי · הנחה · מחיר אתר — ורק במחירונים שב-ord.prc_print_access.
+   המחיר עצמו הוא finalInc שפורסם ממסך התמחור המלא (ppPublish), כך שהמספר זהה למה שמודפס שם. */
+const PPO = { on:false, grp:'', rows:[], groups:[], at:null, vat:null, loading:false, err:null, seq:0 };
+PV.PPO = PPO;
+function ppAtTxt(){
+  if(!PPO.at) return 'המחירים טרם פורסמו ממסך התמחור';
+  try{ return 'המחירים מעודכנים ל-'+new Date(PPO.at).toLocaleString('he-IL',{ day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+  catch(_e){ return ''; }
+}
+function ppRows(){
+  return (PPO.rows||[]).filter(r=>r && r.sku!=null && Number(r.inc)>0).map(r=>{
+    const prod = { sku:String(r.sku), img:String(r.img||''), imgFull:String(r.img_full||'') };
+    const site = (r.site==null || !isFinite(Number(r.site)))? null : Number(r.site);
+    return { sku:prod.sku, name:String(r.name||''), cat:String(r.cat||''), prod:prod, img:(prod.imgFull||prod.img||''),
+             raw:Number(r.inc), disc:(r.disc==null? null : Number(r.disc)), site:()=>site };
+  });
+}
+async function ppOpen(){
+  PPO.on = true;
+  return ppLoad(PPO.grp || null);
+}
+async function ppLoad(g){
+  const my = ++PPO.seq;
+  PPO.loading = true; PPO.err = null;
+  ppPaint();
+  try{
+    const { data, error } = await sb.schema('ord').rpc('prc_print_get', { p_grp: g || null });
+    if(my !== PPO.seq) return;
+    if(error) throw error;
+    const d = data || {};
+    PPO.grp = String(d.grp||'');
+    PPO.groups = Array.isArray(d.groups)? d.groups.filter(x=>x && x.key!=null) : [];
+    PPO.rows = Array.isArray(d.rows)? d.rows : [];
+    PPO.at = d.published_at || null;
+    PPO.vat = (d.vat==null || !isFinite(Number(d.vat)))? null : Number(d.vat);
+    /* המצב הגלובלי שהמחירון המשותף קורא (plGrp · gtag · vatEff). במצב הזה נתוני התמחור אינם טעונים כלל,
+       ולכן אין כאן מה לדרוס. */
+    GROUPS = PPO.groups.map(x=>String(x.key));
+    DATA.groups = PPO.groups.map(x=>({ key:String(x.key), margin:null, desc:'', colour:(x.colour||null) }));
+    plGroup = PPO.grp;
+    S.vat = (PPO.vat==null? 0.18 : PPO.vat); S.vatFloorOn = false;
+  }catch(e){
+    if(my !== PPO.seq) return;
+    PPO.err = e;
+  }finally{
+    if(my === PPO.seq){ PPO.loading = false; ppPaint(); }
+  }
+}
+PV.ppRetry = () => ppLoad(PPO.grp || null);
+function ppPaint(){
+  if(!PPO.on) return;
+  const b = document.getElementById('prc-body'); if(!b) return;
+  const sh = document.querySelector('#tab-prc .pv-shell'); if(sh) sh.style.display = 'none';
+  if(PPO.loading){ b.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)">טוען מחירון…</div>'; return; }
+  if(PPO.err){
+    const msg = (PPO.err && PPO.err.message)? PPO.err.message : String(PPO.err);
+    b.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)"><span style="color:var(--red)">טעינת המחירון נכשלה: '+esc(msg)+'</span> '+
+      '<button class="pv-btn ghost" onclick="prcV13.ppRetry()">נסה שוב</button></div>';
+    return;
+  }
+  renderClient(b);
+}
+
+/* ── פרסום מהמסך המלא ──────────────────────────────────────────────
+   כל מי שרואה את התמחור המלא מפרסם ברקע את המחיר הסופי לכל מחירון, 4 ש׳ אחרי הרינדור האחרון,
+   ורק כשהתוצאה השתנתה (hash — גם השרת אינו כותב על אותו hash). כשל אינו מוצג: זו פעולת רקע,
+   והרינדור הבא ינסה שוב. השורות: [מחירון, מק״ט, finalInc, הנחה|null, מיקום ב-DATA.products]. */
+let ppPubT = null, ppPubLast = '', ppPubBusy = false;
+function ppPublishSoon(){
+  if(PPO.on || !PRC_LOADED) return;
+  try{ if(!canView('prc.pricing')) return; }catch(_e){ return; }
+  clearTimeout(ppPubT);
+  ppPubT = setTimeout(ppPublish, 4000);
+}
+/* אותו סינון של plModel בלי סינוני המסך: לא פעיל בפריוריטי · לא פעיל כאן · רכיב פנימי · מוחרג · אין מחיר */
+function ppSnapRows(){
+  const out = [];
+  const prods = DATA.products.filter(p=>!isErpOff(p.sku) && p.status!=='לא פעיל' && !isPart(p.sku));
+  GROUPS.forEach(g=>{
+    prods.forEach((p,i)=>{
+      if(!isIncluded(p.sku,g)) return;
+      const inc = finalInc(p.sku,g);
+      if(inc==null || !isFinite(inc) || !(inc>0)) return;
+      const d = discOf(p.sku,g);
+      out.push([g, String(p.sku), inc, (d==null? null : d), i]);
+    });
+  });
+  return out;
+}
+function ppHash(s){
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for(let i=0;i<s.length;i++){
+    const k = s.charCodeAt(i);
+    a = Math.imul(a ^ k, 16777619) >>> 0;
+    b = Math.imul(b ^ k, 0x5bd1e995) >>> 0; b = (b ^ (b >>> 13)) >>> 0;
+  }
+  return ('0000000'+a.toString(16)).slice(-8) + ('0000000'+b.toString(16)).slice(-8);
+}
+async function ppPublish(){
+  ppPubT = null;
+  if(PPO.on || !PRC_LOADED || ppPubBusy) return;
+  let rows; try{ rows = ppSnapRows(); }catch(_e){ return; }
+  if(!rows.length) return;
+  const vat = vatEff();
+  const h = ppHash(JSON.stringify(rows)+'|'+vat);
+  if(h === ppPubLast) return;
+  ppPubBusy = true;
+  try{
+    const { error } = await sb.schema('ord').rpc('prc_print_publish', { p_hash:h, p_vat:vat, p_rows:rows });
+    if(!error) ppPubLast = h;
+  }catch(_e){}
+  finally{ ppPubBusy = false; }
+}
+PV.ppPublishNow = ppPublish;
+
+/* ── ניהול: מי מדפיס ואילו מחירונים (הגדרות ומקדמים, canEdit('set.users')) ── */
+let PPA = null;
+const ppaBusy = new Set();
+const ppAccCan = () => { try{ return canEdit('set.users'); }catch(_e){ return false; } };
+function ppAccMount(m){
+  if(!ppAccCan()) return;
+  const d = document.createElement('div');
+  d.className = 'pv-panel'; d.id = 'pv-ppacc'; d.style.marginTop = 'var(--sp-4)';
+  m.appendChild(d);
+  ppAccPaint();
+  if(PPA===null || PPA.err) ppAccLoad();
+}
+async function ppAccLoad(){
+  try{
+    const { data, error } = await sb.schema('ord').rpc('prc_print_access_list');
+    if(error) throw error;
+    PPA = { users:(Array.isArray(data)? data : []).map(u=>({ id:String(u.id), name:String(u.name||''), full:!!u.full,
+                                                              groups:(Array.isArray(u.groups)? u.groups.map(String) : []) })) };
+  }catch(e){ PPA = { err:((e && e.message)? e.message : String(e)) }; }
+  ppAccPaint();
+}
+function ppAccPaint(){
+  const d = document.getElementById('pv-ppacc'); if(!d) return;
+  const head = '<h3>הדפסת מחירון בלבד — בלי עלויות</h3>'+
+    '<div class="pv-hint">עובד שמסומן כאן נכנס לתמחור ורואה רק "ייצוא והדפסה", ורק במחירונים שסימנת. עלויות, מרווחים ומקדמים אינם נשלחים אליו. '+
+    'המחירים שלו מתעדכנים בכל פעם שמישהו עם גישה מלאה פותח את מסך התמחור.</div>';
+  if(PPA===null){ d.innerHTML = head+'<div class="pv-hint">טוען…</div>'; return; }
+  if(PPA.err){ d.innerHTML = head+'<div class="pv-hint" style="color:var(--red)">'+esc(PPA.err)+'</div>'; return; }
+  d.innerHTML = head + PPA.users.map(u=>
+    '<div class="pv-frow pv-pp-u" data-uid="'+esc(u.id)+'"><label>'+esc(u.name)+'</label><div class="pv-pp-chips">'+
+      (u.full? '<span class="pv-hint" style="margin:0">גישה מלאה לתמחור</span>' :
+        GROUPS.map(g=>'<button type="button" class="pv-chip'+(u.groups.indexOf(g)>=0? ' on' : '')+'"'+(ppaBusy.has(u.id)? ' disabled' : '')+
+          ' data-grp="'+esc(g)+'" aria-pressed="'+(u.groups.indexOf(g)>=0)+'" onclick="prcV13.ppAccToggle(\''+q1(u.id)+'\',\''+q1(g)+'\')">'+
+          '<span class="pv-dot" style="background:'+gcol(g)+'"></span>'+esc(g)+'</button>').join(''))+
+    '</div></div>').join('');
+}
+PV.ppAccToggle = async (uid, g) => {
+  if(!PPA || !PPA.users || ppaBusy.has(uid)) return;
+  const u = PPA.users.find(x=>x.id===uid); if(!u || u.full) return;
+  const next = (u.groups.indexOf(g)>=0)? u.groups.filter(x=>x!==g) : u.groups.concat([g]);
+  ppaBusy.add(uid); ppAccPaint();
+  try{
+    const { data, error } = await sb.schema('ord').rpc('prc_print_access_set', { p_user:uid, p_groups:next });
+    if(error) throw error;
+    u.groups = (data && Array.isArray(data.groups))? data.groups.map(String) : next;
+    toast(u.groups.length? (u.name+' — הדפסה: '+u.groups.join(', ')) : (u.name+' — הוסרה הרשאת ההדפסה'));
+  }catch(e){
+    toast('השמירה נכשלה: '+((e && e.message)? e.message : String(e)), 'err');
+  }finally{
+    ppaBusy.delete(uid); ppAccPaint();
+  }
+};
 
 function renderClient(m){
   const M = plModel(), round = plRound;
@@ -20134,7 +20331,8 @@ function renderClient(m){
         '<input type="checkbox" id="pv-pldisc"'+(M.showDisc?' checked':'')+' onchange="prcV13.setShowDisc(this.checked)"> הנחה מהאתר</label>' : '')+
     '<button class="pv-btn" onclick="prcV13.print()">🖨 הדפסה / PDF</button>'+
     '<button class="pv-btn ghost" onclick="prcV13.exportPriceXlsx()">⬇ ייצוא לאקסל</button>'+
-    '<span class="pv-hint" style="margin:0" title="הסינון והחיפוש בסרגל העליון חלים גם כאן — סנן לפני הדפסה.">הסינון למעלה חל גם כאן</span>'+
+    (PPO.on? '<span class="pv-hint" id="pv-pp-at" style="margin:0">'+esc(ppAtTxt())+'</span>' :
+    '<span class="pv-hint" style="margin:0" title="הסינון והחיפוש בסרגל העליון חלים גם כאן — סנן לפני הדפסה.">הסינון למעלה חל גם כאן</span>')+
   '</div>'+
   '<div class="pv-pricelist">'+
     '<div class="pv-doc">'+
@@ -20154,13 +20352,13 @@ PV.setCName = v => {
   if(b){ if(s) b.removeAttribute('hidden'); else b.setAttribute('hidden',''); }
 };
 PV.setRound = v => { plRound = parseFloat(v)||1; renderBody(); };
-PV.setPlGroup = v => { plGroup = v; renderBody(); };
+PV.setPlGroup = v => { plGroup = v; if(PPO.on) return ppLoad(v); renderBody(); };
 /* 7.76.0 — מחירי האתר נטענים בעצלתיים (siteLoad). בלי הטעינה כאן כל עמודת
    "מחיר באתר" הייתה "—" בפתיחה הראשונה, בלי סימן שמשהו חסר. */
 /* 7.92.0 — אותו דפוס בדיוק של setShowBase: טעינה עצלה, וכשל ⇒ התיבה חוזרת לכבויה ולא "—" שקט בכל שורה. */
 PV.setShowDisc = async v => {
   plShowDisc = !!v;
-  if(plShowDisc && !SITE){
+  if(plShowDisc && !SITE && !PPO.on){
     try{ await siteLoad(); }
     catch(_e){ plShowDisc = false; toast('טעינת מחירי האתר נכשלה — נסה שוב'); }
   }
@@ -20168,7 +20366,7 @@ PV.setShowDisc = async v => {
 };
 PV.setShowBase = async v => {
   plShowBase = !!v;
-  if(plShowBase && !SITE){
+  if(plShowBase && !SITE && !PPO.on){
     try{ await siteLoad(); }
     catch(_e){ plShowBase = false; toast('טעינת מחירי האתר נכשלה — נסה שוב'); }
   }
@@ -20658,6 +20856,7 @@ function renderSettings(m){
       (ed? '' : '<div class="pv-hint" style="color:var(--amber)">מצב צפייה בלבד — אין לך הרשאת עריכה.</div>')+
     '</div>'+
   '</div>';
+  ppAccMount(m);
 }
 
 /* ---------- שכבת כתיבה למסד ---------- */
@@ -21809,6 +22008,7 @@ async function importSnapshot(d){
 window.renderPrc = async function(){
   pvInjectCss();
   const b = document.getElementById('prc-body');
+  if(prcPrintOnly()) return ppOpen();
   if(!prcAdmin()){
     if(b) b.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)">אין לך הרשאה לצפות במסך התמחור.</div>';
     const sh=document.querySelector('#tab-prc .pv-shell'); if(sh) sh.style.display='none';
@@ -23863,17 +24063,67 @@ window.plaLoad = async ()=>{
 window.plaHint = ()=>{
   const el = document.getElementById('pla-num'), h = document.getElementById('pla-hint'); if(!el || !h) return;
   const v = el.value.trim(), k = v ? (CUSTS || []).find(x => x && x.priority_id === v) : null;
-  h.textContent = !v ? '' : k ? k.name : 'לא נמצא ברשימת הלקוחות שנטענה — ייבדק בשמירה';
+  h.textContent = !v ? '' : k ? k.name : /\d/.test(v) ? 'לא נמצא ברשימת הלקוחות שנטענה — ייבדק בשמירה' : 'בוחרים לקוח מהרשימה';
 };
+/* ═══ 7.111.1 — plaretail (רומן, 30/11/2026: "תאפשר לבחור לקוחות שמוגדרים ריטייל בחיפוש פה ותעשה מימין לשמאל") ═══════════════════
+   השדה של הלקוח הוא חיפוש: שם או מספר ⇒ לקוחות שסוג הלקוח שלהם "ריטייל" (custSeg — המחירון בפריוריטי, אותו סיווג של מסך הלקוחות).
+   בחירה מכניסה את מספר הלקוח לשדה, ולכן plaSet ו"סיסמה חדשה" לא השתנו. מספר שמוקלד ישירות — לכל לקוח, כמו קודם.
+   🔴 המספר נקרא מ-data-num של הכפתור (dataset), לא משורשר ל-onclick; הכול דרך esc. הרשימה בתוך הכרטיס (.st-card חותך שכבה צפה) */
+let PLA_HI = -1;
+function plaRetail(q){
+  const s = String(q || '').trim().toLowerCase(), has = new Set((PLA.rows || []).map(r => String(r.customer_number || '')));
+  return (CUSTS || []).filter(x => x && x.priority_id != null && custSeg(x) === 'ריטייל'
+      && (!s || String(x.name || '').toLowerCase().includes(s) || String(x.priority_id).toLowerCase().includes(s)))
+    .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'he'))
+    .slice(0, 24).map(x => ({ num:String(x.priority_id).trim(), name:String(x.name || ''), has:has.has(String(x.priority_id).trim()) }));
+}
+function plaListShow(on){
+  const l = document.getElementById('pla-list'), a = document.getElementById('pla-num'); if(!l || !a) return;
+  l.hidden = !on; a.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(!on){ PLA_HI = -1; a.removeAttribute('aria-activedescendant'); }
+}
+window.plaList = ()=>{
+  const l = document.getElementById('pla-list'), a = document.getElementById('pla-num'); if(!l || !a || !canEdit('set.crm')) return;
+  PLA_HI = -1; a.removeAttribute('aria-activedescendant');
+  if(!CPL_BY){   /* הסיווג נטען בעצלתיים (cplEnsure); אחרי כשל אין ניסיון חוזר 30 שניות, ולכן אין כאן לולאה */
+    const wasErr = !!CPL_ERR, p = cplEnsure();
+    l.innerHTML = '<div class="pla-empty">' + (wasErr ? 'סיווג הלקוחות לא נטען. אפשר להקליד מספר לקוח' : 'טוען את סיווג הלקוחות…') + '</div>'; plaListShow(true);
+    if(!wasErr && p && p.then) p.then(()=>{ if(document.activeElement === a) plaList(); });
+    return;
+  }
+  const xs = plaRetail(a.value);
+  l.innerHTML = xs.length ? xs.map((x, i) => `<button type="button" class="pla-opt" role="option" id="pla-o${i}" aria-selected="false" tabindex="-1" data-num="${esc(x.num)}" onmousedown="event.preventDefault()" onclick="plaChoose(this)"><b>${esc(x.name || x.num)}</b><small><bdi dir="ltr">${esc(x.num)}</bdi> · ריטייל${x.has ? ' · כבר יש כניסה' : ''}</small></button>`).join('')
+    : '<div class="pla-empty">' + (a.value.trim() ? 'אין לקוח ריטייל שמתאים לחיפוש. אפשר להקליד מספר לקוח' : 'אין לקוחות שמוגדרים ריטייל') + '</div>';
+  plaListShow(true);
+};
+window.plaChoose = btn=>{
+  const a = document.getElementById('pla-num'), p = document.getElementById('pla-pass'), n = btn && btn.dataset ? String(btn.dataset.num || '') : '';
+  if(!a || !n) return;
+  a.value = n; plaHint(); plaListShow(false); if(p) p.focus();
+};
+window.plaKey = ev=>{
+  const l = document.getElementById('pla-list'), a = document.getElementById('pla-num'); if(!l || !a || !ev) return;
+  if(ev.key === 'Escape'){ if(!l.hidden){ ev.preventDefault(); ev.stopPropagation(); plaListShow(false); } return; }
+  if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){
+    ev.preventDefault(); if(l.hidden) plaList();
+    const xs = [...l.querySelectorAll('.pla-opt')]; if(!xs.length) return;
+    PLA_HI = ev.key === 'ArrowDown' ? (PLA_HI + 1) % xs.length : (PLA_HI <= 0 ? xs.length - 1 : PLA_HI - 1);
+    xs.forEach((o, i) => o.setAttribute('aria-selected', i === PLA_HI ? 'true' : 'false'));
+    a.setAttribute('aria-activedescendant', xs[PLA_HI].id); xs[PLA_HI].scrollIntoView({ block:'nearest' }); return;
+  }
+  if(ev.key === 'Enter' && !l.hidden && PLA_HI >= 0){ const o = l.querySelectorAll('.pla-opt')[PLA_HI]; if(o){ ev.preventDefault(); plaChoose(o); } }
+};
+window.plaBlur = ()=>{ setTimeout(()=>{ const a = document.getElementById('pla-num'); if(!a || document.activeElement !== a) plaListShow(false); }, 150); };
 function plaBodyHtml(){
   if(PLA.state === 'idle') setTimeout(plaLoad, 0);
   if(PLA.state === 'idle' || PLA.state === 'loading') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>טוען…</b></div></div></div>`;
   if(PLA.state === 'err') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>${esc(PLA.err)}</b></div><div class="st-c"><button type="button" class="st-save st-go" onclick="plaLoad()">ניסיון נוסף</button></div></div></div>`;
   const ed = canEdit('set.crm');
   const add = ed ? `<div class="st-row st-wide pla-add"><div class="st-l"><b>לקוח חדש, או סיסמה חדשה ללקוח קיים</b><small id="pla-hint"></small></div>
-      <div class="st-c"><input type="text" class="st-txt pla-in" id="pla-num" dir="ltr" placeholder="מספר לקוח" maxlength="20" autocomplete="off" aria-label="מספר לקוח" oninput="plaHint()">
-        <input type="text" class="st-txt pla-in" id="pla-pass" dir="ltr" placeholder="סיסמה, 6 תווים לפחות" maxlength="72" autocomplete="off" aria-label="סיסמה">
-        <button type="button" class="st-save st-go" onclick="plaSet()">שמירה</button></div></div>` : '';
+      <div class="st-c"><input type="text" class="st-txt pla-in" id="pla-num" dir="rtl" placeholder="לקוח ריטייל — חיפוש לפי שם או מספר" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="pla-list" aria-expanded="false" aria-label="לקוח — חיפוש לקוח ריטייל לפי שם או מספר, או מספר לקוח" oninput="plaHint(); plaList()" onfocus="plaList()" onkeydown="plaKey(event)" onblur="plaBlur()">
+        <input type="text" class="st-txt pla-in" id="pla-pass" dir="rtl" placeholder="סיסמה, 6 תווים לפחות" maxlength="72" autocomplete="off" aria-label="סיסמה">
+        <button type="button" class="st-save st-go" onclick="plaSet()">שמירה</button></div></div>
+      <div id="pla-list" role="listbox" aria-label="לקוחות ריטייל" hidden></div>` : '';
   const rows = PLA.rows.map(r => {
     const num = String(r.customer_number || ''), st = !r.active ? 'מושבת' : r.locked ? 'נעול זמנית' : 'פעיל';
     return `<div class="st-row pla-row${r.active ? '' : ' pla-off'}" data-pla="${esc(num)}"><div class="st-l"><b>${esc(r.name || num)}</b><small><bdi dir="ltr">${esc(num)}</bdi> · מחירון ${esc(r.plname || '')} · ${r.last_login_at ? 'כניסה אחרונה ' + esc(fmtDT(r.last_login_at)) : 'עוד לא נכנס'}</small></div>
@@ -23884,7 +24134,7 @@ function plaBodyHtml(){
 function plaNum(btn){ const r = btn && btn.closest ? btn.closest('[data-pla]') : null; return r ? String(r.dataset.pla || '') : ''; }
 window.plaPick = btn=>{
   const n = plaNum(btn), a = document.getElementById('pla-num'), p = document.getElementById('pla-pass'); if(!n || !a || !p) return;
-  a.value = n; plaHint(); p.value = ''; p.focus();
+  a.value = n; plaHint(); plaListShow(false); p.value = ''; p.focus();
 };
 async function plaRun(fn, args, okMsg){
   if(PLA.busy || !canEdit('set.crm')) return false;
@@ -23900,6 +24150,7 @@ window.plaSet = async ()=>{
   const a = document.getElementById('pla-num'), p = document.getElementById('pla-pass'); if(!a || !p) return;
   const num = a.value.trim(), pass = p.value;
   if(!num){ toast('חסר מספר לקוח', 'err'); a.focus(); return; }
+  if(!/\d/.test(num) && !(CUSTS || []).some(x => x && x.priority_id === num)){ toast('בוחרים לקוח מהרשימה, או מקלידים מספר לקוח', 'err'); a.focus(); return; }   /* 7.111.1 */
   if(pass.length < 6){ toast('סיסמה: 6 תווים לפחות', 'err'); p.focus(); return; }
   await plaRun('planner_login_set', { p_customer:num, p_password:pass }, d => 'נשמר: ' + ((d && d.name) || num) + '. הסיסמה לא תוצג שוב');
 };

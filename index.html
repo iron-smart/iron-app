@@ -4920,7 +4920,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.111.1</div>
+      <div class="ver">גרסה 7.111.2</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5076,7 +5076,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="plaretail-2026-11-30a">גרסה 7.111.1</div>
+    <div class="side-foot" title="prcprintfix-2026-11-30a">גרסה 7.111.2</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -17749,7 +17749,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'plaretail-2026-11-30a';
+const BUILD_ID = 'prcprintfix-2026-11-30a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18656,6 +18656,10 @@ async function prcLoad(force){
   prcLoading = true;
   try{
     const o = sb.schema('ord');
+    /* 7.111.2 — גרסת נתוני התמחור **לפני** הטעינה (ord.prc_print_ver), בנפרד ולא בתוך ה-Promise.all: גרסה שנקראת
+       אחרי הנתונים עלולה להיות חדשה מהם. הפרסום למחירון ההדפסה נדחה בשרת אם מישהו אחר שינה משהו מאז. */
+    let _ppv = null;
+    try{ const _r = await o.rpc('prc_print_ver'); if(_r && !_r.error && _r.data!=null && isFinite(Number(_r.data))) _ppv = Number(_r.data); }catch(_e){}
     const [it, bm, st, gr, mx, ov, ex, tr, dc, pt, ia] = await Promise.all([
       o.from('prc_item_ext').select('partname,name,cat,sub,source,cost_usd,cost_ils,load_override,prc_status,notes,img,img_full,sort,v13_updated,item_role,reviewed_at,reviewed_by,changed_prc_at,changed_prc_by,changed_site_at,changed_site_by,mfg_qty,price_updated_on').order('sort',{ascending:true}).limit(5000),
       o.from('prc_bom').select('parent,child,qty').limit(5000),
@@ -18673,6 +18677,7 @@ async function prcLoad(force){
     ]);
     const bad = [it,bm,st,gr,mx,ov,ex,tr,dc].find(r=>r && r.error);
     if(bad) throw bad.error;
+    ppVer = _ppv; ppStale = false;
 
     const s = st.data || {};
     DATA.settings = S = {
@@ -20105,11 +20110,12 @@ PV.plModel = plModel;
    🔴 העלויות אינן מגיעות לדפדפן: במצב הזה אף טבלת prc_* אינה נקראת. השורות מגיעות מ-ord.prc_print_get —
       מק״ט · שם · קטגוריה · תמונה · מחיר סופי · הנחה · מחיר אתר — ורק במחירונים שב-ord.prc_print_access.
    המחיר עצמו הוא finalInc שפורסם ממסך התמחור המלא (ppPublish), כך שהמספר זהה למה שמודפס שם. */
-const PPO = { on:false, grp:'', rows:[], groups:[], at:null, vat:null, loading:false, err:null, seq:0 };
+const PPO = { on:false, grp:'', rows:[], groups:[], at:null, vat:null, stale:false, loading:false, err:null, seq:0 };
 PV.PPO = PPO;
 function ppAtTxt(){
   if(!PPO.at) return 'המחירים טרם פורסמו ממסך התמחור';
-  try{ return 'המחירים מעודכנים ל-'+new Date(PPO.at).toLocaleString('he-IL',{ day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+  const _st = PPO.stale? ' · ייתכן שיש מחירים חדשים יותר — הם יתעדכנו כשמנהל התמחור יפתח את מסך התמחור' : '';
+  try{ return 'המחירים מעודכנים ל-'+new Date(PPO.at).toLocaleString('he-IL',{ day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })+_st; }
   catch(_e){ return ''; }
 }
 function ppRows(){
@@ -20138,6 +20144,7 @@ async function ppLoad(g){
     PPO.rows = Array.isArray(d.rows)? d.rows : [];
     PPO.at = d.published_at || null;
     PPO.vat = (d.vat==null || !isFinite(Number(d.vat)))? null : Number(d.vat);
+    PPO.stale = (d.stale === true);
     /* המצב הגלובלי שהמחירון המשותף קורא (plGrp · gtag · vatEff). במצב הזה נתוני התמחור אינם טעונים כלל,
        ולכן אין כאן מה לדרוס. */
     GROUPS = PPO.groups.map(x=>String(x.key));
@@ -20171,9 +20178,13 @@ function ppPaint(){
    ורק כשהתוצאה השתנתה (hash — גם השרת אינו כותב על אותו hash). כשל אינו מוצג: זו פעולת רקע,
    והרינדור הבא ינסה שוב. השורות: [מחירון, מק״ט, finalInc, הנחה|null, מיקום ב-DATA.products]. */
 let ppPubT = null, ppPubLast = '', ppPubBusy = false;
+/* 7.111.2 — ppVer: גרסת נתוני התמחור כשהלשונית נטענה (null = לא ידוע ⇒ לא מפרסמים). ppStale: השרת דחה — מישהו אחר
+   שינה את התמחור מאז; לא מפרסמים עוד מהלשונית הזאת עד טעינה מחדש. */
+let ppVer = null, ppStale = false;
+PV.ppReload = () => { try{ location.reload(); }catch(_e){} };
 function ppPublishSoon(){
   if(PPO.on || !PRC_LOADED) return;
-  try{ if(!canView('prc.pricing')) return; }catch(_e){ return; }
+  try{ if(!canEdit('prc.pricing')) return; }catch(_e){ return; }   /* 7.111.2 — כמו השרת: צפייה אינה מפרסמת */
   clearTimeout(ppPubT);
   ppPubT = setTimeout(ppPublish, 4000);
 }
@@ -20203,16 +20214,25 @@ function ppHash(s){
 }
 async function ppPublish(){
   ppPubT = null;
-  if(PPO.on || !PRC_LOADED || ppPubBusy) return;
+  if(PPO.on || !PRC_LOADED || ppPubBusy || ppVer==null || ppStale) return;
   let rows; try{ rows = ppSnapRows(); }catch(_e){ return; }
   if(!rows.length) return;
   const vat = vatEff();
   const h = ppHash(JSON.stringify(rows)+'|'+vat);
-  if(h === ppPubLast) return;
   ppPubBusy = true;
   try{
-    const { error } = await sb.schema('ord').rpc('prc_print_publish', { p_hash:h, p_vat:vat, p_rows:rows });
-    if(!error) ppPubLast = h;
+    const rpc = p => sb.schema('ord').rpc('prc_print_publish', { p_hash:h, p_vat:vat, p_rows:p, p_ver:ppVer });
+    /* קודם נגיעה בלי השורות: hash זהה ⇒ השרת רק מקדם את הגרסה; hash חדש ⇒ need_rows ⇒ שליחה עם השורות */
+    let r = await rpc(null);
+    if(r && !r.error && r.data && r.data.need_rows) r = await rpc(rows);
+    if(!r || r.error) return;
+    const d = r.data || {};
+    if(d.stale){
+      ppStale = true;
+      toast('המחירון להדפסה לא עודכן: מישהו אחר שינה את התמחור מאז שהמסך נטען. רענן את הדף כדי לעדכן אותו.', 'err');
+      return;
+    }
+    if(d.ok) ppPubLast = h;
   }catch(_e){}
   finally{ ppPubBusy = false; }
 }
@@ -20228,7 +20248,7 @@ function ppAccMount(m){
   d.className = 'pv-panel'; d.id = 'pv-ppacc'; d.style.marginTop = 'var(--sp-4)';
   m.appendChild(d);
   ppAccPaint();
-  if(PPA===null || PPA.err) ppAccLoad();
+  ppAccLoad();   /* 7.111.2 — בכל פתיחה: הרשימה נטענה פעם אחת ללשונית, ושינוי מלשונית אחרת לא נראה */
 }
 async function ppAccLoad(){
   try{
@@ -22008,7 +22028,10 @@ async function importSnapshot(d){
 window.renderPrc = async function(){
   pvInjectCss();
   const b = document.getElementById('prc-body');
-  if(prcPrintOnly()) return ppOpen();
+  /* 7.111.2 — החלפת משתמש באותה לשונית (forceRelogin אינו טוען את הדף): עלויות של משתמש קודם אינן נשארות בזיכרון
+     של משתמש הדפסה-בלבד, ומשתמש מלא אינו נתקע במצב ההדפסה (GROUPS/DATA.groups/S.vat שלו נדרסו שם). */
+  if(prcPrintOnly()){ if(PRC_LOADED){ PV.ppReload(); return; } return ppOpen(); }
+  if(PPO.on){ PV.ppReload(); return; }
   if(!prcAdmin()){
     if(b) b.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)">אין לך הרשאה לצפות במסך התמחור.</div>';
     const sh=document.querySelector('#tab-prc .pv-shell'); if(sh) sh.style.display='none';

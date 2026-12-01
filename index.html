@@ -4920,7 +4920,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.111.4</div>
+      <div class="ver">גרסה 7.112.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5076,7 +5076,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="missrpc-2026-12-01a">גרסה 7.111.4</div>
+    <div class="side-foot" title="inst24-2026-12-01a">גרסה 7.112.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -17749,7 +17749,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'missrpc-2026-12-01a';
+const BUILD_ID = 'inst24-2026-12-01a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -35011,6 +35011,10 @@ function dlPayDraw(id){
   const f2 = x => '₪' + Number(x).toLocaleString('he-IL', { minimumFractionDigits: Number.isInteger(Number(x)) ? 0 : 2, maximumFractionDigits:2 });
   const saved = !S.dirty && Array.isArray(d.pay_plan) && d.pay_plan.length;
   /* 7.15.0 — שורה לכל תשלום, בלי מסגרת: # ושם · % · סכום (שני הבולטים) · מועד · אמצעי · פרטים · פעולות. */
+  /* 7.112.0 — אשראי עד 24 תשלומים (רומן, 01/12/2026: "פתחתי לנו בטרנזילה ובגמא עד 24 … קוד תשלום בפריוריטי A13-A24").
+     אותה תקרה בשרת: crm.deal_set_payplan / deal_set_payment / deal_order_plan_of (least(24,…)), האילוצים על
+     crm.deals ו-crm.deal_pay_links, ו-pay-link v6. שינוי כאן בלי השרת = בחירה שנחתכת בשקט. */
+  const DEAL_CREDIT_MAX = 24;
   const rows = S.beats.map((b, i)=>{
     /* 7.26.0 — תשלום ששולם (crm.deal_pay_links, מהמסד): אין קישור חדש להפיק ואין מה לשנות בשורה — היא ננעלת. */
     const paid = (PAYL||[]).some(l => l.deal_id===id && l.seq===i+1 && l.status==='שולם');
@@ -35022,7 +35026,7 @@ function dlPayDraw(id){
       + `</select>`;
     const more = b.method==='אשראי'
       ? `<select class="dl-pp-n" aria-label="מספר תשלומים"${dis} onchange="dlPpSet('${jsq(id)}',${i},{installments:+this.value})">`
-        + Array.from({length:12},(_,k)=>k+1).map(k=>`<option value="${k}"${k===(+b.installments||1)?' selected':''}>${k===1?'תשלום אחד':k+' תשלומים'}</option>`).join('') + `</select>`
+        + Array.from({length:DEAL_CREDIT_MAX},(_,k)=>k+1).map(k=>`<option value="${k}"${k===(+b.installments||1)?' selected':''}>${k===1?'תשלום אחד':k+' תשלומים'}</option>`).join('') + `</select>`
       : b.method==='שוטף'
       ? `<select class="dl-pp-net" aria-label="ימי שוטף"${dis} onchange="dlPpSet('${jsq(id)}',${i},{net_days:+this.value})">`
         + DEAL_PAY_NET.map(k=>`<option value="${k}"${k===(+b.net_days||0)?' selected':''}>${k?'שוטף + '+k:'שוטף'}</option>`).join('') + `</select>`

@@ -4920,7 +4920,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.111.3</div>
+      <div class="ver">גרסה 7.111.4</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5076,7 +5076,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="discround-2026-12-01a">גרסה 7.111.3</div>
+    <div class="side-foot" title="missrpc-2026-12-01a">גרסה 7.111.4</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -17749,7 +17749,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'discround-2026-12-01a';
+const BUILD_ID = 'missrpc-2026-12-01a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -20697,9 +20697,10 @@ async function missLoad(force){
   if(missLoading) return;
   missLoading = true;
   try{
-    const r = await sb.schema('ord').from('inv_items')
-      .select('partname,partdes,family,erp_status,qty,sold_6m,cost,price,image_url,image_full')
-      .order('partname',{ascending:true}).limit(5000);
+    /* 7.111.4 — העלות (inv_items.cost) סגורה לעובדים ברמת עמודה מ-01/12/2026, ובקשה שכוללת אותה נדחית כולה
+       (permission denied for table inv_items — גם לאדמין). הלשונית קוראת דרך ord.prc_missing_items:
+       security definer בשער prc.pricing, אותן עמודות, אותו סדר ואותה תקרה. אל תחזיר כאן from('inv_items') עם cost. */
+    const r = await sb.schema('ord').rpc('prc_missing_items');
     if(r.error) throw r.error;
     const have = new Set(DATA.products.map(p=>String(p.sku)));
     MISS = (r.data||[]).filter(x=>x.partname!=null && !have.has(String(x.partname))).map(x=>({

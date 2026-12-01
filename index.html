@@ -4920,7 +4920,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.111.2</div>
+      <div class="ver">גרסה 7.111.3</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5076,7 +5076,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="prcprintfix-2026-11-30a">גרסה 7.111.2</div>
+    <div class="side-foot" title="discround-2026-12-01a">גרסה 7.111.3</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -17749,7 +17749,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'prcprintfix-2026-11-30a';
+const BUILD_ID = 'discround-2026-12-01a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -20055,6 +20055,15 @@ function plHead(g){
    ex = inc/(1+vat). ברגע שנוסף מסלול פלט שני (אקסל), חישוב מקביל פירושו
    שיום אחד ה-PDF והאקסל יראו ללקוח **שני מחירים שונים על אותו מק״ט**.
    שניהם ניזונים מכאן, ובדיקה סטטית ב-plxlsxtest סופרת שאין עוקפים. */
+/* 7.111.3 — אחוז הנחה להצגה במחירון ללקוח (רומן, 01/12/2026: "אחוזי ההנחה לא עגולים"). מחיר מעוגל לאגורות נותן 24.99%
+   במקום 25%. עד 0.05 נקודת אחוז מכפולה של 0.5% ⇒ הכפולה; אחרת ספרה אחת אחרי הנקודה. לא לשלם — יש הנחות אמיתיות של
+   12.5/7.5/17.5. רק תצוגה: המחיר אינו נגזר מכאן. */
+function plPct(d){
+  if(d==null || !isFinite(d)) return d;
+  const x = d*100, h = Math.round(x*2)/2;
+  return (Math.abs(x-h) <= 0.05 + 1e-9 ? h : Math.round(x*10)/10) / 100;
+}
+PV.plPct = plPct;
 function plModel(){
   const g = plGrp();
   /* סעיף 14.3 — רכיב פנימי אינו מוצג במחירון ללקוח, גם אם לא הוחרג ידנית. */
@@ -20097,9 +20106,9 @@ function plModel(){
         const sp = (showBase||showDisc)? p.site() : null;
         const site = (sp>0)? sp : null;
         return { sku:p.sku, name:p.name, cat:p.cat, prod:p.prod, img:p.img,
-                 disc:p.disc, inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
+                 disc:plPct(p.disc), inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
                  site:site, siteEx:(site==null? null : site/(1+vatEff())),
-                 siteDisc:((site==null || inc==null)? null : 1 - inc/site) };
+                 siteDisc:((site==null || inc==null)? null : plPct(1 - inc/site)) };
       })
     })) };
 }

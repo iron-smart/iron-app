@@ -1773,6 +1773,7 @@
   .sku-box.install{ padding:var(--sp-2) var(--sp-2h) var(--sp-2); }
   .sku-box.install .bx-t{ margin-bottom:var(--sp-1); }
   .sku-box.install .ig{ display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:var(--sp-1h) var(--sp-1h); }
+  .sku-box.sku-zone .ig{ display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:var(--sp-1h); }
   .sku-box.install .field{ margin-bottom:0; }
   .sku-box.install .field label{ font-size:var(--fs-label); font-weight:600; color:var(--ink-2); line-height:1.25; margin-bottom:var(--sp-1); }
   .sku-box.install .field input, .sku-box.install .field select{ width:100%; box-sizing:border-box; padding:5px 8px; font-size:var(--fs-sm); border-radius:var(--r-sm); border:1px solid var(--field-bd); font-family:inherit; }
@@ -4984,7 +4985,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.115.3</div>
+      <div class="ver">גרסה 7.116.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5140,7 +5141,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="planinst-2026-12-04a">גרסה 7.115.3</div>
+    <div class="side-foot" title="skuzone-2026-12-04a">גרסה 7.116.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -13165,6 +13166,11 @@ ${canView('inv.stock')?`
       </div>`}
     </div>
 
+    <div class="sku-box sku-zone">
+      <div class="bx-t">אזור תפעולי בתכנון האולם</div>
+      <div id="sku-zone-box" data-pn="${esc(s.partname)}">${crmLoading('טוען…')}</div>
+    </div>
+
     <div class="note">שדות פריוריטי (מחירון לפני וכולל מע"מ, מלאי, זמינות, מכירות, סטטוס פעיל) מסונכרנים אוטומטית כל יום ב-07:00, א׳–ו׳, ואינם ניתנים לעריכה כאן. שני המחירים נמשכים כמות שהם ממחירון הבסיס בפריוריטי — אף אחד מהם אינו מחושב.</div>
     ${bomV ? '</div><div id="sk-pn-bom" class="hidden" data-pn="' + esc(s.partname) + '"><div id="sk-bom-box"></div></div>' : ''}`;
   mountCard('skuModal', ()=>openSku(pn));
@@ -13174,6 +13180,7 @@ ${canView('inv.stock')?`
   if(bomV){ CTAB_CUR = 'main'; if(tab === 'bom') ctabGo('sk', 'bom'); }
   skuPlFill(pn);
   skuCovFill(pn);   /* 7.100.0 — invplan */
+  skuZoneFill(pn);  /* 7.116.0 — skuzone */
 }
 /* ── מחירונים בכרטיס הפריט (6.19.5) — קריאה נקודתית מ-ord.price_list_items שסונכרן מראש;
      אפס משיכות יזומות מפריוריטי. אותו מקור שמזין את "פריטים במחירון" ואת הפורטל. ── */
@@ -13195,6 +13202,73 @@ async function skuPlFill(pn){
       + '</tbody></table></div><div class="note">מסונכרן ממחירוני פריוריטי פעם ביום ב-07:00 — אותו מקור שמזין את מסך "פריטים במחירון" ואת פורטל הלקוחות.</div>';
   }catch(e){ if(tok !== SKU_PL_REQ) return; box.innerHTML = '<div class="note">טעינת המחירונים נכשלה: ' + esc((e && e.message) || String(e)) + '</div>'; }
 }
+/* ===== 7.116.0 — skuzone: אזור תפעולי בתכנון האולם =====
+   רומן, 03/12/2026: "הריבוע ייצג את האיזור התפעולי הנדרש לעבודה … שידעו מה מותר למקם ליד מה ומה אסור" ·
+   "להגדרה בכל מוצר בהגדרות מוצר במערכת. אם לא הוגדר ישאר ללא ויוגדר רק על ידי".
+   ord.sku_zones — שורה למק"ט, ס"מ מכל צד. מודל התכנון קורא אותה דרך planner-config v5 (zones) ומצייר את האזור סביב המוצר
+   כשמדליקים "אזור תפעולי" — באדום כשמוצר אחר, עמוד או קיר בתוכו. קריאה: כל עובד מחובר (RLS using true).
+   עריכה: רק ord.sku_zone_set, והשרת בודק core.is_admin() — לכן גם כאן ME.role ולא מפתח הרשאה (השער האמיתי בשרת; כאן רק התצוגה).
+   🔴 שמירה רק כשמשהו השתנה מול מה שהוצג (data-snap) — לא מול המסד; כל הצדדים 0 = בלי אזור, והשרת מוחק את השורה. */
+let SKU_ZONE_REQ = 0, SKU_ZONE_BUSY = false;
+const SKU_ZONE_F = [['front', 'מקדימה'], ['back', 'מאחור'], ['right_cm', 'מימין'], ['left_cm', 'משמאל']];
+const skuZoneE = () => !!(typeof ME !== 'undefined' && ME && ME.role === 'admin');
+async function skuZoneFill(pn){
+  const box = document.getElementById('sku-zone-box'); if(!box) return;
+  const tok = ++SKU_ZONE_REQ;
+  let r;
+  try{ r = await sb.schema('ord').from('sku_zones').select('front,back,right_cm,left_cm').eq('sku', String(pn)).maybeSingle(); }
+  catch(e){ r = { error: e }; }
+  if(tok !== SKU_ZONE_REQ) return;   /* כרטיס אחר כבר נפתח */
+  const b2 = document.getElementById('sku-zone-box'); if(!b2 || b2.dataset.pn !== String(pn)) return;
+  if(!r || r.error){ b2.innerHTML = '<div class="note">טעינת האזור התפעולי נכשלה: ' + esc(String((r && r.error && r.error.message) || 'שגיאה לא ידועה')) + '</div>'; return; }
+  skuZonePaint(r.data || null);
+}
+function skuZonePaint(z){
+  const box = document.getElementById('sku-zone-box'); if(!box) return;
+  const v = k => (z && Number.isFinite(+z[k])) ? Math.round(+z[k]) : 0, has = !!z && SKU_ZONE_F.some(([k]) => v(k) > 0);
+  const hint = '<div class="note">המרווח הדרוש לעבודה סביב המוצר, בס"מ. החזית היא הצד שממנו ניגשים למוצר; ימין ושמאל — כשעומדים מול החזית. '
+    + 'בתכנון האולם הוא מצויר סביב המוצר כשמדליקים "אזור תפעולי" בהגדרות התצוגה, ונצבע באדום כשמוצר אחר, עמוד או קיר בתוכו.</div>';
+  if(!skuZoneE()){
+    box.innerHTML = has
+      ? '<div class="sku-grid">' + SKU_ZONE_F.map(([k, l]) => '<div class="sku-kpi"><span class="kl">' + l + '</span><span class="kv">' + v(k) + ' ס"מ</span></div>').join('') + '</div>' + hint
+      : '<div class="note">לא הוגדר אזור תפעולי למוצר הזה — בתכנון האולם הוא מוצג בלי אזור.</div>';
+    return;
+  }
+  box.dataset.snap = SKU_ZONE_F.map(([k]) => String(v(k))).join(',');
+  box.innerHTML = '<div class="ig">' + SKU_ZONE_F.map(([k, l]) => '<div class="field"><label for="sk-z-' + k + '">' + l + ' (ס"מ)</label>'
+      + '<input id="sk-z-' + k + '" data-zk="' + k + '" type="text" inputmode="numeric" dir="ltr" maxlength="3" value="' + (v(k) || '') + '" placeholder="0"></div>').join('') + '</div>'
+    + hint + (has ? '' : '<div class="note">עוד לא הוגדר — כל הצדדים 0 = בלי אזור.</div>')
+    + '<div class="modal-actions"><button type="button" class="btn green" id="sk-z-save" data-pn="' + esc(box.dataset.pn || '') + '" onclick="skuZoneSave(this.dataset.pn)">שמירת האזור</button></div>'
+    + '<div class="err" id="sk-z-err"></div>';
+}
+window.skuZoneSave = async (pn)=>{
+  const box = document.getElementById('sku-zone-box'), err = document.getElementById('sk-z-err'), btn = document.getElementById('sk-z-save');
+  if(!box || !skuZoneE() || SKU_ZONE_BUSY || box.dataset.pn !== String(pn)) return;
+  const vals = [];
+  for(const [k, l] of SKU_ZONE_F){
+    const t = String((document.getElementById('sk-z-' + k) || {}).value || '').trim();
+    if(t === ''){ vals.push(0); continue; }
+    if(!/^\d{1,3}$/.test(t) || +t > 500){ if(err) err.textContent = l + ': מספר שלם בין 0 ל-500 ס"מ'; return; }
+    vals.push(+t);
+  }
+  if(err) err.textContent = '';
+  if(vals.join(',') === box.dataset.snap){ toast('לא היה שינוי'); return; }
+  SKU_ZONE_BUSY = true; if(btn) btn.disabled = true;
+  let r;
+  try{ r = await sb.schema('ord').rpc('sku_zone_set', { p_sku: String(pn), p_front: vals[0], p_back: vals[1], p_right: vals[2], p_left: vals[3] }); }
+  catch(e){ r = { error: e }; }
+  SKU_ZONE_BUSY = false;
+  const b2 = document.getElementById('sku-zone-box'); if(!b2 || b2.dataset.pn !== String(pn)) return;   /* הכרטיס התחלף בינתיים */
+  const d = r && r.data;
+  if(!r || r.error || !d || d.ok !== true){
+    const e2 = document.getElementById('sk-z-err'); if(e2) e2.textContent = 'השמירה נכשלה: ' + String((r && r.error && r.error.message) || 'לא התקבלה תשובה מהשרת');
+    const b3 = document.getElementById('sk-z-save'); if(b3) b3.disabled = false;
+    return;
+  }
+  const z = Array.isArray(d.zone) ? { front: d.zone[0], back: d.zone[1], right_cm: d.zone[2], left_cm: d.zone[3] } : null;
+  skuZonePaint(z);
+  toast(z ? 'האזור התפעולי נשמר — מודל התכנון יציג אותו תוך דקה' : 'האזור התפעולי הוסר');
+};
 /* סבב 4 — צביעת הבורר וחישוב-עזר של המחיר כולל מע"מ */
 window.skuNeedTint = (el)=>{ el.classList.remove('yes','no'); if(el.value==='1') el.classList.add('yes'); else if(el.value==='0') el.classList.add('no'); };
 window.skuContVat = ()=>{
@@ -17814,7 +17888,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'planinst-2026-12-04a';
+const BUILD_ID = 'skuzone-2026-12-04a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה

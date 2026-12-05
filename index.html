@@ -927,6 +927,12 @@
   .side-out{ flex:none; width:44px; background:none; border:0; border-inline-start:1px solid rgba(255,255,255,.1); color:#cfd8e3; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
   .side-out:hover{ color:#fff; background:rgba(255,255,255,.08); }
   .side-out svg{ width:18px; height:18px; }
+  /* 7.117.0 — BUILD מעל שורת המשתמש */
+  .side-build{ display:flex; align-items:center; justify-content:center; width:100%; background:none; border:0; border-top:1px solid rgba(255,255,255,.1); padding:var(--sp-3) var(--sp-4); cursor:pointer; }
+  .side-build[hidden]{ display:none; }
+  .side-build img{ height:44px; width:auto; max-width:100%; opacity:.88; transition:opacity .15s; }
+  .side-build:hover img, .side-build:focus-visible img{ opacity:1; }
+  .side-build:hover{ background:rgba(255,255,255,.06); }
   .topnav .spacer{ flex:1; }
   /* 6.204.0 — כותרת המסך (H10) יושבת ב-spacer עצמו: אותו flex:1, אפס תוספת לדחיסת הכותרת במסך צר. */
   .scr-title{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff; font-weight:700; font-size:var(--fs-md); opacity:.92; text-align:start; }
@@ -4985,7 +4991,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.116.0</div>
+      <div class="ver">גרסה 7.117.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5074,8 +5080,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
         <button data-tab="meets"     onclick="gotoTab('meets')">פגישות</button>
         <button data-tab="paylinks"  onclick="gotoTab('paylinks')">קישורי תשלום</button>
         <button data-tab="revreq"    onclick="gotoTab('revreq')">בקשת ביקורת</button>
-        <!-- 7.101.0 — מודל התכנון לאנשי מכירות (רומן, 28/11/2026). לא לשונית: data-tab רק להסתרה לפי crm.planner -->
-        <button data-tab="planner"   onclick="plannerOpen()" title="נפתח בלשונית חדשה — תכנון מול לקוח, בלי מחירים">מודל תכנון</button>
+        <!-- 7.117.0 — "מודל תכנון" ירד מכאן ל-#sideBuild (BUILD, מעל שורת המשתמש). רומן, 05/12/2026: "אל תציג אותו בCRM אלא בפאנל הימני מעל המשתמש" -->
       </div>
     </div>
     <!-- 7.51.0 — מחשבונים (רומן, 31/10/2026: "אולי נפתח כרטיס חדש בתפריט ״מחשבונים״?"): כלים שאינם רשומה אחת.
@@ -5134,6 +5139,8 @@ tr.lb-on td{ background-color:#eef5fd !important; }
     </div>
     <!-- 7.8.1 — כפתור "וואטסאפ" (7.1.0) הוסר. רומן, 15/10/2026: "תוריד את הכפתור הזה מהתפריט, כנראה בטעות אישרתי". -->
     </nav>
+    <!-- 7.117.0 — BUILD (לשעבר "מודל תכנון"): הלוגו, מעל המשתמש. נגלה רק עם crm.planner (navApplyPerms) -->
+    <button type="button" class="side-build" id="sideBuild" hidden onclick="plannerOpen()" title="BUILD — נפתח בלשונית חדשה" aria-label="BUILD — נפתח בלשונית חדשה"><img src="data:image/png;base64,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" alt="BUILD" width="169" height="44"></button>
     <div class="side-user-row">
       <div class="side-user" onclick="openProfile()" title="אזור אישי" role="button" tabindex="0" aria-label="אזור אישי">
         <span class="init" id="sideInit">—</span>
@@ -5141,7 +5148,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="skuzone-2026-12-04a">גרסה 7.116.0</div>
+    <div class="side-foot" title="buildside-2026-12-05a">גרסה 7.117.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -7530,6 +7537,8 @@ window.navApplyPerms = ()=>{
       }
       b.hidden = !ok;
     });
+    /* 7.117.0 — BUILD בפאנל (לא בתפריט): אותו שער של crm.planner */
+    { const bb = document.getElementById('sideBuild'); if(bb) bb.hidden = !navCanTab('planner'); }
     prcGate();
   }catch(e){ console.error('navApplyPerms', e); }
 };
@@ -13267,7 +13276,7 @@ window.skuZoneSave = async (pn)=>{
   }
   const z = Array.isArray(d.zone) ? { front: d.zone[0], back: d.zone[1], right_cm: d.zone[2], left_cm: d.zone[3] } : null;
   skuZonePaint(z);
-  toast(z ? 'האזור התפעולי נשמר — מודל התכנון יציג אותו תוך דקה' : 'האזור התפעולי הוסר');
+  toast(z ? 'האזור התפעולי נשמר — BUILD יציג אותו תוך דקה' : 'האזור התפעולי הוסר');
 };
 /* סבב 4 — צביעת הבורר וחישוב-עזר של המחיר כולל מע"מ */
 window.skuNeedTint = (el)=>{ el.classList.remove('yes','no'); if(el.value==='1') el.classList.add('yes'); else if(el.value==='0') el.classList.add('no'); };
@@ -17888,7 +17897,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'skuzone-2026-12-04a';
+const BUILD_ID = 'buildside-2026-12-05a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -20522,6 +20531,9 @@ function shipTerms(g){
   return { install:inst, ship:ship, bad:bad };
 }
 function shipModel(){
+  /* 7.116.1 — רומן, 05/12/2026: "משטחים זה מספיק מעבר לזה תציג רק מקטים שיש להם עלות התקנה".
+     המשלוח מוצג רק כמחיר משטח לפי אזור (tiers); שורה = מוצר עם מחיר התקנה > 0. מוצר בלי נתוני התקנה אינו מודפס
+     ונספר ב-miss (פס האזהרה שעל המסך בלבד). */
   const M = plModel();
   const D = SHIPD || { items:{}, zones:{} };
   const t = shipTerms(M.group);
@@ -20534,22 +20546,24 @@ function shipModel(){
     byP[n].push(z);
   });
   const tiers = order.sort((a,b)=>a-b).map(p=>({ list:p, price:shR2(p*(1-t.ship/100)), zones:byP[p] }));
-  let miss = 0, n = 0, anySingle = false;
-  const cats = M.cats.map(cat=>({ name:cat.name, items:cat.items.map(it=>{
-    const x = D.items[String(it.sku).trim()] || {};
-    let inst = null, instKind = 'miss';
-    if(x.ni===false){ inst = 0; instKind = 'none'; }
-    else if(x.ni===true && x.ip!=null){ inst = shR2(x.ip*(1-t.install/100)); instKind = 'price'; }
-    let ship = null, shipKind = 'miss', single = null;
-    if(x.pf!=null && x.pf>0){ if(tiers.length){ shipKind = 'pallet'; ship = tiers.map(T=>x.pf*T.price); } }
-    else if(x.ss!=null){ shipKind = 'single'; single = shR2(x.ss*(1-t.ship/100)); anySingle = true; }
-    n++; if(instKind==='miss' || shipKind==='miss') miss++;
-    return { sku:it.sku, name:it.name, cat:it.cat, inst:inst, instKind:instKind, ship:ship, shipKind:shipKind, single:single };
-  }) }));
+  let miss = 0, n = 0, shown = 0;
+  const cats = M.cats.map(cat=>{
+    const items = [];
+    cat.items.forEach(it=>{
+      const x = D.items[String(it.sku).trim()] || {};
+      n++;
+      if(x.ni===false) return;                                   /* לא נדרשת התקנה */
+      if(x.ni!==true || x.ip==null){ miss++; return; }           /* אין נתוני התקנה בכרטיס הפריט */
+      if(!(x.ip > 0)) return;                                    /* מחיר התקנה 0 — אין עלות */
+      items.push({ sku:it.sku, name:it.name, cat:it.cat, inst:shR2(x.ip*(1-t.install/100)) });
+      shown++;
+    });
+    return { name:cat.name, items:items };
+  }).filter(k=>k.items.length);
   const sig = JSON.stringify([M.group, t.install, t.ship, tiers.map(T=>[T.price,T.zones]), noShip,
-    cats.map(k=>[k.name, k.items.map(i=>[i.sku, i.instKind, i.inst, i.shipKind, i.single, i.ship])])]);
-  return { group:M.group, cust:M.cust, cats:cats, tiers:tiers, noShip:noShip, terms:t, miss:miss, n:n,
-           anySingle:anySingle, id:ppHash(sig).slice(0,8).toUpperCase() };
+    cats.map(k=>[k.name, k.items.map(i=>[i.sku, i.inst])])]);
+  return { group:M.group, cust:M.cust, cats:cats, tiers:tiers, noShip:noShip, terms:t, miss:miss, n:n, shown:shown,
+           id:ppHash(sig).slice(0,8).toUpperCase() };
 }
 PV.shipModel = shipModel;
 function shipTitle(){ const a = (plAnnex||'').trim(); return (a? a+' — ' : '')+'מחירון משלוח והתקנה'; }
@@ -20575,8 +20589,7 @@ function renderShipDoc(m){
     return;
   }
   const S = shipModel(), T = S.terms;
-  const TN = Math.max(1, S.tiers.length);
-  const cols = '24mm 1fr 20mm repeat('+TN+',17mm)';
+  const cols = '26mm 1fr 30mm';
   let body = '';
   S.cats.forEach(cat=>{
     body += '<div class="pv-plcat pv-shcat" style="--pv-pl-cols:'+cols+'">'+
@@ -20585,42 +20598,35 @@ function renderShipDoc(m){
         '<div class="pv-plr pv-plhead">'+
           '<div class="pv-c-sku">מק״ט</div>'+
           '<div class="pv-c-name">מוצר</div>'+
-          '<div class="pv-c-inst">התקנה</div>'+
-          (S.tiers.length? S.tiers.map((_t,i)=>'<div class="pv-c-shz">משלוח '+shLet(i)+'</div>').join('') : '<div class="pv-c-shz">משלוח</div>')+
+          '<div class="pv-c-inst">התקנה ליחידה</div>'+
         '</div>'+
       '</div>';
     cat.items.forEach(it=>{
       body += '<div class="pv-plr pv-plrow" data-shsku="'+esc(it.sku)+'">'+
         '<div class="pv-c-sku">'+esc(it.sku)+'</div>'+
         '<div class="pv-c-name">'+esc(it.name)+'</div>'+
-        '<div class="pv-c-inst'+(it.instKind==='miss'? ' pv-sh-miss' : (it.instKind==='none'? ' pv-sh-none' : ''))+'">'+
-          (it.instKind==='price'? shMoney(it.inst) : (it.instKind==='none'? 'לא נדרשת' : 'לפי הצעה'))+'</div>'+
-        (it.shipKind==='pallet'?
-          it.ship.map(v=>'<div class="pv-c-shz">'+shMoney(shR2(v))+'</div>').join('') :
-          '<div class="pv-c-shs'+(it.shipKind==='single'? '' : ' pv-sh-miss')+'" style="grid-column:span '+TN+'">'+
-            (it.shipKind==='single'? shMoney(it.single)+' *' : 'לפי הצעה')+'</div>')+
+        '<div class="pv-c-inst">'+shMoney(it.inst)+'</div>'+
       '</div>';
     });
     body += '</div>';
   });
+  if(!S.shown) body = '<div class="pv-sh-rules" id="pv-sh-none">אין במחירון '+esc(S.group)+' מוצרים עם עלות התקנה.</div>';
   const zones = '<div class="pv-sh-zones">'+
-    '<div class="pv-sh-zh">אזורי המשלוח ומחיר למשטח</div>'+
+    '<div class="pv-sh-zh">משלוח — מחיר למשטח לפי אזור</div>'+
     S.tiers.map((z,i)=>'<div class="pv-sh-zr"><span class="pv-sh-zk">אזור '+shLet(i)+'</span>'+
       '<span class="pv-sh-zn">'+esc(z.zones.join(' · '))+'</span><span class="pv-sh-zp">'+shMoney(z.price)+'</span></div>').join('')+
     S.noShip.map(z=>'<div class="pv-sh-zr"><span class="pv-sh-zk">—</span><span class="pv-sh-zn">'+esc(z)+'</span>'+
       '<span class="pv-sh-zp">לפי הצעת מחיר</span></div>').join('')+
   '</div>';
   const rules = '<div class="pv-sh-rules">'+
-    '<div><b>התקנה</b> — מחיר ליחידה. "לא נדרשת": המוצר מסופק מוכן לשימוש.</div>'+
-    '<div><b>משלוח</b> — המחיר ליחידה הוא חלקה של היחידה במשטח, לפי אזור היעד. דמי המשלוח להזמנה נקבעים לפי מספר המשטחים: '+
-      'סכום חלקי המשטח של כל היחידות בהזמנה, מעוגל כלפי מעלה למשטח שלם, כפול מחיר המשטח באזור.</div>'+
-    (S.anySingle? '<div><b>*</b> מוצר קטן שאינו תופס מקום במשטח. מחויב במחיר המצוין רק בהזמנה שאין בה מוצרים על משטח.</div>' : '')+
-    (S.miss? '<div><b>לפי הצעה</b> — המחיר ייקבע בהצעת המחיר.</div>' : '')+
+    '<div><b>משלוח</b> — דמי המשלוח להזמנה הם מספר המשטחים כפול מחיר המשטח באזור היעד. '+
+      'מספר המשטחים נקבע לפי המוצרים בהזמנה, ומפורט בהצעת המחיר.</div>'+
+    '<div><b>התקנה</b> — מחיר ליחידה. התקנה של מוצר שאינו מופיע ברשימה — לפי הצעת המחיר.</div>'+
   '</div>';
   const warns = [];
   if(T.bad) warns.push('הגדרת "הנחת הסכם על משלוח והתקנה" אינה תקינה — בדוק אותה בהגדרות. ערך שאינו אחוז בין 0 ל-100 אינו מוחל.');
-  if(!S.tiers.length) warns.push('מחירי המשטח לפי אזור לא הוגדרו — אין עמודות משלוח לפי אזור.');
-  if(S.miss) warns.push(S.miss+' מתוך '+S.n+' מק״טים בלי נתוני משלוח או התקנה — מסומנים באדום ויודפסו "לפי הצעה". משלימים אותם בכרטיס הפריט.');
+  if(!S.tiers.length) warns.push('מחירי המשטח לפי אזור לא הוגדרו — אין מחירי משלוח בנספח.');
+  if(S.miss) warns.push(S.miss+' מתוך '+S.n+' מק״טים בלי נתוני התקנה — אינם מופיעים בנספח. משלימים אותם בכרטיס הפריט.');
   m.innerHTML =
   '<div class="pv-clientbar">'+barHead+
     '<span class="pv-hint pv-sh-terms" id="pv-sh-terms" title="נקבעת בהגדרות ← מתקדם ← הנחת הסכם על משלוח והתקנה, לפי שם המחירון">'+
@@ -20652,26 +20658,16 @@ PV.shipReload = () => { SHIPD = null; shipErr = null; renderBody(); };
 PV.exportShipXlsx = ()=>{
   if(!SHIPD){ toast('הנתונים עדיין נטענים'); return; }
   const S = shipModel();
-  if(!S.n){ toast('אין מוצרים במחירון הנוכחי'); return; }
-  const TN = Math.max(1, S.tiers.length);
-  const head = ['מק״ט','מוצר','קטגוריה','התקנה']
-    .concat(S.tiers.length? S.tiers.map((z,i)=>'משלוח '+shLet(i)+' ('+z.zones.join(', ')+')') : ['משלוח'])
-    .concat(['הערה']);
+  if(!S.shown){ toast('אין במחירון מוצרים עם עלות התקנה'); return; }
+  const head = ['מק״ט','מוצר','קטגוריה','התקנה ליחידה'];
   const rows = [];
-  S.cats.forEach(k=>k.items.forEach(it=>{
-    const r = [String(it.sku), String(it.name||''), String(k.name||''),
-               it.instKind==='price'? it.inst : (it.instKind==='none'? 'לא נדרשת' : 'לפי הצעה')];
-    if(it.shipKind==='pallet') it.ship.forEach(v=>r.push(shR2(v)));
-    else for(let i=0;i<TN;i++) r.push(it.shipKind==='single'? it.single : 'לפי הצעה');
-    r.push(it.shipKind==='single'? 'מוצר קטן — מחויב רק בהזמנה שאין בה מוצרים על משטח' : '');
-    rows.push(r);
-  }));
+  S.cats.forEach(k=>k.items.forEach(it=>rows.push([String(it.sku), String(it.name||''), String(k.name||''), it.inst])));
   const zr = S.tiers.map((z,i)=>['אזור '+shLet(i), z.zones.join(', '), z.price])
     .concat(S.noShip.map(z=>['—', z, 'לפי הצעת מחיר']));
   const nm = [shipTitle(), S.group, S.cust, new Date().toISOString().slice(0,10)]
     .filter(Boolean).join('-').replace(/[\\\/:*?"<>|]/g,'') + '.xlsx';
   const url = URL.createObjectURL(_xlsxBook([
-    { name:'משלוח והתקנה', head:head, rows:rows },
+    { name:'התקנה', head:head, rows:rows },
     { name:'אזורים', head:['אזור','אזורי משלוח','מחיר למשטח'], rows:zr } ]));
   const a = document.createElement('a');
   a.href = url; a.download = nm;
@@ -23029,7 +23025,7 @@ window.dlShipCalc = async (dealId)=>{
 function settingsCats(){
   /* 6.24.0 — התפריט נגזר ממפתחות ההרשאה set.*, לא מתפקיד המשתמש.
      ללא אימוג׳ים — רומן 29/07/2026 */
-  const all = [['users','משתמשים והרשאות'],['teams','צוותי לוגיסטיקה'],['texts','טקסטים ומסמכים'],['conn','חיבורים'],['synclog','יומן סנכרון'],['hooks','יומן וובהוקים'],['errors','יומן שגיאות'],['notif','התראות'],['msg','הודעה לעובד'],['crm','CRM ולוגיסטיקה'],['booking','תיאום פגישות מהאתר'],['salesrules','כללי מכירה'],['commission','מדרגות עמלה'],['planner','מודל תכנון'],['invset','הגדרות מלאי'],['general','כללי'],['rem','תזכורת משימות']];
+  const all = [['users','משתמשים והרשאות'],['teams','צוותי לוגיסטיקה'],['texts','טקסטים ומסמכים'],['conn','חיבורים'],['synclog','יומן סנכרון'],['hooks','יומן וובהוקים'],['errors','יומן שגיאות'],['notif','התראות'],['msg','הודעה לעובד'],['crm','CRM ולוגיסטיקה'],['booking','תיאום פגישות מהאתר'],['salesrules','כללי מכירה'],['commission','מדרגות עמלה'],['planner','BUILD'],['invset','הגדרות מלאי'],['general','כללי'],['rem','תזכורת משימות']];
   try{ return all.filter(c=> canView(SET_PERM[c[0]])); }catch(_e){ return []; }
 }
 /* ═══ 7.22.0 — setmin: 11 קטגוריות ⇒ 5 ════════════════════════════════════════
@@ -23426,6 +23422,8 @@ const ST_REG = [
   /* 7.115.2 — planprice: נקרא במודל התכנון דרך planner-config v3 (price_skus). חסר ⇒ C-RAL; ריק ⇒ אף מק״ט */
   ['planner_price_skus','planner','planprice','מק״טים שעוברים עם מחיר','מק״טים בפסיקים, למשל C-RAL (צביעה). ריק = אף מק״ט אינו עובר עם מחיר. המחיר הוא של המחירון שנבחר בסל, לפני מע״מ.','list',{ltr:true}],
   /* 7.115.3 — planinst: נקרא במודל התכנון דרך planner-config v4 (install_to). שלושת הערכים הם החוזה מול INSTALL_MAP בפונקציה */
+  /* 7.117.0 — planhall: נקרא בשרת (ord.planner_hall_ok). נערך בכרטיס משלו (plhBodyHtml) ולא בשדה טקסט */
+  ['planner_hall_users','planner','planhall','מי רואה תכנון אולם','מזהי העובדים, מופרדים בפסיקים. ריק = אף אחד.','list',{ltr:true}],
   ['planner_install_to','planner','planinst','מי מוריד שרטוט התקנה','צוות מכירות = כניסת צוות בלבד · צוות ולקוחות מחוברים = גם לקוח שנכנס עם מספר לקוח · כולם = גם בלי כניסה.','sel',{opts:['צוות מכירות','צוות ולקוחות מחוברים','כולם']}],
   ['planner_off_skus','planner','plancat','מוצרים ואביזרים שאינם מאושרים','מפתחות ומק״טים בפסיקים. נערך בטבלה שבמסך.','list',{ltr:true}],
   ['leads_default_view','adv','adv','לידים: תצוגת ברירת מחדל (לא פעיל)','מ-7.2.0 הבורד נפתח תמיד ב"שלי" — הערך אינו קובע עוד את תצוגת הפתיחה.','txt',{ltr:1}],
@@ -23508,8 +23506,9 @@ const ST_GROUPS = {
   gen:['תצוגה וזמנים',''],
   mon:['ניטור',''],
   planner:['גובה המתח','בקפיצות של 5 ס״מ, לפי חורי הקורה'],
-  planprice:['קובץ הסל לאנשי מכירות','"אקסל להצעה" בסל של מודל התכנון (כניסת צוות בלבד): מק״ט, תיאור וכמות לכל שורה. מחיר מופיע רק במק״טים שכאן — מוצרים שאין להם מחיר אוטומטי בהצעה בפריוריטי, כמו צביעה'],
-  planinst:['שרטוט התקנה','"להורדה" ← "שרטוט התקנה" במודל התכנון: חזית עם מספרי החורים לכל מדף, תלת־ממד, מבט על ורשימת חלקים — למתקין. כרגע לפתרונות אחסנה'],
+  planprice:['קובץ הסל לאנשי מכירות','"אקסל להצעה" בסל של BUILD (כניסת צוות בלבד): מק״ט, תיאור וכמות לכל שורה. מחיר מופיע רק במק״טים שכאן — מוצרים שאין להם מחיר אוטומטי בהצעה בפריוריטי, כמו צביעה'],
+  planinst:['שרטוט התקנה','"להורדה" ← "שרטוט התקנה" ב-BUILD: קובץ PDF עם החלקים, מיקום המדפים בחורים וסדר עבודה — למתקין. כרגע לפתרונות אחסנה'],
+  planhall:['תכנון אולם — מי רואה','מי שמסומן רואה ב-BUILD את "תכנון אולם" ואת פרויקטי האולם. מי שלא — לא רואה אותם, גם השרת חוסם'],
   plancat:['מוצרים ואביזרים במודל','קטגוריה או דגם שאינם מאושרים אינם מופיעים בתפריט של המודל. אביזר שאינו מאושר אינו מוצע, אינו מצויר ואינו נכנס למחיר'],
 };
 /* view_as_allow — שער ההתחקות (6.227.0). אינו מוצג בשום מסך: נערך במסד בלבד. */
@@ -24457,17 +24456,51 @@ function crmSettingsHtml(){
    אינו נשמר (stSave · sel), והפונקציה מחזירה עליו 230. הכתיבה — stSave בלבד, כמו כל ord.settings. */
 function plannerSetHtml(){
   const ed = canEdit('set.crm');
-  return `<div class="st-top"><h2 class="sec">מודל תכנון</h2></div>
-    <div class="st-lead">גובה המתח שמודל התכנון מציג, והמוצרים והאביזרים שמוצעים בו. כל שינוי מגיע למודל התכנון <b>תוך דקה, בלי פריסה</b>.</div>
+  return `<div class="st-top"><h2 class="sec">BUILD</h2></div>
+    <div class="st-lead">גובה המתח ש-BUILD מציג, המוצרים והאביזרים שמוצעים בו, ומי רואה תכנון אולם. כל שינוי מגיע ל-BUILD <b>תוך דקה, בלי פריסה</b>.</div>
     ${stCard('planner', ed)}
     <section class="st-card" id="plc-card"><div class="st-hd"><h3>${esc(ST_GROUPS.plancat[0])}</h3><small>${esc(ST_GROUPS.plancat[1])}</small></div>
       <input type="hidden" id="stv-planner_off_skus" value="${esc(stVal(PLC_KEY) || '')}">
       <div id="plc-body">${plcBodyHtml(ed)}</div></section>
     ${stCard('planprice', ed)}
     ${stCard('planinst', ed)}
-    <section class="st-card" id="pla-card"><div class="st-hd"><h3>גישת לקוחות למודל</h3><small>לקוח נכנס עם מספר הלקוח והסיסמה שנקבעה כאן, ורואה את המחירון שלו בפריוריטי. בלי כניסה מוצגים מחירי האתר</small></div>
+    <section class="st-card" id="plh-card"><div class="st-hd"><h3>${esc(ST_GROUPS.planhall[0])}</h3><small>${esc(ST_GROUPS.planhall[1])}</small></div>
+      <input type="hidden" id="stv-planner_hall_users" value="${esc(stVal(PLH_KEY) || '')}">
+      <div class="st-rows" id="plh-body">${plhBodyHtml(ed)}</div></section>
+    <section class="st-card" id="pla-card"><div class="st-hd"><h3>גישת לקוחות ל-BUILD</h3><small>לקוח נכנס עם מספר הלקוח והסיסמה שנקבעה כאן, ורואה את המחירון שלו בפריוריטי. בלי כניסה מוצגים מחירי האתר</small></div>
       <div id="pla-body">${plaBodyHtml()}</div></section>`;
 }
+/* ═══ 7.117.0 — planhall: מי רואה "תכנון אולם" ב-BUILD (רומן, 05/12/2026: "תאפשר לי בהגדרות לשלוט למי יופיע תכנון אולם - כרגע רק לי") ═══
+   מתג לכל עובד פעיל. הערך = מזהי פרופיל בפסיקים ב-ord.settings.planner_hall_users, נשמר דרך stSave בלבד.
+   🔴 מזהה שאינו ברשימה הטעונה (עובד לא פעיל, או רשימה שלא נטענה) נשמר כמו שהוא — מתג אינו מוחק את מה שאינו מוצג.
+   🔴 המזהה נקרא מ-data-plh (dataset), לא משורשר לתוך onchange. */
+const PLH_KEY = 'planner_hall_users';
+let PLH_USERS = null, PLH_BUSY = false;
+const plhIds = () => String(stVal(PLH_KEY) || '').split(',').map(s => s.trim()).filter(Boolean);
+function plhPaint(){ const b = document.getElementById('plh-body'); if(b) b.innerHTML = plhBodyHtml(canEdit('set.crm')); }
+window.plhLoad = async () => {
+  try{
+    const { data, error } = await sb.schema('core').from('profiles').select('id,full_name').eq('active', true).order('full_name');
+    PLH_USERS = !error && Array.isArray(data) ? data : [];
+  }catch(_e){ PLH_USERS = []; }
+  plhPaint();
+};
+function plhBodyHtml(ed){
+  if(stIdx(PLH_KEY) < 0) return `<div class="st-row st-miss"><div class="st-l"><b>לא מוגדר</b><small>אף אחד אינו רואה תכנון אולם.</small></div></div>`;
+  if(PLH_USERS === null){ setTimeout(plhLoad, 0); return `<div class="st-row"><div class="st-l"><small>טוען את רשימת העובדים…</small></div></div>`; }
+  if(!PLH_USERS.length) return `<div class="st-row st-miss"><div class="st-l"><b>הרשימה לא נטענה</b><small>מה שכבר נבחר נשאר כמו שהוא.</small></div></div>`;
+  const on = new Set(plhIds()), dis = ed && !PLH_BUSY ? '' : 'disabled';
+  return PLH_USERS.map(u => `<div class="st-row st-yn" data-plh-row="${esc(u.id)}"><div class="st-l"><b>${esc(u.full_name || '—')}</b></div><div class="st-c"><input type="checkbox" class="st-sw" data-plh="${esc(u.id)}" ${on.has(String(u.id)) ? 'checked' : ''} ${dis} aria-label="${esc('תכנון אולם — ' + (u.full_name || ''))}" onchange="plhToggle(this.dataset.plh, this.checked)"></div></div>`).join('');
+}
+window.plhToggle = async (id, on) => {
+  const el = document.getElementById('stv-' + PLH_KEY);
+  if(PLH_BUSY || !el || !canEdit('set.crm') || !/^[0-9a-f-]{36}$/.test(String(id))){ plhPaint(); return; }
+  const ids = plhIds().filter(x => x !== id); if(on) ids.push(id);
+  PLH_BUSY = true; document.querySelectorAll('#plh-body .st-sw').forEach(i => { i.disabled = true; });
+  el.value = ids.join(',');
+  try{ await stSave(PLH_KEY); }
+  finally { PLH_BUSY = false; const e2 = document.getElementById('stv-' + PLH_KEY); if(e2) e2.value = stVal(PLH_KEY) || ''; plhPaint(); }
+};
 /* ═══ 7.105.0 — plannerlogin: גישת לקוחות למודל התכנון (רומן, 29/11/2026) ═══════════════════════════════════════════════════════
    "סיסמא שאני קובע במסך ההגדרות לאותו לקוח". הרשימה והפעולות — RPC בלבד (ord.planner_login_list / _set / _active / _delete):
    בשרת admin בלבד, הסיסמה נשמרת מגובבת ואינה חוזרת; לטבלה עצמה אין הרשאה לאיש. שינוי סיסמה, השבתה ומחיקה מנתקים את הלקוח מיד.
@@ -24585,7 +24618,7 @@ window.plaActive = async (btn, on)=>{
 };
 window.plaDelete = async btn=>{
   const n = plaNum(btn); if(!n || PLA.busy) return;
-  if(!(await sysConfirm('למחוק את הגישה של לקוח ' + n + ' למודל התכנון? הוא ינותק מיד.', { danger:true, ok:'מחיקה' }))) return;
+  if(!(await sysConfirm('למחוק את הגישה של לקוח ' + n + ' ל-BUILD? הוא ינותק מיד.', { danger:true, ok:'מחיקה' }))) return;
   await plaRun('planner_login_delete', { p_customer:n }, 'הגישה נמחקה');
 };
 /* ═══ 7.102.0 — plannercat: אביזרים במודל התכנון, מאושר / לא מאושר (רומן, 29/11/2026) ══════════════════════════════════════════
@@ -24654,7 +24687,7 @@ function plcBlock(sku, off){
   /* 7.109.2: אין חסימה על "הדגם המאושר האחרון" — כלוב Gladiator מכבה גם את הכלוב שבמערכות הכבלים; קטגוריה שכל דגמיה כבויים
      מסומנת "כל הדגמים כבויים" (plcAlt). השומר היחיד: קטגוריה מאושרת אחת לפחות (קטגוריה כזאת אינה נספרת) */
   const cats = PLC.items.filter(x => x.kind === 'cat');
-  if(cats.length && !cats.some(k => !isOff(k.sku) && (!kids(k.sku).length || kids(k.sku).some(m => !isOff(m.sku))))) return 'חייבת להישאר במודל התכנון קטגוריה מאושרת אחת לפחות.';
+  if(cats.length && !cats.some(k => !isOff(k.sku) && (!kids(k.sku).length || kids(k.sku).some(m => !isOff(m.sku))))) return 'חייבת להישאר ב-BUILD קטגוריה מאושרת אחת לפחות.';
   return '';
 }
 /* מתג דולק שאינו מוצג במודל בפועל — הכיתוב אומר זאת, והמתג נשאר כמו שהוא: דגם שהקטגוריה שלו כבויה (יחזור לבד כשהיא תודלק),
@@ -24671,12 +24704,12 @@ function plcBodyHtml(ed){
   const off = plcOff();
   if(PLC.state === 'idle') setTimeout(plcLoad, 0);
   if(PLC.state === 'idle' || PLC.state === 'loading') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>טוען את הרשימה…</b></div></div></div>`;
-  if(PLC.state === 'err') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>הרשימה לא נטענה</b><small>הרשימה מגיעה ממודל התכנון. מה שכבר סומן כלא מאושר נשאר כך, ומוצג כאן למטה.</small></div><div class="st-c"><button type="button" class="st-save st-go" onclick="plcLoad()">ניסיון נוסף</button></div></div>${off.map(s => plcRow(s, s, '', false, ed)).join('')}</div>`;
+  if(PLC.state === 'err') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>הרשימה לא נטענה</b><small>הרשימה מגיעה מ-BUILD. מה שכבר סומן כלא מאושר נשאר כך, ומוצג כאן למטה.</small></div><div class="st-c"><button type="button" class="st-save st-go" onclick="plcLoad()">ניסיון נוסף</button></div></div>${off.map(s => plcRow(s, s, '', false, ed)).join('')}</div>`;
   const known = new Set(PLC.items.map(x => x.sku)), extra = off.filter(s => !known.has(s)), groups = [];
   PLC.items.forEach(x=>{ let g = groups.find(y => y[0] === x.group); if(!g) groups.push(g = [x.group, []]); g[1].push(x); });
   const nOn = PLC.items.filter(x => plcLive(x, off)).length, cats = PLC.items.filter(x => x.kind === 'cat');
   const none = cats.length && !cats.some(x => plcLive(x, off));
-  return (none ? `<div class="st-rows" id="plc-warn"><div class="st-row st-miss"><div class="st-l"><b>אין אף קטגוריה מאושרת</b><small>מודל התכנון מתעלם ממצב כזה ומציג את כל הקטגוריות והדגמים. כדי שהכיבוי יחול, מאשרים קטגוריה אחת לפחות.</small></div></div></div>` : '')
+  return (none ? `<div class="st-rows" id="plc-warn"><div class="st-row st-miss"><div class="st-l"><b>אין אף קטגוריה מאושרת</b><small>BUILD מתעלם ממצב כזה ומציג את כל הקטגוריות והדגמים. כדי שהכיבוי יחול, מאשרים קטגוריה אחת לפחות.</small></div></div></div>` : '')
     + `<div class="plc-sum"><span id="plc-sum">${nOn} מאושרים מתוך ${PLC.items.length}</span><div class="plc-tools"><input type="search" class="st-txt plc-q" id="plc-q" placeholder="חיפוש לפי שם או מק״ט" aria-label="חיפוש מוצר או אביזר" maxlength="60" value="${esc(PLC.q || '')}" oninput="plcQ(this)"><button type="button" class="st-save" id="plc-offonly" aria-pressed="${PLC.offOnly ? 'true' : 'false'}" onclick="plcOffOnly()">רק לא מאושרים</button><button type="button" class="st-save" onclick="plcLoad()">רענון</button></div></div>`
     + groups.map(([g, xs]) => `<div class="plc-gh" data-n="${xs.length}">${esc(g)}</div><div class="st-rows plc-grid">${xs.map(x => plcRow(x.sku, x.name, x.img, !off.includes(x.sku), ed, plcAlt(x, off))).join('')}</div>`).join('')
     + (extra.length ? `<div class="plc-gh">לא מאושרים שאינם ברשימת המודל</div><div class="st-rows plc-grid">${extra.map(s => plcRow(s, s, '', false, ed)).join('')}</div>` : '')

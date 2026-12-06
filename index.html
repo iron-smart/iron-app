@@ -4991,7 +4991,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.117.0</div>
+      <div class="ver">גרסה 7.117.1</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5148,7 +5148,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="buildside-2026-12-05a">גרסה 7.117.0</div>
+    <div class="side-foot" title="buildwho-2026-12-06a">גרסה 7.117.1</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6773,16 +6773,19 @@ const PLANNER_URL = 'https://build.ironfitness.co.il/?mode=sales';
    ב-fragment (‎#s=‎: אינו נשלח לשרת ואינו נרשם ביומן). 🔴 החלון נפתח לפני ה-await (בתוך הלחיצה) והכתובת נקבעת אחריו — חלון
    שנפתח אחרי await נחסם כחלון קופץ. בלי אסימון (אין הרשאה בשרת, כשל) — נפתח כמו לרמת צפייה, בלי מחירים, עם הודעה */
 const PLANNER_BASE = 'https://build.ironfitness.co.il/';
+/* 7.117.1 — גם רמת צפייה מבקשת אסימון (רומן, 06/12/2026: "למה ... הוא לא מראה את המשתמש?"): השרת מנפיק לה אסימון 'sales' —
+   מזהה בלבד (שם ותמונה), ו-BUILD נשאר במצב "מול לקוח" (PLANNER_URL, בלי מחירים). 🔴 הכתובת לפי data.kind מהשרת: 'sales' לעולם
+   אינו נפתח בלי ‎?mode=sales‎. בלי אסימון — רמת צפייה נפתחת כמו עד 7.117.0, בלי הודעה (אין מה שחסר לה מלבד השם) */
 window.plannerOpen = async () => {
   if(!canView('crm.planner')) return;
-  if(!canEdit('crm.planner')){ window.open(PLANNER_URL, '_blank', 'noopener'); return; }
+  const full = canEdit('crm.planner');
   const w = window.open('about:blank', '_blank');
   let url = PLANNER_URL;
   try{
     const { data, error } = await sb.schema('ord').rpc('planner_pass_create');
-    if(!error && data && /^[0-9a-f]{64}$/.test(String(data.token || ''))) url = PLANNER_BASE + '#s=' + data.token;
-    else toast('המודל נפתח בלי מחירים — לא התקבל אישור כניסה', 'err');
-  }catch(_e){ toast('המודל נפתח בלי מחירים — לא התקבל אישור כניסה', 'err'); }
+    if(!error && data && /^[0-9a-f]{64}$/.test(String(data.token || ''))) url = (full && data.kind !== 'sales' ? PLANNER_BASE : PLANNER_URL) + '#s=' + data.token;
+    else if(full) toast('BUILD נפתח בלי מחירים — לא התקבל אישור כניסה', 'err');
+  }catch(_e){ if(full) toast('BUILD נפתח בלי מחירים — לא התקבל אישור כניסה', 'err'); }
   if(w){ try{ w.opener = null; }catch(_e){} w.location.replace(url); }
   else window.open(url, '_blank', 'noopener');
 };
@@ -17897,7 +17900,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'buildside-2026-12-05a';
+const BUILD_ID = 'buildwho-2026-12-06a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -20658,7 +20661,7 @@ PV.shipReload = () => { SHIPD = null; shipErr = null; renderBody(); };
 PV.exportShipXlsx = ()=>{
   if(!SHIPD){ toast('הנתונים עדיין נטענים'); return; }
   const S = shipModel();
-  if(!S.shown){ toast('אין במחירון מוצרים עם עלות התקנה'); return; }
+  if(!S.shown && !(S.tiers.length + S.noShip.length)){ toast('אין במחירון מוצרים עם עלות התקנה, ואין מחירי משטח'); return; }
   const head = ['מק״ט','מוצר','קטגוריה','התקנה ליחידה'];
   const rows = [];
   S.cats.forEach(k=>k.items.forEach(it=>rows.push([String(it.sku), String(it.name||''), String(k.name||''), it.inst])));
@@ -23508,7 +23511,7 @@ const ST_GROUPS = {
   planner:['גובה המתח','בקפיצות של 5 ס״מ, לפי חורי הקורה'],
   planprice:['קובץ הסל לאנשי מכירות','"אקסל להצעה" בסל של BUILD (כניסת צוות בלבד): מק״ט, תיאור וכמות לכל שורה. מחיר מופיע רק במק״טים שכאן — מוצרים שאין להם מחיר אוטומטי בהצעה בפריוריטי, כמו צביעה'],
   planinst:['שרטוט התקנה','"להורדה" ← "שרטוט התקנה" ב-BUILD: קובץ PDF עם החלקים, מיקום המדפים בחורים וסדר עבודה — למתקין. כרגע לפתרונות אחסנה'],
-  planhall:['תכנון אולם — מי רואה','מי שמסומן רואה ב-BUILD את "תכנון אולם" ואת פרויקטי האולם. מי שלא — לא רואה אותם, גם השרת חוסם'],
+  planhall:['תכנון אולם — מי רואה','מי שמסומן רואה ב-BUILD את "תכנון אולם" ואת פרויקטי האולם — בתנאי שהוא נכנס ל-BUILD עם מחירים (הרשאת עריכה ב"BUILD" במסך ההרשאות). מי שנכנס במצב "מול לקוח" אינו רואה תכנון אולם גם כשהוא מסומן. מי שלא מסומן — גם השרת חוסם'],
   plancat:['מוצרים ואביזרים במודל','קטגוריה או דגם שאינם מאושרים אינם מופיעים בתפריט של המודל. אביזר שאינו מאושר אינו מוצע, אינו מצויר ואינו נכנס למחיר'],
 };
 /* view_as_allow — שער ההתחקות (6.227.0). אינו מוצג בשום מסך: נערך במסד בלבד. */
@@ -24488,7 +24491,7 @@ window.plhLoad = async () => {
 function plhBodyHtml(ed){
   if(stIdx(PLH_KEY) < 0) return `<div class="st-row st-miss"><div class="st-l"><b>לא מוגדר</b><small>אף אחד אינו רואה תכנון אולם.</small></div></div>`;
   if(PLH_USERS === null){ setTimeout(plhLoad, 0); return `<div class="st-row"><div class="st-l"><small>טוען את רשימת העובדים…</small></div></div>`; }
-  if(!PLH_USERS.length) return `<div class="st-row st-miss"><div class="st-l"><b>הרשימה לא נטענה</b><small>מה שכבר נבחר נשאר כמו שהוא.</small></div></div>`;
+  if(!PLH_USERS.length) return `<div class="st-row st-miss"><div class="st-l"><b>הרשימה לא נטענה</b><small>מה שכבר נבחר נשאר כמו שהוא.</small></div><div class="st-c"><button type="button" class="st-save st-go" id="plh-retry" onclick="plhLoad()">ניסיון נוסף</button></div></div>`;
   const on = new Set(plhIds()), dis = ed && !PLH_BUSY ? '' : 'disabled';
   return PLH_USERS.map(u => `<div class="st-row st-yn" data-plh-row="${esc(u.id)}"><div class="st-l"><b>${esc(u.full_name || '—')}</b></div><div class="st-c"><input type="checkbox" class="st-sw" data-plh="${esc(u.id)}" ${on.has(String(u.id)) ? 'checked' : ''} ${dis} aria-label="${esc('תכנון אולם — ' + (u.full_name || ''))}" onchange="plhToggle(this.dataset.plh, this.checked)"></div></div>`).join('');
 }

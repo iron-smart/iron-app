@@ -52,7 +52,10 @@
      נמדדו 37 ערכי px שונים ב-1,289 הצהרות ריווח; ערך מחוץ לסולם נצמד לקרוב (תיקו — למטה). */
   --sp-0h:2px; --sp-1h:6px; --sp-2h:10px; --sp-4h:20px; --sp-6:32px;
   /* 7.20.0 — צבע טקסט עם משמעות: הצלחה · אזהרה (שגיאה = --red הקיים). ושני משטחים ניטרליים (ערכים זהים לקיימים). */
-  --ok:#15803d; --warn-ink:#b45309; --bg-subtle:#f8fafc; --bg-muted:#f1f5f9; }
+  --ok:#15803d; --warn-ink:#b45309; --bg-subtle:#f8fafc; --bg-muted:#f1f5f9;
+  /* (רומן, 13/12/2026 — סקירה #91) ‎--surface נצרך מ-7.109.3 (plccompact) ו-7.111.1 (plaretail) ולא הוגדר: "רק לא מאושרים" הלחוץ
+     יצא אפור על כהה (2.36:1) והאריחים שקופים. משטח לבן — אותו ערך של כרטיס. */
+  --surface:#fff; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body{ margin:0; font-family:'Heebo',-apple-system,"Segoe UI",Rubik,Arial,sans-serif; background:var(--bg); color:var(--dark); }
   button{ font-family:inherit; cursor:pointer; }
@@ -742,6 +745,11 @@
   .nf-empty{ padding:var(--sp-4) var(--sp-3); text-align:center; color:var(--ink-3); font-size:var(--fs-sm); }
   /* 7.7.0 — חלון קופץ להתראות דחופות (ord.settings.nf_popup_kinds) */
   .nf-pop-wrap{ position:fixed; bottom:22px; inset-inline-end:16px; z-index:1250; display:flex; flex-direction:column; gap:var(--sp-2); width:320px; max-width:calc(100vw - 32px); pointer-events:none; }
+  /* (רומן, 13/12/2026 — סקירה #16) הצ׳אט הצף (7.109.0) יושב באותה פינה. כפתור צף גלוי ⇒ החלונות עולים מעליו (52px + המרווח שלו);
+     הצ׳אט פתוח (חלונית או מסך מלא) ⇒ לצד השני, הרחק משורת הכתיבה ומ"שליחה"; בטלפון — בראש המסך, כמו #toast. המחלקות — chatFlVis. */
+  body.chat-fl-btn-on .nf-pop-wrap{ bottom:calc(var(--sp-4) + 52px + var(--sp-3)); }
+  body.chat-cmp-on .nf-pop-wrap{ inset-inline-end:auto; inset-inline-start:var(--sp-4); }
+  @media (max-width:759.98px){ body.chat-cmp-on .nf-pop-wrap{ top:calc(env(safe-area-inset-top) + var(--sp-3)); bottom:auto; inset-inline:var(--sp-4); width:auto; max-width:none; } }
   .nf-pop{ pointer-events:auto; display:flex; align-items:flex-start; gap:var(--sp-2); background:#fff; color:var(--ink-1); border:1px solid #d7dde3; border-inline-start:4px solid #1e8e5a; border-radius:var(--r-lg); box-shadow:var(--sh-pop); padding:var(--sp-2h) var(--sp-3); cursor:pointer; }
   .nf-pop.bad{ border-inline-start-color:#e2445c; }
   .nf-pop:hover{ background:#f7fafb; }
@@ -3269,10 +3277,10 @@ span.po-est{ cursor:default; }
 .inv-ac .c b{ font-weight:800; }
 .inv-ac .dot{ width:8px; height:8px; border-radius:50%; flex:0 0 8px; }
 .ad-a1{ background:var(--red); } .ad-a2{ background:#b45309; } .ad-a3{ background:var(--amber); }
-.ad-a4{ background:#7c3aed; } .ad-a5{ background:#0284c7; }
+.ad-a4{ background:#7c3aed; } .ad-a5{ background:#0284c7; } .ad-a6{ background:var(--ink-3); }
 .inv-ab{ display:inline-block; border-radius:var(--r-sm); padding:2px 9px; font-size:var(--fs-sm); font-weight:800; color:#fff; margin-left:var(--sp-2); }
 .inv-ab.a1{ background:var(--red); } .inv-ab.a2{ background:#b45309; } .inv-ab.a3{ background:var(--amber); }
-.inv-ab.a4{ background:#7c3aed; } .inv-ab.a5{ background:#0284c7; }
+.inv-ab.a4{ background:#7c3aed; } .inv-ab.a5{ background:#0284c7; } .inv-ab.a6{ background:var(--ink-3); }
 .inv-row{ display:flex; align-items:flex-start; gap:var(--sp-3); padding:var(--sp-2h) var(--sp-3); border-bottom:1px solid var(--line); cursor:pointer; }
 .inv-row:last-child{ border-bottom:0; }
 .inv-row:hover{ background:var(--bg-subtle); }
@@ -5005,7 +5013,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.121.0</div>
+      <div class="ver">גרסה 7.122.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5162,7 +5170,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="buildperm-2026-12-12a">גרסה 7.121.0</div>
+    <div class="side-foot" title="auditfix-2026-12-13a">גרסה 7.122.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6134,9 +6142,28 @@ if(VAS){ try{
   };
   Object.defineProperty(window, 'localStorage', { configurable:true, get: () => vls });
 }catch(_e){ console.error('vas localStorage', _e); } }
+/* 7.122.0 — סקירה #2 (רומן, 13/12/2026): מזהה לשונית לשרת. ord.prc_data_bump רושם '<uid>:<לשונית>' על כל כתיבה לתמחור,
+   ו-ord.prc_print_publish פוטר רק שינויים של **אותה לשונית** — לשונית ישנה של אותו משתמש מקבלת stale ולא מפרסמת.
+   נשלח ככותרת רק בבקשות PostgREST (/rest/v1/) — דרך fetch עוטף, בשני הענפים (גם בלשונית ההתחקות) — ולא כ-p_tab: שרת שלא מכיר
+   את הפרמטר דוחה את הקריאה, והכותרת שקופה לו. 🔴 לא כותרת global.headers: supabase-js שולח אותה גם לפונקציות הקצה, ושם
+   access-control-allow-headers הוא רשימה סגורה ⇒ ה-preflight נחסם וכל functions.invoke נכשל (נתפס בסקירה, 13/12/2026). sessionStorage ⇒ שורד רענון של אותה לשונית; לא זמין ⇒ מזהה בזיכרון. התבנית = הבדיקה בשרת.
+   ⚠️ "שכפול לשונית" בדפדפן מעתיק את sessionStorage — שתי הלשוניות חולקות מזהה; ביניהן מגן ה-BroadcastChannel (PP_TAB). */
+const IRON_TAB = (()=>{
+  const ok = t => typeof t === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(t);
+  const mk = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+  try{ let t = sessionStorage.getItem('iron_tab_id'); if(!ok(t)){ t = mk(); sessionStorage.setItem('iron_tab_id', t); } return t; }
+  catch(_){ return mk(); }
+})();
+const IRON_FETCH = (i, o) => {
+  try{
+    const u = typeof i === 'string' ? i : ((i && i.url) || String(i));
+    if(u.indexOf('/rest/v1/') >= 0){ const h = new Headers((o && o.headers) || undefined); h.set('x-iron-tab', IRON_TAB); o = Object.assign({}, o, { headers:h }); }
+  }catch(_e){}
+  return fetch(i, o);
+};
 const sb = VAS
-  ? supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: window.sessionStorage, storageKey:'iron-vas-' + VAS_TAB, persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } })
-  : supabase.createClient(SB_URL, SB_KEY);
+  ? supabase.createClient(SB_URL, SB_KEY, { auth:{ storage: window.sessionStorage, storageKey:'iron-vas-' + VAS_TAB, persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }, global:{ fetch: IRON_FETCH } })
+  : supabase.createClient(SB_URL, SB_KEY, { global:{ fetch: IRON_FETCH } });
 
 /* ===== 6.0.0 — המערכת אוחדה: מקור האמת להזמנות הוא הפלטפורמה =====
    הפרויקט הישן אוחד לכאן ונמחק (29/07/2026). פריוריטי מסנכרן ישירות
@@ -6783,7 +6810,9 @@ window.NAV_LAND_ORDER = ['today','tasks','leads','deals','customers','contacts',
 window.navLanding = ()=> NAV_LAND_ORDER.find(t=>navCanTab(t)) || null;
 /* 7.101.0 — הקישור למודל התכנון: מצב איש מכירות (בלי מחירים ובלי סל). כתובת קבועה — לא מהמסד ולא מהמשתמש */
 const PLANNER_URL = 'https://build.ironfitness.co.il/?mode=sales';
-/* 7.105.0 — רמת עריכה ב-crm.planner (ו-admin): המודל נפתח עם מחירים — ord.planner_pass_create מנפיקה אסימון ל-12 שעות, והוא עובר
+/* 7.105.0 — רמת עריכה ב-crm.planner (ו-admin): המודל נפתח עם מחירים — ord.planner_pass_create מנפיקה אסימון ל-12 שעות
+   (מ-09/12/2026 כל טעינה של BUILD מאריכה אותו ל-7 ימים, ומ-13/12/2026 לא מעבר ל-30 יום מההנפקה — סקירה #109; יציאה מה-CRM
+   אינה מסיימת אותו: ord.planner_session_end רק ביציאה מ-BUILD), והוא עובר
    ב-fragment (‎#s=‎: אינו נשלח לשרת ואינו נרשם ביומן). 🔴 החלון נפתח לפני ה-await (בתוך הלחיצה) והכתובת נקבעת אחריו — חלון
    שנפתח אחרי await נחסם כחלון קופץ. בלי אסימון (אין הרשאה בשרת, כשל) — נפתח כמו לרמת צפייה, בלי מחירים, עם הודעה */
 const PLANNER_BASE = 'https://build.ironfitness.co.il/';
@@ -6794,14 +6823,21 @@ window.plannerOpen = async () => {
   if(!canView('crm.planner')) return;
   const full = canEdit('crm.planner');
   const w = window.open('about:blank', '_blank');
-  let url = PLANNER_URL;
+  let url = PLANNER_URL, why = '';
   try{
     const { data, error } = await sb.schema('ord').rpc('planner_pass_create');
     if(!error && data && /^[0-9a-f]{64}$/.test(String(data.token || ''))) url = (full && data.kind !== 'sales' ? PLANNER_BASE : PLANNER_URL) + '#s=' + data.token;
-    else if(full) toast('BUILD נפתח בלי מחירים — לא התקבל אישור כניסה', 'err');
-  }catch(_e){ if(full) toast('BUILD נפתח בלי מחירים — לא התקבל אישור כניסה', 'err'); }
-  if(w){ try{ w.opener = null; }catch(_e){} w.location.replace(url); }
-  else window.open(url, '_blank', 'noopener');
+    else if(full) why = error ? 'השרת לא אישר כניסה עם מחירים' + (error.message ? ' (' + error.message + ')' : '') : 'לא התקבל אישור כניסה';
+  }catch(_e){ if(full) why = 'אין תשובה מהשרת'; }
+  /* (רומן, 13/12/2026 — סקירה #94) ההודעה "נפתח בלי מחירים" — רק כשהוא באמת נפתח, ועם הסיבה האמיתית. חלון שנחסם פעמיים ⇒ דיאלוג
+     עם כפתור פתיחה: הלחיצה עליו היא פעולת משתמש, ולכן הדפדפן מתיר את החלון (לא confirm/alert של הדפדפן — dlgtest). */
+  let opened = null;
+  const openNo = u => { const x = window.open(u, '_blank'); if(x){ try{ x.opener = null; }catch(_e){} } return x; };   /* 'noopener' מחזיר null תמיד */
+  if(w){ try{ w.opener = null; }catch(_e){} w.location.replace(url); opened = w; }
+  else opened = openNo(url);
+  if(opened){ if(why) toast('BUILD נפתח בלי מחירים — ' + why, 'err'); return; }
+  const ok = await sysConfirm('הדפדפן חסם את החלון של BUILD.' + (why ? ' (ייפתח בלי מחירים — ' + why + '.)' : '') + ' לפתוח עכשיו בלשונית חדשה?', { ok:'פתיחת BUILD', cancel:'סגירה' });
+  if(ok && !openNo(url)) toast('הדפדפן עדיין חוסם — יש לאשר חלונות קופצים לאתר', 'err');
 };
 window.canView = k => window.pLevel(k) >= 1;
 window.canEdit = k => window.pLevel(k) >= 2;
@@ -8055,7 +8091,8 @@ window.pfFileChanged = async (inp)=>{
 window.pfClearAva = ()=>{ PF_AVA=''; const box=document.getElementById('pfAva');
   if(box) box.innerHTML = `<span class="ph">${esc(initOf(ME))}</span>` + PF_CAM; toast('התמונה תוסר בשמירה'); };
 let PF_AVA = null;   /* null = לא שונתה, '' = הוסרה */
-const PF_CAM = `<input type="file" id="pfFile" accept="image/*" hidden onchange="pfFileChanged(this)"><button class="cam" type="button" title="החלפת תמונה" aria-label="החלפת תמונת פרופיל" onclick="pfPick()">${ico('camera')}</button>`;
+/* סקירה #56 (13/12/2026) — accept ברשימת סוגים מפורשת (ראו CLAUDE.md): גם כאן וגם ב-UE_CAM, poDoc, תמונות השטח והאסמכתאות. */
+const PF_CAM = `<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden onchange="pfFileChanged(this)"><button class="cam" type="button" title="החלפת תמונה" aria-label="החלפת תמונת פרופיל" onclick="pfPick()">${ico('camera')}</button>`;
 
 window.pfSave = async (btn)=>{
   btn.disabled=true; const t=btn.textContent; btn.textContent='שומר…';
@@ -8947,8 +8984,10 @@ function renderKpiStrip(){
   }
   const inv = DASH_DATA.inv && DASH_DATA.inv.d;
   if(canView('dash.inv') && inv){
+    /* 7.122.0 (סקירה #1): הערכות יצאו מ-buy_n בשרת; kit_n מוצג לידן כדי שלא ייעלמו מהעין */
+    const invSub = [inv.buy_value ? ilsK(inv.buy_value)+' בסיכון' : '', (+inv.kit_n>0) ? fmtNum(+inv.kit_n)+' להרכבה' : ''].filter(Boolean).join(' · ');
     T.push(kTile('מלאי להזמנה', inv.buy_n||0, "gotoTab('inv')",
-      inv.buy_value ? kSub(ilsK(inv.buy_value)+' בסיכון', (inv.buy_n||0)>0) : '', 'inv'));
+      invSub ? kSub(invSub, (inv.buy_n||0)>0) : '', 'inv'));
   }
   const rem = DASH_DATA.rem && DASH_DATA.rem.d;
   if(remSeen() && rem && (rem.overdue_n||0) > 0){   /* 7.95.0 — השרת כבר סינן לפי "מי רואה" */
@@ -12568,7 +12607,10 @@ window.syncSkus = async ()=>{
   const t0=btn.textContent; btn.disabled=true; btn.textContent='מסנכרן מק״טים…';
   try{
     const { data, error } = await sb.functions.invoke('inventory-sync', { body:{} });
-    if(error) toast('סנכרון המק״טים נכשל: '+error.message, 'err');
+    /* 7.122.0 (13/12/2026): inventory-sync v36 מחזיר 403 למי שאין לו הרשאה — "Edge Function returned a non-2xx" אינו הודעה */
+    const st = error && error.context && error.context.status;
+    if(error && (st === 403 || st === 401)) toast('אין הרשאה לסנכרון מק״טים', 'err');
+    else if(error) toast('סנכרון המק״טים נכשל: '+error.message, 'err');
     else if(data && data.ok===false) toast('סנכרון המק״טים נכשל: '+(data.error||''), 'err');
     else { toast(`סונכרנו ${fmtNum(data&&data.items_synced)} מק״טים`); await loadLeads(); }
   }catch(e){ toast('סנכרון המק״טים נכשל: '+(e&&e.message?e.message:e), 'err'); }
@@ -13027,7 +13069,7 @@ window.skuExport = async ()=>{
   }));
   const url = URL.createObjectURL(_skuXlsx(cols.map(c=>c.t), rows));
   const a=document.createElement('a');
-  a.href=url; a.download='כרטיסי-פריט-'+new Date().toISOString().slice(0,10)+'.xlsx';
+  a.href=url; a.download='כרטיסי-פריט-'+isoD(new Date())+'.xlsx';   /* 7.122.0 — תאריך ישראל, לא UTC (סקירה #81) */
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 8000);
   toast(`יוצאו ${fmtNum(list.length)} מק״טים`);
@@ -13316,9 +13358,10 @@ window.skuAgrSave = async (pn)=>{
     if(!r || r.error || !r.data || r.data.ok !== true) fails.push(x.pl + ': ' + String((r && r.error && r.error.message) || 'לא התקבלה תשובה'));
   }
   SKU_AGR_BUSY = false;
+  /* מודול התמחור הוא IIFE (prcV13) — SHIPD אינו נגיש מכאן. הנספח יטען את המחירים מחדש בפתיחה הבאה.
+     7.122.0 — סקירה #7: לפני בדיקת החלפת הכרטיס — הכתיבות כבר הצליחו גם אם בינתיים נפתח כרטיס אחר. */
+  if(fails.length < calls.length && window.prcV13 && typeof window.prcV13.shipStale === 'function') window.prcV13.shipStale();
   const b2 = document.getElementById('sku-agr-box'); if(!b2 || b2.dataset.pn !== String(pn)) return;   /* הכרטיס התחלף */
-  /* מודול התמחור הוא IIFE (prcV13) — SHIPD אינו נגיש מכאן. הנספח יטען את המחירים מחדש בפתיחה הבאה. */
-  if(window.prcV13 && typeof window.prcV13.shipStale === 'function') window.prcV13.shipStale();
   await skuAgrFill(pn);
   if(fails.length){ const e2 = document.getElementById('sk-agr-err'); if(e2) e2.textContent = 'השמירה נכשלה — ' + fails.join(' · '); }
   else toast('מחירי ההסכם נשמרו');
@@ -13332,6 +13375,9 @@ window.skuAgrSave = async (pn)=>{
    🔴 שמירה רק כשמשהו השתנה מול מה שהוצג (data-snap) — לא מול המסד; כל הצדדים 0 = בלי אזור, והשרת מוחק את השורה. */
 let SKU_ZONE_REQ = 0, SKU_ZONE_BUSY = false;
 const SKU_ZONE_F = [['front', 'מקדימה'], ['back', 'מאחור'], ['right_cm', 'מימין'], ['left_cm', 'משמאל']];
+/* סקירה #68 (13/12/2026) — אותו ביטוי של ord.sku_zone_set. 64 מק"טים (נקודה, לוכסן, &, עברית) נדחו תמיד ב"מק״ט לא תקין",
+   והעורך הוצע להם בכל פתיחה. להם — הערכים לקריאה והסבר, בלי שדות. */
+const SKU_ZONE_RX = /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/;
 const skuZoneE = () => !!(typeof ME !== 'undefined' && ME && ME.role === 'admin');
 async function skuZoneFill(pn){
   const box = document.getElementById('sku-zone-box'); if(!box) return;
@@ -13349,10 +13395,12 @@ function skuZonePaint(z){
   const v = k => (z && Number.isFinite(+z[k])) ? Math.round(+z[k]) : 0, has = !!z && SKU_ZONE_F.some(([k]) => v(k) > 0);
   const hint = '<div class="note">המרווח הדרוש לעבודה סביב המוצר, בס"מ. החזית היא הצד שממנו ניגשים למוצר; ימין ושמאל — כשעומדים מול החזית. '
     + 'בתכנון האולם הוא מצויר סביב המוצר כשמדליקים "אזור תפעולי" בהגדרות התצוגה, ונצבע באדום כשמוצר אחר, עמוד או קיר בתוכו.</div>';
-  if(!skuZoneE()){
-    box.innerHTML = has
+  const zOk = SKU_ZONE_RX.test(String(box.dataset.pn || ''));   /* סקירה #68 */
+  if(!skuZoneE() || !zOk){
+    const why = (skuZoneE() && !zOk) ? '<div class="note" id="sk-z-bad">למק"ט הזה אי אפשר להגדיר אזור תפעולי: תכנון האולם מזהה רק מק"טים באותיות לטיניות, ספרות ומקף.</div>' : '';
+    box.innerHTML = (has
       ? '<div class="sku-grid">' + SKU_ZONE_F.map(([k, l]) => '<div class="sku-kpi"><span class="kl">' + l + '</span><span class="kv">' + v(k) + ' ס"מ</span></div>').join('') + '</div>' + hint
-      : '<div class="note">לא הוגדר אזור תפעולי למוצר הזה — בתכנון האולם הוא מוצג בלי אזור.</div>';
+      : '<div class="note">לא הוגדר אזור תפעולי למוצר הזה — בתכנון האולם הוא מוצג בלי אזור.</div>') + why;
     return;
   }
   box.dataset.snap = SKU_ZONE_F.map(([k]) => String(v(k))).join(',');
@@ -13364,7 +13412,7 @@ function skuZonePaint(z){
 }
 window.skuZoneSave = async (pn)=>{
   const box = document.getElementById('sku-zone-box'), err = document.getElementById('sk-z-err'), btn = document.getElementById('sk-z-save');
-  if(!box || !skuZoneE() || SKU_ZONE_BUSY || box.dataset.pn !== String(pn)) return;
+  if(!box || !skuZoneE() || SKU_ZONE_BUSY || box.dataset.pn !== String(pn) || !SKU_ZONE_RX.test(String(pn))) return;   /* סקירה #68 */
   const vals = [];
   for(const [k, l] of SKU_ZONE_F){
     const t = String((document.getElementById('sk-z-' + k) || {}).value || '').trim();
@@ -13408,8 +13456,27 @@ window.volHint = (l,w,h)=>{
 };
 window.skuVol = ()=>{ const t=$('#sk-vol'); if(!t) return;
   t.textContent = volHint($('#sk-len').value.trim(), $('#sk-wid').value.trim(), $('#sk-hei').value.trim()); };
+/* סקירה #67 (13/12/2026) — "שמירה" שמרה רק את שדות הכרטיס, אמרה "נשמר" וסגרה — ומחיר בהסכם או ס"מ שהוקלדו בקופסאות שמתחת
+   (שנשמרות בכפתורים שלהן) נמחקו בשקט. ההשוואה כמו ב-skuAgrSave/skuZoneSave: מול מה שהוצג (data-snap), לא מול המסד. */
+function skuSideDirty(){
+  const out = { agr:false, zone:false };
+  const ab = document.getElementById('sku-agr-box');
+  if(ab && ab.dataset.snap != null){
+    let snap = []; try{ snap = JSON.parse(ab.dataset.snap || '[]'); }catch(_e){ snap = []; }
+    const was = new Map(snap.map(([p, v]) => [p, v]));
+    for(const el of ab.querySelectorAll('input[data-pl]')) if(String(el.value || '').trim() !== (was.get(el.dataset.pl) ?? '')) out.agr = true;
+    if(String((document.getElementById('sk-agr-npl') || {}).value || '') || String((document.getElementById('sk-agr-npr') || {}).value || '').trim()) out.agr = true;
+  }
+  const zb = document.getElementById('sku-zone-box');
+  if(zb && zb.dataset.snap != null && document.getElementById('sk-z-front')){
+    const cur = SKU_ZONE_F.map(([k]) => { const t = String((document.getElementById('sk-z-' + k) || {}).value || '').trim(); return t === '' ? '0' : t; }).join(',');
+    if(cur !== zb.dataset.snap) out.zone = true;
+  }
+  return out;
+}
 window.saveSku = async (pn)=>{
   const s = SKUS.find(x=>String(x.partname)===String(pn)); if(!s) return;
+  const side = skuSideDirty();   /* סקירה #67 — נמדד לפני ה-await, כשהקופסאות עוד מציגות את מה שהוקלד */
   const bad=[];
   /* 6.217.0 — שדה שלא צויר מחזיר undefined ונשמט מה-patch. null היה נכתב ומוחק את הערך בשקט. */
   const nv = (id,lbl) => { const el=$(id); if(!el) return undefined; const v=numIn(el.value); if(v===undefined){ bad.push(lbl); return null; } return v; };
@@ -13439,12 +13506,21 @@ window.saveSku = async (pn)=>{
     const { data, error } = await sb.schema('ord').rpc('sku_ship_set', { p_partname: s.partname, p_patch: ship });
     if(error){ $('#sk-err').textContent='שמירת מחירי ההתקנה והשילוח נכשלה — '+error.message; return; }
     Object.assign(s, data || ship);
+    /* 7.122.0 — סקירה #7: needs_install/install_price_iron/ship_price_single הם מה שנספח המשלוח מחזיק ב-SHIPD */
+    try{ if(window.prcV13 && typeof window.prcV13.shipStale === 'function') window.prcV13.shipStale(); }catch(_e){}
   }
   if(Object.keys(base).length){
     const { error } = await sb.schema('ord').from('inv_items').update(base).eq('partname', s.partname);
     if(error){ $('#sk-err').textContent=(Object.keys(ship).length?'מחירי ההתקנה והשילוח נשמרו, אבל ':'')+'שמירת המשטחים, המשקל והמידות נכשלה — '+error.message; return; }
     Object.assign(s, base);
+    /* 7.122.0 — סקירה #7: pallet_load_factor נקרא בנספח */
+    try{ if(window.prcV13 && typeof window.prcV13.shipStale === 'function') window.prcV13.shipStale(); }catch(_e){}
   }
+  /* סקירה #67 — שינוי שלא נשמר בקופסאות ⇒ נשמר עכשיו בכפתור שלהן. נכשל (ערך לא תקין / שרת) ⇒ הכרטיס נשאר פתוח עם ההודעה שבקופסה. */
+  if(side.agr) await window.skuAgrSave(pn);
+  if(side.zone) await window.skuZoneSave(pn);
+  const sideBad = [side.agr && ($('#sk-agr-err') || {}).textContent ? 'מחירי ההתקנה בהסכם' : '', side.zone && ($('#sk-z-err') || {}).textContent ? 'האזור התפעולי' : ''].filter(Boolean);
+  if(sideBad.length){ renderSkus(); const e = $('#sk-err'); if(e) e.textContent = 'שדות הכרטיס נשמרו, אבל ' + sideBad.join(' ו') + ' לא נשמרו — ההודעה בקופסה שלהם.'; return; }
   toast('נשמר'); closeCards(); renderSkus();
 };
 
@@ -13563,10 +13639,12 @@ async function skuBomWrite(op, child, qty, okMsg){
   let r;
   try{ r = await sb.schema('ord').rpc('sku_bom_write', { p_op: op, p_parent: pn, p_child: String(child), p_qty: (op === 'del' ? null : qty) }); }
   catch(e){ r = { error: e }; }
+  /* 7.122.0 — סקירה #6: המטמון של מודול התמחור חי בתוך ה-IIFE שלו (prcV13.bomStale), ומתבטל גם כשהכרטיס הוחלף
+     בזמן הכתיבה — הכתיבה עצמה כבר הצליחה. */
+  if(r && !r.error){ try{ if(window.prcV13 && typeof window.prcV13.bomStale === 'function') window.prcV13.bomStale(); }catch(_e){} }
   if(SK_BOM.pn !== pn) return false;   /* הכרטיס הוחלף בזמן הכתיבה — skuBomReset כבר איפס את המצב */
   SK_BOM.busy = false;
   if(!r || r.error){ skuBomLock(false); skuBomErr('השמירה נכשלה — ' + skuBomMsg(r && r.error)); return false; }
-  try{ PRC_LOADED = false; }catch(_e){}
   toast((op === 'del' && r.data && r.data.removed === false) ? 'הרכיב כבר לא היה בעץ' : okMsg);
   await skuBomLoad(true);
   return true;
@@ -13694,6 +13772,8 @@ const INV_ACTS = [
 ];
 const INV_ACT_BY = {};
 INV_ACTS.forEach(a => { INV_ACT_BY[a.k] = a; });
+/* 7.122.0 (סקירה #1): 'להרכבה' — תגית וצבע בלבד; אינה ב-INV_ACTS, כי היא אינה קטגוריית רכש (בלי שבב ובלי מדור רכש) */
+INV_ACT_BY['להרכבה'] = { k:'להרכבה', cls:'a6', order:false, lead:'להרכבה אצלנו — לא לרכישה' };
 const invActCls = k => (INV_ACT_BY[k] ? INV_ACT_BY[k].cls : 'a5');
 const invActBadge = k => '<span class="inv-ab ' + invActCls(k) + '">' + esc(k||'—') + '</span>';
 const invActionable = r => Number(r.action_rank) <= 5;
@@ -13711,27 +13791,52 @@ function invErrText(e){
     return 'ההתחברות פגה. יש לרענן את הדף ולהתחבר מחדש.';
   if(/statement timeout|57014/i.test(m))
     return 'החישוב עבר את מגבלת הזמן של המסד. יש לצמצם סינון או לבדוק את ord.v_inventory_actions.';
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #80/#82): check שנדחה הוצג כהודעת Postgres באנגלית. הסדר — הארוך קודם
+     (customer_lead_days לפני lead_days, min_order_qty לפני qty). */
+  if(c === '23514' || /violates check constraint/i.test(m)){
+    const nm = (m.match(/check constraint "([^"]+)"/) || [])[1] || '';
+    const H = [['clearance_days','שחרור מהנמל — 0 עד 90 ימים'], ['lead_days_manual','זמן אספקה — דריסה — 1 עד 400 ימים'],
+               ['customer_lead_days','המתנת לקוח — 0 עד 90 ימים'], ['cushion_days','כרית ביטחון — ‎-60 עד 365 ימים'],
+               ['demand_months','ביקוש — 2 עד 24 חודשים'], ['sigma_months','תנודתיות — 3 עד 36 חודשים'],
+               ['container_fill_pct','סף מילוי מכולה — 10% עד 100%'], ['advance_pct','מקדמה — 0% עד 100%'],
+               ['ship_cbm','נפח משלוח — מספר חיובי'], ['ship_kg','משקל משלוח — מספר חיובי'],
+               ['min_order_qty','מינימום הזמנה — 0 ומעלה'], ['lead_days','זמן אספקה — מספר חיובי'], ['qty','כמות חייבת להיות חיובית']];
+    const hit = H.find(x => nm.slice(-(x[0].length + 7)) === '_' + x[0] + '_check');
+    return 'ערך מחוץ לטווח שהמסד מתיר' + (hit ? ': ' + hit[1] : (nm ? ' (' + nm + ')' : '')) + '. דבר לא נשמר — יש לתקן ולשמור שוב.';
+  }
   return m || 'טעינת נתוני המלאי נכשלה';
 }
 
+/* 7.122.0 (רומן, 13/12/2026 — סקירה #78): קריאה בזמן טעינה חזרה מיד (undefined), ו-"await invLoad()" נראה כהמתנה:
+   "לכרטיס המלאי" מצא INV ריק ("המק״ט לא נמצא בתכנון"), ייבוא דילג על הכול כ"מק״ט לא מוכר", ו-invLoad(true)
+   אחרי שמירה נבלע — הטעינה שרצה, ששאילתה שלה יצאה לפני השמירה, ציירה את הערך הישן. עכשיו: בזמן טעינה מחזירים
+   את ה-Promise שלה; force מסמן סבב נוסף, וה-Promise מתממש רק אחרי שהסבב הנוסף הסתיים. */
+let INV_LOAD_P = null, INV_LOAD_AGAIN = false;
 async function invLoad(force){
-  if(INV_LOADING) return;
+  if(INV_LOADING){ if(force) INV_LOAD_AGAIN = true; return INV_LOAD_P; }
   if(INV_LOADED && !force) return;
-  INV_LOADING = true; INV_TRIED = true; INV_ERR = '';
+  INV_LOADING = true; INV_TRIED = true; INV_ERR = ''; INV_LOAD_AGAIN = false;
   invBody();
-  try{
-    const { data, error } = await sb.schema('ord').from('v_inventory_actions')
-      .select(INV_COLS).order('action_rank',{ascending:true}).order('partname',{ascending:true}).limit(10000);
-    if(error) throw error;
-    INV = data || [];
-    INV_LOADED = true;
-    try{ await invAuxLoad(); }catch(_e){ /* 7.100.0 — פרמטרים/סלים: כשל כאן אינו מפיל את המסך */ }
-    if(INV.length >= 10000) toast('הוחזרו 10,000 שורות — ייתכן שהרשימה נקטעה');
-  }catch(e){
-    INV_ERR = invErrText(e);
-  }
-  INV_LOADING = false;
-  renderInv();
+  INV_LOAD_P = (async ()=>{
+    try{
+      do{
+        INV_LOAD_AGAIN = false; INV_ERR = '';
+        try{
+          const { data, error } = await sb.schema('ord').from('v_inventory_actions')
+            .select(INV_COLS).order('action_rank',{ascending:true}).order('partname',{ascending:true}).limit(10000);
+          if(error) throw error;
+          INV = data || [];
+          INV_LOADED = true;
+          try{ await invAuxLoad(); }catch(_e){ /* 7.100.0 — פרמטרים/סלים: כשל כאן אינו מפיל את המסך */ }
+          if(INV.length >= 10000) toast('הוחזרו 10,000 שורות — ייתכן שהרשימה נקטעה');
+        }catch(e){
+          INV_ERR = invErrText(e);
+        }
+      }while(INV_LOAD_AGAIN);
+    }finally{ INV_LOADING = false; }
+    renderInv();
+  })();
+  return INV_LOAD_P;
 }
 function renderInvIfLoaded(){ if(INV_LOADED) renderInv(); }
 window.gotoInv = v => { INV_VIEW = v || 'act'; gotoTab('inv'); };
@@ -13765,7 +13870,8 @@ function invTools(){
 
 function invViews(){
   const el = $('#inv-views'); if(!el) return;
-  const act = INV.filter(invActionable).length;
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #1): גם "מה לעשות עכשיו" בלי ערכות להרכבה — הן אינן רכש, והביקוש שלהן כבר אצל הרכיבים */
+  const act = INV.filter(r=>invActionable(r) && !invIsKit(r)).length;
   const rec = INV.filter(r=>Number(r.qty_recommended)>0 && !invIsKit(r)).length;   /* 7.100.4: בלי ערכות להרכבה */
   const exc = INV_LOADED ? invIssues(INV).total : 0;
   const V = [['act','מה לעשות עכשיו',act],['dash','סקירת מלאי',null],['rec','המלצות רכש',rec],
@@ -13871,7 +13977,14 @@ function invActRow(r){
 }
 
 function invActView(){
-  const rows = invFiltered().filter(invActionable);
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #1): ערכה (אב בעץ המוצר) אינה "להזמין". השרת עדיין מסווג אותה כך, ולכן היא
+     נספרה בכותרת, ב"עלות מוערכת לסגירת הפער" (+₪306,909 על 24 ערכות) ובקטגוריות — לצד הרכיבים שכבר מתוכננים
+     לאותו ביקוש. כמו ב"המלצות רכש": מחוץ לכל המספרים, ובמדור נפרד בסוף. */
+  const all = invFiltered().filter(invActionable);
+  const rows = all.filter(r=>!invIsKit(r));
+  /* השרת החדש (inv_kits_actions.20261213.sql) מחזיר לערכה 'להרכבה' עם action_rank 6 — מחוץ ל-invActionable — ולכן
+     המדור נבנה מכל הערכות שדורשות פעולה או הרכבה. סינון לקטגוריית רכש מסתיר אותו. */
+  const kits = INV_ACT ? [] : invFiltered().filter(r=>invIsKit(r) && (invActionable(r) || r.action_class==='להרכבה'));
   const t = invAgg(rows, 'action_qty');
   const late = rows.filter(r=>r.action_class==='הזמנה מאחרת');
   const lateAgg = invAgg(late, 'action_qty');
@@ -13918,6 +14031,14 @@ function invActView(){
     h += '</div>';
   });
 
+  if(kits.length){
+    const ka = invAgg(kits, 'action_qty');
+    h += '<div class="inv-sec" id="inv-act-kits"><div class="inv-sec-h">להרכבה אצלנו — לא לרכישה <span class="sub">' + fmtNum(kits.length) + ' ערכות'
+      + (ka.units>0 ? ' · ' + fmtNum(ka.units) + ' יחידות להרכבה' : '') + '</span></div>'
+      + '<div class="note">מוצרים שמרכיבים אצלנו מרכיבים (עץ המוצר). אין מה להזמין מספק — הרכיבים שלהם מתוכננים בנפרד, והביקוש שלהם כבר כולל את הערכות. לכן הם אינם נספרים במספרים שלמעלה, בעלות ובסינון לפי קטגוריה.</div>'
+      + '<div class="inv-grp">' + kits.slice(0, pgLim('inv-ac-kit')).map(invActRow).join('') + '</div>'
+      + pgFoot('inv-ac-kit', kits.length, 'ערכות') + '</div>';
+  }
   if(!rows.length) h += '<div class="empty">אין מק״טים שדורשים פעולה בסינון הנוכחי</div>';
   h += '<div class="note">הסדר הוא סדר דחיפות ולא סדר אלפביתי, ובתוך כל קטגוריה השורות מסודרות לפי החשיפה הכספית. לחיצה על שורה פותחת את הכרטיס המלא עם שרשרת החישוב.</div>';
   return h;
@@ -13927,12 +14048,13 @@ function invActView(){
 function invIssues(rows){
   const src = rows || INV;
   const neg    = src.filter(r=>r.neg_balance);
-  const noSup  = src.filter(r=>Number(r.action_qty)>0 && !invSup(r));
+  /* 7.122.0 (סקירה #1): ערכה אינה נרכשת — אין לה ספק ואין לה "מחיר עלות" של רכש; היא לא חריג (היו 22 מתוך 45) */
+  const noSup  = src.filter(r=>Number(r.action_qty)>0 && !invSup(r) && !invIsKit(r));
   const late   = src.filter(r=>Number(r.lines_overdue)>0);
   const noEta  = src.filter(r=>Number(r.lines_no_due)>0);
   const thin   = src.filter(r=>r.is_planned && Number(r.months_hist)<3);
   const noLead = src.filter(r=>r.is_planned && !r.lead_is_manual && !r.lead_from_history);
-  const noCost = src.filter(r=>Number(r.action_qty)>0 && !(Number(r.cost)>0));
+  const noCost = src.filter(r=>Number(r.action_qty)>0 && !(Number(r.cost)>0) && !invIsKit(r));
   const flag   = src.filter(r=>r.not_managed && (Number(r.qty)>0 || r.has_open_po));
   const poLate = src.filter(r=>r.po_late);
   const dead   = src.filter(r=>Number(r.qty)>0 && !(Number(r.demand_month)>0) && !r.not_managed);
@@ -14049,13 +14171,14 @@ function invMatrix(rows){
 
 function invDash(){
   const rows = invFiltered();
-  const a = invAgg(rows, 'action_qty'), iss = invIssues(rows);
+  const buy = rows.filter(r=>!invIsKit(r));   /* 7.122.0 (סקירה #1): הפעולות, העלות והספקים — בלי ערכות להרכבה */
+  const a = invAgg(buy, 'action_qty'), iss = invIssues(rows);
   const planned = rows.filter(r=>r.is_planned);
   const cnt = {}; INV_STATUSES.forEach(s=>{ cnt[s] = 0; });
   rows.forEach(r=>{ if(cnt[r.status]!=null) cnt[r.status]++; });
 
   let h = '<div class="stats">'
-    + '<div class="stat"><div class="n">' + fmtNum(rows.filter(invActionable).length) + '</div><div class="l">מק״טים דורשים פעולה</div></div>'
+    + '<div class="stat"><div class="n">' + fmtNum(buy.filter(invActionable).length) + '</div><div class="l">מק״טים דורשים פעולה</div></div>'
     + '<div class="stat"><div class="n">' + fmtNum(a.units) + '</div><div class="l">יחידות לפעולה</div></div>'
     + '<div class="stat"><div class="n">' + shekel(a.cost)  + '</div><div class="l">עלות מוערכת</div></div>'
     + '<div class="stat"><div class="n">' + shekel(a.riskAll) + '</div><div class="l">חשיפה אם לא נעשה דבר</div></div>'
@@ -14063,7 +14186,7 @@ function invDash(){
 
   h += '<div class="inv-sec"><div class="inv-sec-h">התפלגות הפעולות '
     + '<span class="sub">לחיצה פותחת את הרשימה</span></div><div class="inv-ac">'
-    + INV_ACTS.map(x=>{ const n = rows.filter(r=>r.action_class===x.k).length;
+    + INV_ACTS.map(x=>{ const n = buy.filter(r=>r.action_class===x.k).length;
         return '<div class="c' + (n?'':' zero') + '" data-inv-act="go" data-inv-val="' + esc(x.k) + '">'
           + '<span class="dot ad-' + x.cls + '"></span>' + esc(x.k) + ' <b>' + fmtNum(n) + '</b></div>'; }).join('')
     + '</div></div>';
@@ -14074,7 +14197,7 @@ function invDash(){
       + esc(s) + ' <span class="n">' + fmtNum(cnt[s]) + '</span></button>').join('') + '</div>'
     + '<div class="note">' + invLegend() + '</div></div>';
 
-  const g = invGroups(rows, 'action_qty');
+  const g = invGroups(buy, 'action_qty');
   h += '<div class="inv-sec"><div class="inv-sec-h">ריכוז לפי ספק '
     + '<span class="sub">' + fmtNum(g.length) + ' קבוצות · כולל את כל קטגוריות הפעולה</span></div>';
   if(!g.length) h += '<div class="empty">אין פעולות פתוחות בסינון הנוכחי</div>';
@@ -14109,7 +14232,7 @@ function invRec(){
     + '<div class="stat"><div class="n">' + shekel(a.cost)  + '</div><div class="l">עלות מוערכת</div></div>'
     + '<div class="stat"><div class="n">' + invD(a.cbm,2)   + '</div><div class="l">מ״ק נדרשים</div></div>'
     + '</div>';
-  h += '<div class="note">זהו הפלט הקלאסי של מודל (R,s,S): ההשלמה עד רמת היעד עבור מק״טים שפוזיציית המלאי שלהם ירדה מתחת לנקודת ההזמנה. הוא אינו כולל מק״טים שההזמנה שלהם מאחרת או שהיתרה שלהם שלילית — אלה נמצאים במסך "מה לעשות עכשיו".</div>';
+  h += '<div class="note">זהו הפלט הקלאסי של מודל (R,s,S): ההשלמה עד רמת היעד עבור מק״טים שפוזיציית המלאי שלהם ירדה מתחת לנקודת ההזמנה. הוא אינו כולל מק״טים שההזמנה שלהם מאחרת — אלה נמצאים במסך "מה לעשות עכשיו". מק״ט שהיתרה שלו בפריוריטי שלילית מופיע כאן עם המלצה שחושבה לפי היתרה כפי שהיא, והאזהרה מופיעה בכרטיס המק״ט — כדאי לבדוק ספירה לפני ההזמנה.</div>';
   if(!rows.length) h += '<div class="empty">אין המלצות רכש בסינון הנוכחי</div>';
   else {
     if(invMgr()) h += invSelBar();   /* 7.100.0 — invplan */
@@ -14385,7 +14508,10 @@ let INV_P = {}, INV_SUP = [], INV_DEF = {}, INV_BSK = [], INV_POS = new Map(), I
 /* 7.100.4: ערכה = אב בעץ המוצר שמרכיבים אצלנו (מורכב, או שמעולם לא נרכש כיחידה) — ord.v_inv_bom_links.
    ההמלצה שלה היא להרכבה, לא לרכש; הרכיבים שלה מתוכננים עם הביקוש שלה (kit_qty). */
 let INV_KIT = new Set();
-const invIsKit = r => INV_KIT.has(r.partname);
+/* 7.122.0 (רומן, 13/12/2026 — סקירה #1): ערכה מזוהה גם לפי השרת — is_kit / action_class 'להרכבה' (inv_kits_actions.20261213.sql) —
+   וגם לפי v_inv_bom_links (אותה הגדרה: התצוגה המגודרת של inv_kit_bom_v), כך שהמסך נכון גם מול השרת הישן.
+   is_kit אינו ב-INV_COLS בכוונה: בחירת עמודה שאינה קיימת בשרת הישן מפילה את כל הטעינה. */
+const invIsKit = r => !!r && (r.is_kit === true || r.action_class === 'להרכבה' || INV_KIT.has(r.partname));
 async function invAuxLoad(){
   const S = sb.schema('ord');
   const safe = p => Promise.resolve(p).then(r => r, e => ({ data:null, error:e }));
@@ -14484,6 +14610,21 @@ async function invBskAdd(){
   if(noSup.length) await sysAlert('ל-' + noSup.length + ' מק״טים אין ספק משויך, ולכן לא נוספו: ' + noSup.slice(0, 8).join(', ') + (noSup.length > 8 ? '…' : '') + '. את הספק משייכים בכרטיס המק״ט ← פרמטרי תכנון.');
   /* 7.100.1 (סקירה): כשל של ספק אחד הוצג בטוסט ונדרס מיד ב"נוספו", והבחירה נמחקה כולה. עכשיו הכשלים מרוכזים
      בחלונית, מה שלא נוסף נשאר מסומן, וסל ריק שנפתח בקריאה הזאת ונכשל — מבוטל. */
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #75): upsert על basket_id+partname דרס בשקט כמות שנערכה בסל (40 ⇒ 10) כשבחרו
+     שוב את כל הקבוצה. מק״ט שכבר בסל הטיוטה של הספק: אותה כמות ⇒ אין כתיבה; כמות אחרת ⇒ שואלים. ברירת המחדל
+     (Esc / "השארת הכמות שבסל") היא לא לגעת. ההודעה מפרידה בין מה שנוסף, מה שעודכן ומה שנשאר. */
+  const exist = [];
+  Object.keys(by).forEach(code => { const b = invBskDraft(code); if(!b) return;
+    by[code].forEach(x => { const l = b.lines.find(y => y.partname === x.partname); if(l) exist.push({ pn:x.partname, old:Number(l.qty) || 0, nu:x.qty }); }); });
+  const keep = new Set(exist.filter(e => e.old === e.nu).map(e => e.pn)), diff = exist.filter(e => e.old !== e.nu);
+  if(diff.length){
+    const ok = await sysConfirm(diff.length + ' מק״טים כבר בסל עם כמות אחרת: ' + diff.slice(0, 8).map(e => e.pn + ' (בסל ' + e.old + ', נבחר ' + e.nu + ')').join(', ')
+      + (diff.length > 8 ? '…' : '') + '. להחליף את הכמות שבסל בכמות שנבחרה כאן?', { ok:'החלפת הכמות', cancel:'השארת הכמות שבסל' });
+    if(!ok) diff.forEach(e => keep.add(e.pn));
+  }
+  const upd = new Set(exist.filter(e => !keep.has(e.pn)).map(e => e.pn));
+  if(keep.size) Object.keys(by).forEach(code => { by[code] = by[code].filter(x => !keep.has(x.partname)); if(!by[code].length) delete by[code]; });
+  keep.forEach(p => { delete INV_SEL[p]; });
   let added = 0; const fails = [], doneP = [];
   for(const code of Object.keys(by)){
     let b = invBskDraft(code), created = false;
@@ -14505,8 +14646,11 @@ async function invBskAdd(){
   }
   doneP.forEach(p => { delete INV_SEL[p]; });
   await invAuxLoad();
-  if(fails.length) await sysAlert((added ? 'נוספו ' + added + ' מק״טים לסל. ' : '') + 'לא נוספו: ' + fails.join(' · ') + '. השורות שלא נוספו נשארו מסומנות.');
-  else if(added) toast('נוספו ' + added + ' מק״טים לסל');
+  const nUpd = doneP.filter(p => upd.has(p)).length, nNew = added - nUpd;
+  const sum = [nNew ? 'נוספו ' + nNew + ' מק״טים לסל' : '', nUpd ? 'הכמות עודכנה ל-' + nUpd + ' מק״טים שכבר היו בסל' : '',
+               keep.size ? keep.size + ' כבר בסל — הכמות שבסל לא השתנתה' : ''].filter(Boolean).join(' · ');
+  if(fails.length) await sysAlert((sum ? sum + '. ' : '') + 'לא נוספו: ' + fails.join(' · ') + '. השורות שלא נוספו נשארו מסומנות.');
+  else if(sum) toast(sum);
   if(added && !fails.length){ INV_VIEW = 'bsk'; renderInv(); navMark(); }
   else renderInv();
 }
@@ -14599,12 +14743,14 @@ async function invBskFixPo(bid){
 }
 async function invBskQty(bid, pn, raw){
   if(!invMgr()) return;
-  const v = numIn(raw);
-  if(!(typeof v === 'number' && v > 0)){ toast('כמות חייבת להיות חיובית. להסרה — ✕'); invBody(); return; }
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #82): הבדיקה הייתה לפני העיגול — 0.4 עבר, נשלח 0 ונדחה ב-check (qty > 0)
+     עם הודעת Postgres. בודקים את הכמות שתישלח בפועל. */
+  const v = numIn(raw), q = (typeof v === 'number' && isFinite(v)) ? Math.round(v) : NaN;
+  if(!(q > 0)){ toast('כמות חייבת להיות שלם חיובי (1 ומעלה). להסרה — ✕'); invBody(); return; }
   const bk = INV_BSK.find(x => x.id === bid), ln = bk && bk.lines.find(l => l.partname === pn);
-  if(ln && Number(ln.qty) === Math.round(v)) return;   /* אותה כמות — אין כתיבה (שני אירועי change לאותה הקלדה) */
-  if(ln) ln.qty = Math.round(v);
-  const r = await sb.schema('ord').from('inv_basket_lines').update({ qty: Math.round(v) }).eq('basket_id', bid).eq('partname', pn).select('partname');
+  if(ln && Number(ln.qty) === q) return;   /* אותה כמות — אין כתיבה (שני אירועי change לאותה הקלדה) */
+  if(ln) ln.qty = q;
+  const r = await sb.schema('ord').from('inv_basket_lines').update({ qty: q }).eq('basket_id', bid).eq('partname', pn).select('partname');
   if(r.error || !(r.data || []).length){ toast('העדכון נכשל' + (r.error ? ' — ' + invErrText(r.error) : '')); }
   await invAuxLoad(); invBody(); invViews();
 }
@@ -14653,7 +14799,8 @@ function invBskXls(bid){
   });
   const url = URL.createObjectURL(_skuXlsx(head, rows));
   const a = document.createElement('a');
-  a.href = url; a.download = 'סל-' + String(invSupName(b.supplier_code)).replace(/[\\/:*?"<>|]/g, '').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #81): toISOString הוא תאריך UTC — בין חצות ל-02:00/03:00 הקובץ נקרא בתאריך של אתמול */
+  a.href = url; a.download = 'סל-' + String(invSupName(b.supplier_code)).replace(/[\\/:*?"<>|]/g, '').slice(0, 40) + '-' + isoD(new Date()) + '.xlsx';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000);
 }
@@ -14666,7 +14813,7 @@ const INV_PF = [
   ['review_days','מחזור בדיקה','ימים','int'], ['service_level','רמת זמינות','%','pct'], ['min_order_qty','מינימום הזמנה','יח׳','num'],
   ['pack_size','כפולת הזמנה','יח׳','num'], ['max_cover_months','תקרת כיסוי','חודשים','num'], ['manual_monthly_demand','ביקוש חודשי ידני','יח׳','dem'],
   ['cushion_days','כרית ביטחון','ימים','sint'], ['customer_lead_days','המתנת לקוח','ימים','cl'],
-  ['ship_cbm','נפח משלוח ליחידה','מ״ק','num'], ['ship_kg','משקל משלוח ליחידה','ק״ג','num'], ['cartons_per_unit','קרטונים ליחידה','','num']
+  ['ship_cbm','נפח משלוח ליחידה','מ״ק','cbm'], ['ship_kg','משקל משלוח ליחידה','ק״ג','num'], ['cartons_per_unit','קרטונים ליחידה','','num']
 ];
 const INV_SHIP = ['ship_cbm', 'ship_kg', 'cartons_per_unit'];
 function invPfShow(f, k, v){ if(v == null || v === '') return ''; return k === 'pct' ? String(Math.round(Number(v) * 1000) / 10) : String(v); }
@@ -14716,7 +14863,10 @@ function invParamForm(r){
 /* 7.100.1: אקסל שומר מספרים קטנים בכתיב מדעי (5.0000000000000003E-2) ועם רעש עשרוני (45.000000000000007) —
    numIn הכללי דוחה אותם. מעגלים ל-9 ספרות אחרי הנקודה. */
 function invNum(s){
-  const t = String(s == null ? '' : s).trim();
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #76): numIn קורא "x,ddd" כמפריד אלפים, גם כשהחלק השלם 0 — "0,125" (קרטון
+     50×50×50) נשמר כ-125 מ״ק. קבוצה שמתחילה ב-0 אינה יכולה להיות אלפים, ולכן היא עשרונית. */
+  const t0 = String(s == null ? '' : s).trim();
+  const t = /^-?0,\d+$/.test(t0) ? t0.replace(',', '.') : t0;
   const n = /^-?\d+(\.\d+)?e[-+]?\d+$/i.test(t) ? Number(t) : numIn(t);
   return (typeof n === 'number' && isFinite(n)) ? Math.round(n * 1e9) / 1e9 : n;
 }
@@ -14732,6 +14882,7 @@ function invParse(raw, k){
   if(k === 'int' || k === 'int0') return (n === Math.round(n) && n <= 400 && (k === 'int0' || n >= 1)) ? { ok:true, v:n } : { ok:false };
   if(k === 'pct') return (n >= 50 && n <= 99.9) ? { ok:true, v:Math.round(n * 10) / 1000 } : { ok:false };
   if(k === 'dem') return { ok:true, v:n };
+  if(k === 'cbm') return (n > 0 && n <= 5) ? { ok:true, v:n } : { ok:false };   /* 7.122.0 (סקירה #76): מעל 5 מ״ק ליחידה — כמעט תמיד פסיק/נקודה */
   return n > 0 ? { ok:true, v:n } : { ok:false };
 }
 async function invParamSave(pn){
@@ -14741,7 +14892,7 @@ async function invParamSave(pn){
     const el = document.getElementById('ipf-' + f); if(!el) return;
     if(String(el.value).trim() === String(el.dataset.o)) return;
     const p = invParse(el.value, k);
-    if(!p.ok){ bad.push(l); return; }
+    if(!p.ok){ bad.push(l + (k === 'cbm' ? ' (עד 5 מ״ק ליחידה — לבדוק פסיק/נקודה)' : '')); return; }
     patch[f] = p.v;
   });
   const nt = document.getElementById('ipf-notes');
@@ -14803,13 +14954,13 @@ window.skuToInv = async pn => {
 const INVSET_DEF = [
   ['lead_days','זמן אספקה (ברירת מחדל)','ימים','int'], ['lead_sd_days','סטיית זמן אספקה','ימים','int'], ['review_days','מחזור בדיקה','ימים','int'],
   ['sl_a','רמת זמינות — מובילים (A)','%','pct'], ['sl_b','רמת זמינות — בינוניים (B)','%','pct'], ['sl_c','רמת זמינות — זנב (C)','%','pct'],
-  ['max_cover_months','תקרת כיסוי','חודשים','num'], ['clearance_days','שחרור והובלה מהנמל (יבוא)','ימים','int'],
+  ['max_cover_months','תקרת כיסוי','חודשים','num'], ['clearance_days','שחרור והובלה מהנמל (יבוא)','ימים','cl'],
   ['customer_lead_days','המתנת לקוח — מהזמנה עד אספקה','ימים','cl'], ['demand_months','ביקוש — כמה חודשים אחורה','חודשים','dm'],
   ['sigma_months','תנודתיות — כמה חודשים אחורה','חודשים','sm'],
   ['container_cbm','נפח מכולה','מ״ק','num'], ['container_fill_pct','סף מילוי מכולה להתראה','%','fill']
 ];
 const INVSET_SUP = [
-  ['lead_days_manual','זמן אספקה — דריסה','int'], ['lead_days_sd','סטייה','int'], ['clearance_days','שחרור מהנמל','int'],
+  ['lead_days_manual','זמן אספקה — דריסה','ldm'], ['lead_days_sd','סטייה','int'], ['clearance_days','שחרור מהנמל','cl'],
   ['container_cbm','נפח מכולה','num'], ['min_order_value','מינימום הזמנה (₪)','num'], ['advance_pct','מקדמה %','adv'], ['notes','הערות','txt']
 ];
 /* [כותרת באקסל, שדה, סוג] — עמודות שאינן כאן נקראות כמידע בלבד */
@@ -14818,7 +14969,7 @@ const INV_PX = [
   ['מחזור בדיקה','review_days','int'], ['רמת זמינות %','service_level','pct'], ['מינימום הזמנה','min_order_qty','num'],
   ['כפולת הזמנה','pack_size','num'], ['תקרת כיסוי (חודשים)','max_cover_months','num'], ['ביקוש חודשי ידני','manual_monthly_demand','dem'],
   ['כרית ביטחון (ימים)','cushion_days','sint'], ['המתנת לקוח (ימים)','customer_lead_days','cl'],
-  ['נפח משלוח ליחידה (מ״ק)','ship_cbm','num'], ['משקל משלוח ליחידה (ק״ג)','ship_kg','num'], ['קרטונים ליחידה','cartons_per_unit','num'], ['הערות','notes','txt']
+  ['נפח משלוח ליחידה (מ״ק)','ship_cbm','cbm'], ['משקל משלוח ליחידה (ק״ג)','ship_kg','num'], ['קרטונים ליחידה','cartons_per_unit','num'], ['הערות','notes','txt']
 ];
 let INVSET = null;
 function invSetHtml(){
@@ -14846,12 +14997,20 @@ function invSetParse(raw, k){
   if(typeof n !== 'number' || n < 0) return { ok:false };
   if(k === 'int') return (n === Math.round(n) && n <= 400) ? { ok:true, v:n } : { ok:false };
   if(k === 'cl') return (n === Math.round(n) && n <= 90) ? { ok:true, v:n } : { ok:false };          /* 7.104.0 — כמו ה-check במסד */
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #80): "שחרור מהנמל" עבר כאן עד 400 (int) והמסד דוחה מעל 90; "זמן אספקה — דריסה"
+     עבר 0 והמסד דוחה מתחת ל-1 — ההודעה הייתה באנגלית וכל השמירה נפלה. clearance_days ⇒ cl (0–90), הדריסה ⇒ ldm. */
+  if(k === 'ldm') return (n === Math.round(n) && n >= 1 && n <= 400) ? { ok:true, v:n } : { ok:false };   /* inv_supplier_stats_lead_days_manual_check */
   if(k === 'dm') return (n === Math.round(n) && n >= 2 && n <= 24) ? { ok:true, v:n } : { ok:false };
   if(k === 'sm') return (n === Math.round(n) && n >= 3 && n <= 36) ? { ok:true, v:n } : { ok:false };
   if(k === 'pct') return (n >= 50 && n <= 99.9) ? { ok:true, v:Math.round(n * 10) / 1000 } : { ok:false };
   if(k === 'fill') return (n >= 10 && n <= 100) ? { ok:true, v:Math.round(n * 10) / 1000 } : { ok:false };
   if(k === 'adv') return (n <= 100) ? { ok:true, v:Math.round(n * 10) / 1000 } : { ok:false };
   return n > 0 ? { ok:true, v:n } : { ok:false };
+}
+/* 7.122.0 (סקירה #80): הטווח המותר ליד שם השדה בהודעת "ערך לא תקין" — אותם גבולות כמו invSetParse */
+function invSetRng(k){
+  const R = { int:'0–400', cl:'0–90', ldm:'1–400', dm:'2–24', sm:'3–36', pct:'50–99.9', fill:'10–100', adv:'0–100', num:'מספר חיובי' };
+  return R[k] ? ' (' + R[k] + ')' : '';
 }
 function invSetPaint(){
   const box = $('#invset'); if(!box || !INVSET) return;
@@ -14877,7 +15036,7 @@ window.invSetSaveDef = async ()=>{
   if(!canEdit('inv.stock') || !INVSET) return;
   const patch = {}, bad = [];
   INVSET_DEF.forEach(([f, l, u, k]) => { const el = $('#isd-' + f); if(!el || String(el.value).trim() === String(el.dataset.o)) return;
-    const p = invSetParse(el.value, k); if(!p.ok) bad.push(l); else patch[f] = p.v; });
+    const p = invSetParse(el.value, k); if(!p.ok) bad.push(l + invSetRng(k)); else patch[f] = p.v; });
   const m = $('#isd-msg');
   if(bad.length){ if(m) m.textContent = 'ערך לא תקין: ' + bad.join(', '); return; }
   if(!Object.keys(patch).length){ toast('אין שינוי לשמירה'); return; }
@@ -14890,7 +15049,7 @@ window.invSetSaveSup = async code=>{
   if(!canEdit('inv.stock') || !INVSET) return;
   const patch = {}, bad = [];
   INVSET_SUP.forEach(([f, l, k]) => { const el = document.getElementById('iss-' + code + '-' + f); if(!el || String(el.value).trim() === String(el.dataset.o)) return;
-    const p = invSetParse(el.value, k); if(!p.ok) bad.push(l); else patch[f] = p.v; });
+    const p = invSetParse(el.value, k); if(!p.ok) bad.push(l + invSetRng(k)); else patch[f] = p.v; });
   const m = $('#iss-msg');
   if(bad.length){ if(m) m.textContent = 'ערך לא תקין: ' + bad.join(', '); return; }
   if(!Object.keys(patch).length){ toast('אין שינוי לשמירה'); return; }
@@ -14908,7 +15067,7 @@ window.invParamXlsx = async ()=>{
       .concat([invSup(r), Number(r.lead_days) || '', r.status || '']); });
   const url = URL.createObjectURL(_skuXlsx(head, rows));
   const a = document.createElement('a');
-  a.href = url; a.download = 'פרמטרי-מלאי-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  a.href = url; a.download = 'פרמטרי-מלאי-' + isoD(new Date()) + '.xlsx';   /* 7.122.0 (סקירה #81): תאריך מקומי */
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000);
 };
@@ -14920,12 +15079,21 @@ async function xlsxRows(file){
   if(/\.csv$/i.test(file.name || '')){
     let txt = td.decode(buf); if(txt.charCodeAt(0) === 65279) txt = txt.slice(1);   /* BOM (65279) */
     if(txt.indexOf(String.fromCharCode(65533)) >= 0){ try{ txt = new TextDecoder('windows-1255').decode(buf); }catch(e){} }   /* 7.100.1: CSV של אקסל בעברית */
-    return txt.split(/\r?\n/).filter(x => x.trim()).map(line => {
-      const out = []; let cur = '', q = false;
-      for(let i = 0; i < line.length; i++){ const ch = line[i];
-        if(q){ if(ch === '"'){ if(line[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
-        else if(ch === '"') q = true; else if(ch === ','){ out.push(cur); cur = ''; } else cur += ch; }
-      out.push(cur); return out; });
+    /* 7.122.0 (רומן, 13/12/2026 — סקירה #77): פענוח תו-תו על כל הטקסט ורק אז פיצול לרשומות. הפיצול לשורות לפני
+       המירכאות שבר הערה מרובת שורות (כך אקסל שומר אותה) לשתי רשומות, והערה קטועה נכתבה למסד. */
+    const recs = []; let rec = [], cur = '', q = false;
+    for(let i = 0; i < txt.length; i++){ const ch = txt[i];
+      if(q){
+        if(ch === '"'){ if(txt[i + 1] === '"'){ cur += '"'; i++; } else q = false; }
+        else if(ch === '\r' && txt[i + 1] === '\n'){ /* CRLF בתוך תא ⇒ ירידת שורה אחת */ }
+        else cur += ch;
+      }
+      else if(ch === '"') q = true;
+      else if(ch === ','){ rec.push(cur); cur = ''; }
+      else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && txt[i + 1] === '\n') i++; rec.push(cur); cur = ''; recs.push(rec); rec = []; }
+      else cur += ch; }
+    if(cur !== '' || rec.length){ rec.push(cur); recs.push(rec); }
+    return recs.filter(r => r.some(x => String(x).trim()));
   }
   if(typeof DecompressionStream === 'undefined') throw new Error('הדפדפן אינו תומך בקריאת xlsx — יש לשמור כ-CSV');
   let eocd = -1;
@@ -15021,14 +15189,17 @@ window.invParamImport = async inp=>{
 
 function invExport(){
   if(!INV_LOADED){ toast('הנתונים עדיין נטענים'); return; }
-  const rows = (INV_VIEW==='act') ? invFiltered().filter(invActionable).filter(r=>!INV_ACT || r.action_class===INV_ACT)
-             : (INV_VIEW==='rec') ? invFiltered().filter(r=>Number(r.qty_recommended)>0)
+  /* 7.122.0 (רומן, 13/12/2026 — סקירה #1): הקובץ של "מה לעשות עכשיו" ו"המלצות רכש" הוא רשימת רכש — בלי ערכות להרכבה,
+     אחרת מי שעובד מהקובץ מזמין גם את הערכה וגם את הרכיבים שלה. בשאר התצוגות הן מסומנות בעמודה. */
+  const rows = (INV_VIEW==='act') ? invFiltered().filter(invActionable).filter(r=>!INV_ACT || r.action_class===INV_ACT).filter(r=>!invIsKit(r))
+             : (INV_VIEW==='rec') ? invFiltered().filter(r=>Number(r.qty_recommended)>0 && !invIsKit(r))
              : invFiltered();
   if(!rows.length){ toast('אין שורות לייצוא'); return; }
   const cols = [
     ['קטגוריית פעולה', r=>r.action_class||''], ['דחיפות', r=>Number(r.action_rank)||0],
     ['כמות לפעולה', r=>Number(r.action_qty)||0], ['נימוק', r=>r.action_reason||''],
     ['מק״ט', r=>r.partname||''], ['תיאור', r=>r.partdes||''], ['משפחה', r=>r.family||''],
+    ['ערכה להרכבה — לא לרכישה', r=>invIsKit(r) ? 'כן' : ''],
     ['קוד ספק', r=>r.supplier_code||''], ['שם ספק', r=>r.supplier_name||''],
     ['סטטוס', r=>r.status||''], ['ABC', r=>r.abc_class||''], ['XYZ', r=>r.xyz_class||''],
     ['יתרה', r=>Number(r.qty)||0], ['משוריין', r=>Number(r.committed_qty)||0],
@@ -15052,7 +15223,7 @@ function invExport(){
   ];
   const url = URL.createObjectURL(_skuXlsx(cols.map(c=>c[0]), rows.map(r=>cols.map(c=>c[1](r)))));
   const a = document.createElement('a');
-  a.href = url; a.download = 'מלאי-ורכש-' + new Date().toISOString().slice(0,10) + '.xlsx';
+  a.href = url; a.download = 'מלאי-ורכש-' + isoD(new Date()) + '.xlsx';   /* 7.122.0 (סקירה #81): תאריך מקומי */
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 8000);
 }
@@ -16663,7 +16834,7 @@ window.uploadPoDoc = (on)=>{
   if(!window.canEdit('inv.po')){ toast('אין לך הרשאת עריכה בהזמנות רכש'); return; }
   document.querySelectorAll('input.media-picker').forEach(x=>x.remove());
   const inp = document.createElement('input');
-  inp.type='file'; inp.multiple=true; inp.accept='application/pdf,image/*';
+  inp.type='file'; inp.multiple=true; inp.accept='application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
   inp.className='media-picker'; inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
   inp.onchange = ()=>{ const files = [...(inp.files||[])]; try{ inp.remove(); }catch(_e){} if(files.length) poDocUpload(on, files); };
   document.body.appendChild(inp);
@@ -17104,7 +17275,7 @@ window.uploadMedia = (kind, parentId, noRep)=>{
      הטלפונים טענו את הבלוק (GET doc_files) ואף העלאה לא יצאה מהם. */
   document.querySelectorAll('input.media-picker').forEach(x=>x.remove());
   const inp = document.createElement('input');
-  inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf,video/mp4,video/quicktime,video/webm';
+  inp.type='file'; inp.multiple=true; inp.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif,application/pdf,video/mp4,video/quicktime,video/webm';
   inp.className='media-picker'; inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
   inp.onchange = async ()=>{
     const files = [...(inp.files||[])]; try{ inp.remove(); }catch(_e){} if(!files.length) return;
@@ -18009,7 +18180,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'buildperm-2026-12-12a';
+const BUILD_ID = 'auditfix-2026-12-13a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18587,7 +18758,7 @@ const PV_CSS = `
   padding:var(--sp-0h); border:0; border-radius:var(--r-sm); background:none; color:var(--ink-3); cursor:pointer; opacity:.4 }
 #tab-prc .pv-plrow:hover .pv-eye, #tab-prc .pv-eye:focus-visible{ opacity:1 }
 #tab-prc .pv-eye:hover{ color:var(--navy); background:var(--bg-subtle) }
-#tab-prc .pv-plrow.pv-plrow-hid{ background:var(--bg-muted) }
+#tab-prc .pv-plcat > .pv-plrow.pv-plrow-hid{ background:var(--bg-muted) }
 #tab-prc .pv-plrow.pv-plrow-hid > :not(.pv-c-sku){ opacity:.4 }
 #tab-prc .pv-plrow.pv-plrow-hid .pv-c-sku, #tab-prc .pv-plrow.pv-plrow-hid .pv-c-sku .pv-skulink{ color:var(--ink-3); text-decoration:line-through }
 #tab-prc .pv-plrow.pv-plrow-hid .pv-eye{ opacity:1; color:var(--red) }
@@ -18622,7 +18793,7 @@ const PV_CSS = `
 #tab-prc .pv-sh-rules > div{ margin-top:1mm }
 #tab-prc .pv-sh-rules b{ font-weight:700 }
 #tab-prc .pv-sh-warn{ margin-bottom:var(--sp-3); padding:var(--sp-2) var(--sp-3); border:1px solid var(--line);
-  border-inline-start:3px solid var(--red); border-radius:8px; background:#fff; font-size:var(--fs-sm);
+  border-inline-start:3px solid var(--red); border-radius:var(--r-md); background:#fff; font-size:var(--fs-sm);
   color:var(--ink-2); line-height:1.6 }
 #tab-prc .pv-clientbar .pv-sh-terms{ margin:0 }
 body.pv-print #tab-prc .pv-plrow .pv-sh-miss{ color:var(--pv-pl-gray) }
@@ -18841,6 +19012,13 @@ function plHidSkus(g){ const a = PLHSKU[plHidKey(g)]; return new Set(Array.isArr
 function plHidSkuSave(){ try{ localStorage.setItem(PLHSKU_KEY, JSON.stringify(PLHSKU)); }catch(_e){} }
 /* 7.117.10 — לכל מסמך בנפרד (plHidKey): מחירון המוצרים ב-g, הנספח ב-'ship:'+g */
 function plNoteOf(g){ const v = PLNOTE[plHidKey(g)]; return (typeof v==='string')? v : ''; }
+/* 7.122.0 — סקירה #19 (רומן, 13/12/2026). שלושת האובייקטים נקראו פעם אחת בטעינת הדף, וכל שינוי כתב את האובייקט כולו
+   מהזיכרון — לשונית שנפתחה בבוקר מחקה הסתרות/הערות שנשמרו מאז בלשונית אחרת (גם במחירון אחר). עכשיו: קריאה מחדש
+   לפני כל שינוי (המפתח של המחירון הנוכחי בלבד מוחלף), ומאזין storage שמעדכן את הזיכרון. localStorage שזורק ⇒
+   נשאר מה שבזיכרון, כמו קודם. */
+function plLsGet(k){ try{ const o = JSON.parse(localStorage.getItem(k)||'{}'); return (o && typeof o==='object' && !Array.isArray(o))? o : {}; }catch(_e){ return null; } }
+function plLsSync(){ const a = plLsGet(PLHID_KEY), b = plLsGet(PLHSKU_KEY), c = plLsGet(PLNOTE_KEY); if(a) PLHID = a; if(b) PLHSKU = b; if(c) PLNOTE = c; }
+try{ window.addEventListener('storage', e=>{ if(e && [PLHID_KEY, PLHSKU_KEY, PLNOTE_KEY].indexOf(e.key) >= 0) plLsSync(); }); }catch(_e){}
 /* המחירון שיודפס. עד 6.81.1 הוא נגזר ממצב המסך, וכשמסך ההשוואה היה פעיל
    הוא נכפה ל'מסחרי' — כך שמסמך שיוצא ללקוח סונן לפי רשימת ההחרגות של
    מחירון אחר לגמרי (7 מחירונים בפרודקשן, 33 החרגות במסחרי מול 11 בעסקי).
@@ -19352,9 +19530,10 @@ const SORT_ACC = {
 function sortNum(v){ return (v==null || v===undefined || isNaN(Number(v)))? -Infinity : Number(v); }
 function sortVal(p, key, g){
   if(key.slice(0,4)==='dsc:'){ const d = discOf(p.sku,key.slice(4)); return sortNum(d==null? null : d); }
-  if(key.slice(0,3)==='mg:'){ const m=marginFor(p.sku,key.slice(3)); return sortNum(m? m.v : null); }
+  /* 7.122.0 — סקירה #48: התא מציג finalMargin כשההנחה קובעת — המיון לפי אותו מספר */
+  if(key.slice(0,3)==='mg:'){ const g2 = key.slice(3); return sortNum(finalSrc(p.sku,g2)==='mg'? marginFor(p.sku,g2).v : finalMargin(p.sku,g2)); }
   if(key.slice(0,3)==='px:'){ return sortNum(finalEx(p.sku,key.slice(3))); }
-  if(key==='mg')   return sortNum(marginFor(p.sku,g).v);
+  if(key==='mg')   return sortNum(finalSrc(p.sku,g)==='mg'? marginFor(p.sku,g).v : finalMargin(p.sku,g));
   if(key==='pex')  return sortNum(finalEx(p.sku,g));
   if(key==='pinc') return sortNum(finalInc(p.sku,g));
   if(key==='mult') return sortNum(multiple(p.sku,g));
@@ -19717,6 +19896,7 @@ PV.setView = v => { window.PRC_VIEW = v; renderPrcInner(); };
 /* כפתור רענון אחד לכל המסך — בתצוגת "מק״טים שאינם בתמחור" הוא מרענן גם
    את הרשימה החיצונית, כדי שלא יידרשו שני כפתורי רענון באותו מסך. */
 PV.reload = async ()=>{
+  SHIPD = null; shipErr = null;   /* 7.122.0 — סקירה #7 */
   try{
     await prcLoad(true);
     if(window.PRC_VIEW==='miss'){ try{ await missLoad(true); }catch(_e){} }
@@ -20449,7 +20629,12 @@ function plModel(opt){
   const hidS = plHidSkus(g), scr = !!(opt && opt.screen);
   const hidN = rowsC.filter(p=>hidS.has(String(p.sku))).length;
   const rows = scr? rowsC : rowsC.filter(p=>!hidS.has(String(p.sku)));
-  const anyDisc = rows.some(p=>p.disc!=null);
+  /* 7.122.0 — סקירה #5 (רומן, 13/12/2026): מ-7.119.0 עריכת שוליים בכל מחירון נשמרת כהנחה פנימית. ללקוח מוצגת הנחה רק
+     במחירונים שבהם היא מונח מסחרי — DISC_GROUPS (פ.ע · עסקי), כמו לפני 7.119.0. בשאר (ריטייל וכו') — רק "הנחה מהאתר"
+     כשמסמנים אותה (showDisc). DISC_GROUPS ולא discCols(): במצב "הדפסה בלבד" GROUPS הוא רשימת ההרשאות.
+     סקירה #57: anyDisc מהשורות שיודפסו — מוסתר בעין אינו מדליק עמודה ריקה ב-PDF (האקסל כבר סינן). */
+  const discOk = DISC_GROUPS.indexOf(g) >= 0;
+  const anyDisc = discOk && rowsC.some(p=>p.disc!=null && !hidS.has(String(p.sku)));
   /* 7.76.0 — מחיר האתר הוא sitePrice (ord.inv_items.price_vat — מה שהלקוח רואה היום),
      ולא המחיר שהמודל מחשב ל'אתר': ריטייל נגזר ממחיר הבסיס בפריוריטי, וכך ההנחה
      שמוצגת היא בדיוק 20%/25% שנקבעו, לפני עיגול. */
@@ -20469,7 +20654,7 @@ function plModel(opt){
         const sp = (showBase||showDisc)? p.site() : null;
         const site = (sp>0)? sp : null;
         return { sku:p.sku, name:p.name, cat:p.cat, prod:p.prod, img:p.img, hid:hidS.has(String(p.sku)),
-                 disc:plPct(p.disc), inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
+                 disc:(discOk? plPct(p.disc) : null), inc:inc, ex:(inc==null? null : inc/(1+vatEff())),
                  site:site, siteEx:(site==null? null : site/(1+vatEff())),
                  siteDisc:((site==null || inc==null)? null : plPct(1 - inc/site)) };
       })
@@ -20554,6 +20739,35 @@ let ppPubT = null, ppPubLast = '', ppPubBusy = false;
    שינה את התמחור מאז; לא מפרסמים עוד מהלשונית הזאת עד טעינה מחדש. */
 let ppVer = null, ppStale = false;
 PV.ppReload = () => { try{ location.reload(); }catch(_e){} };
+/* 7.122.0 — סקירה #2 (רומן, 13/12/2026). השרת (prc_print_publish) פוטר שינויים של אותו משתמש, ולכן לשונית ישנה של
+   רומן — שצוירה מחדש אחרי שבלשונית אחרת שונה מחיר — הייתה מפרסמת את השורות הישנות שלה. שתי שכבות בלקוח:
+   (א) ppLocalW: כתיבה מהלשונית הזאת מאז הפרסום האחרון. hash זהה ל-ppPubLast ובלי כתיבה מקומית ⇒ אין מה לשלוח
+       (P4 — ppPubLast נכתב ולא נקרא). עם כתיבה מקומית שולחים גם hash זהה, כדי שהשרת יקדם את הגרסה ולא יסמן
+       לעובדי "הדפסה בלבד" "ייתכן שיש מחירים חדשים" על שינוי שלא הזיז מחיר.
+   (ב) BroadcastChannel 'iron_prc': כל כתיבה לתמחור (dbw · ייבוא גיבוי · עץ מוצר מכרטיס הפריט) משודרת, ושאר
+       הלשוניות מסמנות ppStale ומבטלות פרסום ממתין. לשונית שהתמחור גלוי בה ואין בה עריכה פתוחה — נטענת מחדש מיד
+       (נתונים טריים ⇒ מותר לה לפרסם); אחרת PRC_LOADED יורד, והכניסה הבאה למסך טוענת מחדש.
+   ⚠️ אינו מכסה שתי לשוניות בשני דפדפנים/מחשבים — שם רק בדיקה לפי לשונית בשרת. */
+let ppLocalW = false;
+const PP_TAB = (()=>{ try{ return Date.now().toString(36)+Math.random().toString(36).slice(2,10); }catch(_e){ return 't'; } })();
+const PP_CH = (()=>{ try{ return (typeof BroadcastChannel!=='undefined')? new BroadcastChannel('iron_prc') : null; }catch(_e){ return null; } })();
+function ppWrote(){
+  ppLocalW = true;
+  try{ if(PP_CH) PP_CH.postMessage({ t:'prc_w', tab:PP_TAB }); }catch(_e){}
+}
+function ppOtherWrote(){
+  clearTimeout(ppPubT); ppPubT = null;
+  if(!PRC_LOADED || PPO.on) return;
+  ppStale = true;
+  const t = document.getElementById('tab-prc');
+  const vis = !!t && !t.classList.contains('hidden');
+  const a = document.activeElement;
+  const busy = vis && !!a && t.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName||'');
+  if(vis && !busy && !prcLoading){
+    prcLoad(true).then(()=>{ try{ fillCatFilter(); renderPrcInner(); }catch(_e){} }, ()=>{ PRC_LOADED = false; });
+  } else PRC_LOADED = false;
+}
+try{ if(PP_CH) PP_CH.onmessage = ev => { const m = ev && ev.data; if(m && m.t==='prc_w' && m.tab!==PP_TAB) ppOtherWrote(); }; }catch(_e){}
 function ppPublishSoon(){
   if(PPO.on || !PRC_LOADED) return;
   try{ if(!canEdit('prc.pricing')) return; }catch(_e){ return; }   /* 7.111.2 — כמו השרת: צפייה אינה מפרסמת */
@@ -20569,7 +20783,7 @@ function ppSnapRows(){
       if(!isIncluded(p.sku,g)) return;
       const inc = finalInc(p.sku,g);
       if(inc==null || !isFinite(inc) || !(inc>0)) return;
-      const d = discOf(p.sku,g);
+      const d = (DISC_GROUPS.indexOf(g) >= 0)? discOf(p.sku,g) : null;   /* 7.122.0 — סקירה #5: כמו plModel */
       out.push([g, String(p.sku), inc, (d==null? null : d), i]);
     });
   });
@@ -20591,21 +20805,23 @@ async function ppPublish(){
   if(!rows.length) return;
   const vat = vatEff();
   const h = ppHash(JSON.stringify(rows)+'|'+vat);
+  if(h===ppPubLast && !ppLocalW) return;   /* 7.122.0 — סקירה #2: כבר פורסם מכאן ולא נכתב כלום מאז */
+  const lw = ppLocalW; ppLocalW = false;
   ppPubBusy = true;
   try{
     const rpc = p => sb.schema('ord').rpc('prc_print_publish', { p_hash:h, p_vat:vat, p_rows:p, p_ver:ppVer });
     /* קודם נגיעה בלי השורות: hash זהה ⇒ השרת רק מקדם את הגרסה; hash חדש ⇒ need_rows ⇒ שליחה עם השורות */
     let r = await rpc(null);
     if(r && !r.error && r.data && r.data.need_rows) r = await rpc(rows);
-    if(!r || r.error) return;
+    if(!r || r.error){ ppLocalW = ppLocalW || lw; return; }
     const d = r.data || {};
     if(d.stale){
       ppStale = true;
       toast('המחירון להדפסה לא עודכן: מישהו אחר שינה את התמחור מאז שהמסך נטען. רענן את הדף כדי לעדכן אותו.', 'err');
       return;
     }
-    if(d.ok) ppPubLast = h;
-  }catch(_e){}
+    if(d.ok) ppPubLast = h; else ppLocalW = ppLocalW || lw;
+  }catch(_e){ ppLocalW = ppLocalW || lw; }
   finally{ ppPubBusy = false; }
 }
 PV.ppPublishNow = ppPublish;
@@ -20723,8 +20939,10 @@ async function shipLoad(force){
 /* הנחת ההסכם של המחירון — אחוזים 0–100. ערך שאינו מספר בטווח אינו "0 בשקט": bad נדלק והמסך מזהיר. */
 function shipTerms(g){
   const D = SHIPD || {};
-  const t = (D.terms && D.terms[g] && typeof D.terms[g]==='object')? D.terms[g] : null;
+  const t = (D.terms && D.terms[g] && typeof D.terms[g]==='object' && !Array.isArray(D.terms[g]))? D.terms[g] : null;
   let bad = !!D.bad, inst = 0, ship = 0;
+  /* 7.122.0 — סקירה #60: {"ה.פ":10} / מחרוזת / מערך — deal-ship-apply עוצר עליהם; כאן אזהרה ולא 0% בשקט */
+  { const r0 = D.terms? D.terms[g] : null; if(r0!=null && (typeof r0!=='object' || Array.isArray(r0))) bad = true; }
   if(t){
     const a = shPct(t.install), b = shPct(t.ship);
     if(t.install!=null && a==null) bad = true; else if(a!=null) inst = a;
@@ -20842,8 +21060,8 @@ function renderShipDoc(m){
       ((T.install||T.ship)? 'הנחת הסכם: התקנה '+T.install+'% · משלוח '+T.ship+'%' : 'ללא הנחת הסכם')+'</span>'+
     (S.agrN? '<span class="pv-hint pv-sh-terms" id="pv-sh-agr" title="מחיר התקנה בהסכם למחירון הזה — נקבע בכרטיס הפריט ← מחירי התקנה בהסכם. גובר על מחיר הכרטיס ועל אחוז ההנחה.">'+
       'מחיר התקנה בהסכם: '+S.agrN+' מק״טים</span>' : '')+
-    '<button class="pv-btn" onclick="prcV13.print()">🖨 הדפסה / PDF</button>'+
-    '<button class="pv-btn ghost" onclick="prcV13.exportShipXlsx()">⬇ ייצוא לאקסל</button>'+
+    '<button class="pv-btn" onclick="prcV13.print()">הדפסה / PDF</button>'+
+    '<button class="pv-btn ghost" onclick="prcV13.exportShipXlsx()">ייצוא לאקסל</button>'+
     '<button class="pv-btn ghost" onclick="prcV13.shipReload()" title="טוען מחדש את מחירי המשלוח וההתקנה ואת ההגדרות">↻ רענון</button>'+
   '</div>'+
   (warns.length? '<div class="pv-sh-warn" id="pv-sh-warn">'+warns.map(w=>'<div>'+esc(w)+'</div>').join('')+'</div>' : '')+
@@ -20868,7 +21086,24 @@ PV.setAnnex = v => {
 };
 PV.shipRetry = () => { shipErr = null; renderBody(); };
 PV.shipReload = () => { SHIPD = null; shipErr = null; renderBody(); };
-PV.shipStale = () => { SHIPD = null; shipErr = null; };   /* 7.117.8 — כרטיס הפריט אחרי שמירת מחיר בהסכם */
+/* 7.122.0 — סקירה #7: נקודת האיפוס היחידה של SHIPD מבחוץ (כרטיס הפריט · מחירי הסכם · שתי הגדרות ההסכם).
+   כשהנספח גלוי עכשיו — מצייר מחדש, ו-renderShipDoc טוען. */
+PV.shipStale = () => {
+  SHIPD = null; shipErr = null;
+  try{ const t = document.getElementById('tab-prc');
+    if(PRC_LOADED && plDoc==='ship' && window.PRC_VIEW==='list' && t && !t.classList.contains('hidden')) renderBody(); }catch(_e){}
+};
+/* 7.122.0 — סקירה #6 (רומן, 13/12/2026). skuBomWrite רצה מחוץ ל-IIFE, ו-`PRC_LOADED = false` שם יצר גלובל חדש —
+   הדגל האמיתי נשאר true, והמסך המשיך לחשב עלות ערכה מהעץ הישן (וגם לפרסם אותה ל"הדפסה בלבד"). כאן: מבטלים פרסום
+   ממתין, משדרים ללשוניות האחרות, ואם התמחור גלוי — טוענים מחדש עכשיו; אחרת הכניסה הבאה טוענת. */
+PV.bomStale = () => {
+  clearTimeout(ppPubT); ppPubT = null;
+  ppWrote();
+  const t = document.getElementById('tab-prc');
+  if(PRC_LOADED && !PPO.on && !prcLoading && t && !t.classList.contains('hidden')){
+    prcLoad(true).then(()=>{ try{ fillCatFilter(); renderPrcInner(); }catch(_e){} }, ()=>{ PRC_LOADED = false; });
+  } else PRC_LOADED = false;
+};
 PV.exportShipXlsx = ()=>{
   if(!SHIPD){ toast('הנתונים עדיין נטענים'); return; }
   const S = shipModel();
@@ -20880,7 +21115,7 @@ PV.exportShipXlsx = ()=>{
   if(note) rows.push([], ['הערות', note]);
   const zr = S.tiers.map((z,i)=>['אזור '+shLet(i), z.zones.join(', '), z.price])
     .concat(S.noShip.map(z=>['—', z, 'לפי הצעת מחיר']));
-  const nm = [shipTitle(), S.group, S.cust, new Date().toISOString().slice(0,10)]
+  const nm = [shipTitle(), S.group, S.cust, isoD(new Date())]   /* 7.122.0 (סקירה #81): תאריך מקומי ולא UTC */
     .filter(Boolean).join('-').replace(/[\\\/:*?"<>|]/g,'') + '.xlsx';
   const url = URL.createObjectURL(_xlsxBook([
     { name:'התקנה', head:head, rows:rows },
@@ -20951,8 +21186,8 @@ function renderClient(m){
       '<label class="pv-plopt" title="מוסיף עמודת הנחה ממחיר האתר (כולל מע״מ), בלי מחיר האתר עצמו">'+
         '<input type="checkbox" id="pv-pldisc"'+(M.showDisc?' checked':'')+' onchange="prcV13.setShowDisc(this.checked)"> הנחה מהאתר</label>' : '')+
     plCatSel(M)+
-    '<button class="pv-btn" onclick="prcV13.print()">🖨 הדפסה / PDF</button>'+
-    '<button class="pv-btn ghost" onclick="prcV13.exportPriceXlsx()">⬇ ייצוא לאקסל</button>'+
+    '<button class="pv-btn" onclick="prcV13.print()">הדפסה / PDF</button>'+
+    '<button class="pv-btn ghost" onclick="prcV13.exportPriceXlsx()">ייצוא לאקסל</button>'+
     (PPO.on? '<span class="pv-hint" id="pv-pp-at" style="margin:0">'+esc(ppAtTxt())+'</span>' :
     /* 7.117.4 — כשיש "קטגוריות" ההערה עוברת לתוך החלון שלו: הסרגל היה נשבר לשתי שורות ב-1185px (prctest, נמדד: 9px פנויים) */
     (plCatSel(M)? '' : '<span class="pv-hint" style="margin:0" title="הסינון והחיפוש בסרגל העליון חלים גם כאן — סנן לפני הדפסה.">הסינון למעלה חל גם כאן</span>'))+
@@ -21043,12 +21278,13 @@ function plCatSel(M){
 }
 const plCatsPaint = ()=>{ if(PPO.on) ppPaint(); else renderBody(); };
 PV.setPlCat = (cat, on) => {
+  plLsSync();   /* 7.122.0 — סקירה #19 */
   const g = plGrp(), s = plHidCats(g), k = String(cat??'');
   if(on) s.delete(k); else s.add(k);
   if(s.size) PLHID[plHidKey(g)] = [...s]; else delete PLHID[plHidKey(g)];
   plHidSave(); plCatsOpen = true; plCatsPaint();
 };
-PV.plCatsAll = () => { delete PLHID[plHidKey(plGrp())]; plHidSave(); plCatsOpen = true; plCatsPaint(); };
+PV.plCatsAll = () => { plLsSync(); delete PLHID[plHidKey(plGrp())]; plHidSave(); plCatsOpen = true; plCatsPaint(); };
 PV.plCatsTog = v => { plCatsOpen = !!v; };
 /* 7.117.9 — עין בשורה. ה-SVG בלי צבע משלו (currentColor) ובלי אמוג׳י בתוכן (polishtest). */
 const PL_EYE_ON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -21081,13 +21317,14 @@ function plKeepScroll(fn){
   sc.scrollTop = y;
 }
 PV.togglePlSku = sku => {
+  plLsSync();   /* 7.122.0 — סקירה #19 */
   const k = plHidKey(plGrp()), s = String(sku??'');
   const a = new Set(Array.isArray(PLHSKU[k])? PLHSKU[k].map(x=>String(x??'')) : []);
   if(a.has(s)) a.delete(s); else a.add(s);
   if(a.size) PLHSKU[k] = [...a]; else delete PLHSKU[k];
   plHidSkuSave(); plKeepScroll(plCatsPaint);
 };
-PV.plSkusAll = () => { delete PLHSKU[plHidKey(plGrp())]; plHidSkuSave(); plKeepScroll(plCatsPaint); };
+PV.plSkusAll = () => { plLsSync(); delete PLHSKU[plHidKey(plGrp())]; plHidSkuSave(); plKeepScroll(plCatsPaint); };
 /* 7.117.7 — "הערות". התיבה מוצגת על המסך גם כשהיא ריקה (כדי שיהיה איפה לכתוב); בהדפסה רק הטקסט, ורק אם יש. */
 function plNotesHtml(M){
   const raw = plNoteOf(M.group), has = !!raw.trim();
@@ -21100,6 +21337,7 @@ function plNotesHtml(M){
 }
 /* בלי ציור מחדש — אחרת המיקוד והסמן קופצים בכל הקשה. מעדכנים את טקסט ההדפסה ואת סימון הריק בלבד. */
 PV.setPlNote = v => {
+  plLsSync();   /* 7.122.0 — סקירה #19 */
   const g = plGrp(), s = String(v??'');
   const k = plHidKey(g);   /* 7.117.10 */
   if(s.trim()) PLNOTE[k] = s; else delete PLNOTE[k];
@@ -21134,7 +21372,7 @@ PV.setShowBase = async v => {
 PV.exportPriceXlsx = ()=>{
   const M = plModel();
   if(!M.cats.length){ toast('אין מוצרים במחירון הנוכחי'); return; }
-  const nm = ['מחירון', M.group, M.cust, new Date().toISOString().slice(0,10)]
+  const nm = ['מחירון', M.group, M.cust, isoD(new Date())]   /* 7.122.0 — תאריך ישראל (סקירה #81) */
     .filter(Boolean).join('-').replace(/[\\\/:*?"<>|]/g,'') + '.xlsx';
   const url = URL.createObjectURL(_plXlsx(M));
   const a = document.createElement('a');
@@ -21649,9 +21887,11 @@ async function dbw(fn, okMsg){
   try{
     const r = await fn();
     if(r && r.error) throw r.error;
+    ppWrote();   /* 7.122.0 — סקירה #2 */
     if(okMsg) toast(okMsg);
     return true;
   }catch(e){
+    ppWrote();
     toast('שגיאה בשמירה: '+(e && e.message? e.message : e));
     try{ await prcLoad(true); }catch(_e){}
     fillCatFilter(); renderPrcInner();
@@ -21777,10 +22017,15 @@ function sortReset(){ sortState = { key:null, dir:1 }; }
 /* 7.119.0 — השוליים שהוקלדו כהנחה ממחיר האתר שלנו. null = אינם הנחה: 'אתר' (הבסיס), אין
    עלות/מחיר אתר, או מחיר שאינו מתחת למחיר האתר. העלות — costAfter(sku) כמו finalMargin, כדי
    שהשוליים שיוצגו אחרי השמירה יהיו אלה שהוקלדו. */
-function mgToDisc(sku, g, m){
+/* 7.122.0 — סקירה #3 (רומן, 13/12/2026): 0 אינו הנחה. עד 7.119.0 הקלדת 0 שמרה דריסה 0 = "לפי הצעה", ו-mgdisc הפך אותה
+   להנחה שנותנת מחיר = עלות. m<=0 ⇒ null, ו-editMargin חוזר למסלול הדריסה כמו ב'אתר'.
+   סקירה #20: pr = בסיס העלות של המספר שהוצג בשדה. במודל המרווחים השדה הוא marginFor — שוליים מעל costAfter(sku,true)
+   (ברצפת השער), ולכן ההמרה מאותה עלות: הקלדת m נותנת בדיוק את המחיר שדריסה m הייתה נותנת. בתא שההנחה קובעת בו השדה
+   הוא finalMargin (costAfter(sku)) — כמו קודם. כשהרצפה כבויה (היום) שתי העלויות זהות. */
+function mgToDisc(sku, g, m, pr){
   if(g===DISC_BASE_GRP || discGroups().indexOf(g) < 0) return null;
-  const ca = costAfter(sku), b = discBase(sku);
-  if(ca==null || b==null || !(b>0) || !(m>=0 && m<1)) return null;
+  const ca = costAfter(sku, !!pr), b = discBase(sku);
+  if(ca==null || b==null || !(b>0) || !(m>0 && m<1)) return null;
   const d = 1 - (ca/(1-m))/b;
   return (d >= 0.00001 && d < 1)? d : null;
 }
@@ -21806,13 +22051,16 @@ PV.editMargin = function(td, sku, grp){
   const done = async (save)=>{
     if(closed) return; closed = true; inp.onblur = null;
     if(save){
+      /* 7.122.0 — סקירה #4: ב-type=number טקסט לא חוקי ('32,5' · '1e') מחזיר value ריק, וענף הריק היה מוחק את ההנחה
+         (או את הדריסה) בשקט. */
+      if(inp.validity && inp.validity.badInput){ toast('ערך לא חוקי — יש להזין אחוז בין 0 ל-99'); renderBody(); return; }
       const raw = inp.value.trim();
       /* לחיצה שלא שינתה את הערך לא תיצור דריסה ידנית ולא תשלח כתיבה למסד.
          בטבלת ההשוואה החשיפה למקרה הזה גדולה פי שבע, כי כל שורה נושאת
          שבעה תגי מרווח לחיצים. */
       if(raw===''){
         /* בתא שההנחה קובעת בו — ריק = מחיקת ההנחה וחזרה למודל המרווחים */
-        if(fs0==='disc'){ await PV.setDisc(sku, g, '', null); return; }
+        if(fs0==='disc'){ await PV.setDisc(sku, g, '', inp); return; }
         if(marginFor(sku,g).src!=='ov'){ renderBody(); return; }
         if(DATA.overrides[sku]) delete DATA.overrides[sku][g];
         renderBody();
@@ -21834,8 +22082,13 @@ PV.editMargin = function(td, sku, grp){
         /* 7.119.0 — במחירון שאינו 'אתר' השוליים נשמרים כהנחה המקבילה: רומן (08/12/2026) בחר
            שכשהעלות או מחיר האתר זזים "אחוז ההנחה נשאר". מחיר שאינו מתחת לאתר אינו הנחה — במודל
            המרווחים נשאר דריסת מרווח כמו היום, ובתא שההנחה קובעת בו — הודעה ואפס כתיבות. */
-        const dd = mgToDisc(sku, g, v);
+        const dd = mgToDisc(sku, g, v, fs0!=='disc');
         if(dd!=null){ await PV.setDisc(sku, g, String(dd*100), null, 'שולי הרווח '+pc(v)+' נשמרו כהנחה של '); return; }
+        if(fs0==='disc' && !(v>0)){
+          /* 7.122.0 — סקירה #3: 0 = "לפי הצעה" הוא דריסה, ובתא הזה ההנחה קובעת — אף כתיבה */
+          toast('שולי רווח 0 = "לפי הצעה". כאן המחיר נקבע לפי הנחה: מחק קודם את ההנחה (השאר את התא ריק), ואז הקלד 0.');
+          renderBody(); return;
+        }
         if(fs0==='disc'){
           toast('שולי רווח של '+pc(v)+' נותנים מחיר שאינו מתחת למחיר האתר — זו אינה הנחה. לתמחור מעל האתר: מחק את ההנחה וקבע שולי רווח.');
           renderBody(); return;
@@ -21926,7 +22179,9 @@ PV.setDisc = async (sku, grp, v, el, msg)=>{
   const cur = discOf(sku, grp);
   DATA.discounts = DATA.discounts || {};
   const n = raw===''? 0 : parseFloat(raw);
-  if(raw!=='' && (isNaN(n) || n<0 || n>=100)){
+  /* 7.122.0 — סקירה #59: מעל 99 נדחה כאן. ord.prc_print_publish דוחה את **כל** הפרסום כשבשורה אחת disc>0.99,
+     ו-ppPublish בולע את השגיאה — הקלדת 99.5 הייתה עוצרת את המחירון של כל עובדי "הדפסה בלבד". */
+  if(raw!=='' && (isNaN(n) || n<0 || n>99)){
     toast('הנחה לא חוקית — יש להזין אחוז בין 0 ל-99');
     renderBody(); return;
   }
@@ -22717,6 +22972,7 @@ PV.importJSON = function(inp){
 };
 
 async function importSnapshot(d){
+  ppWrote();   /* 7.122.0 — סקירה #2: שחזור גיבוי כותב ישירות, לא דרך dbw */
   const by = meNow(), at = nowIso();
   const chk = r => { if(r && r.error) throw r.error; return r; };
   async function delIn(table, col, list){
@@ -22821,7 +23077,7 @@ async function importSnapshot(d){
            ולא "הנחה של אפס" — ולכן אינו נספר כנפסל. ערך מחוץ לטווח
            נדחה במסד ומפיל את הטעינה באמצע, ולכן נפסל כאן ונספר. */
         if(raw==null || n===0) return;
-        if(dcOk.indexOf(g) < 0 || !(n > 0) || n >= 1){ discSkipped++; return; }
+        if(dcOk.indexOf(g) < 0 || !(n > 0) || n > 0.99){ discSkipped++; return; }   /* 7.122.0 — סקירה #59: כמו setDisc */
         dcRows.push({partname:sku, grp:g, discount:n, updated_by:by, updated_at:at});
       });
     });
@@ -23428,8 +23684,11 @@ window.dlShipCalc = async (dealId)=>{
      והמערכת תזין בתחתית ההצעה כשזה עוד בסטטוס טיוטא". הכתיבה והאימות בשרת (deal-ship-apply); כאן רק השער החזותי.
      ⚠️ השרת בודק שוב את הסטטוס מפריוריטי — הסטטוס כאן מתשובת ה-preview ויכול להתיישן בין הפתיחה ללחיצה. */
   if(qStat === 'טיוטא' && window.canEdit('crm.deals')){
-    h += '<div class="note">הכפתור מוסיף להצעה ' + esc(qNum) + ' את השורות <b>SH-1</b> ו-<b>IN-2</b> בסכומים שלמעלה, '
-       + 'בלי הנחה. שורה שכבר קיימת — מתעדכנת ולא משוכפלת.</div>'
+    /* 7.122.0 — סקירה #62: מ-deal-ship-apply v5/v6 השרת מחיל מחיר התקנה בהסכם, הנחת הסכם ומחירי משטח לפי אזור —
+       הסכום שנכתב עשוי להיות שונה מהתצוגה כאן (ord.sku_ship_calc). התוצאה בפועל מוצגת אחרי הלחיצה. */
+    h += '<div class="note">הכפתור מוסיף להצעה ' + esc(qNum) + ' את השורות <b>SH-1</b> ו-<b>IN-2</b>. '
+       + 'הסכום הסופי מחושב בשרת לפי המחירון של הלקוח — מחיר התקנה בהסכם, הנחת הסכם ומחיר משטח לפי אזור — ולכן עשוי '
+       + 'להיות שונה מהסכומים שלמעלה; הסכום שנכתב מוצג אחרי ההוספה. שורה שכבר קיימת — מתעדכנת ולא משוכפלת.</div>'
        + '<div class="modal-actions" style="justify-content:flex-start"><button type="button" class="btn" id="dl-shipapply" '
        + 'onclick="dlShipApply(\'' + jsq(dealId) + '\')">הוסף להצעה בפריוריטי</button></div>'
        + '<div id="dl-shipres"></div>';
@@ -23857,6 +24116,15 @@ const ST_REG = [
      נערך בטבלה משלו (ppmBodyHtml) ולא כשורת JSON. planner_install_to שמעליו אינו מוצג עוד — הטבלה החליפה אותו */
   ['planner_perms','planner','planperm','הרשאות לפי סוג משתמש','נערך בטבלה שבמסך.','json',{ltr:1}],
   ['planner_off_skus','planner','plancat','מוצרים ואביזרים שאינם מאושרים','מפתחות ומק״טים בפסיקים. נערך בטבלה שבמסך.','list',{ltr:true}],
+  /* (רומן, 13/12/2026 — סקירה #22) ord.render_job_create / render_job_done המירו ב-::numeric/::int — ערך כמו "100$" או "1,000" הפיל כל
+     הדמיה. מ-13/12 השרת דוחה ב-22023 (aa_settings_render_check, render_server_fixes.20261213.sql); re כאן היא אותה תבנית בדיוק, כדי
+     שהשגיאה תופיע לפני הקריאה. ריק = ברירת המחדל (מותר). txt ולא num: שדה מספר בדפדפן הופך "100$" לריק בשקט —
+     וריק כאן הוא ערך חוקי ("אין תקציב"), כלומר הקלדה שגויה הייתה נשמרת כביטול ההדמיות. כתיבה — admin בלבד (settings_render_*), ולכן הכרטיס נעול למי שאינו admin.
+     render_users הוסר בשרת (#106) — אינו ברישום. */
+  ['render_budget_month_usd','planner','planrender','תקציב חודשי (דולר)','כל הדמיה מוערכת מראש ונחסמת כשהיא חוצה את התקציב של החודש. 0 או ריק = אין הדמיות.','txt',{ltr:1,re:/^[0-9]{1,5}(\.[0-9]{1,2})?$/,reMsg:'תקציב ההדמיות: מספר בדולרים, למשל 50'}],
+  ['render_usd_per_sec','planner','planrender','מחיר לשנייה (דולר)','מחיר שנייה של GPU ב-RunPod — לחישוב העלות של כל הדמיה ושל התקציב. ריק = 0.00037.','txt',{ltr:1,rng:[0.00000001,0.99999999],re:/^0\.[0-9]{1,8}$/,reMsg:'מחיר לשנייה: מספר עשרוני קטן מ-1 וגדול מ-0, למשל 0.00037'}],
+  ['render_samples','planner','planrender','איכות (samples)','16–4096 — יותר = נקי יותר ויקר יותר. ריק = 512.','txt',{ltr:1,rng:[16,4096],re:/^[0-9]{2,4}$/,reMsg:'דגימות: מספר שלם בין 16 ל-4096'}],
+  ['render_endpoint','planner','planrender','RunPod — מזהה ה-endpoint','אותיות קטנות וספרות (6–40). ריק = ההדמיות כבויות ("לא מוגדר").','txt',{ltr:1,re:/^[a-z0-9]{6,40}$/,reMsg:'מזהה ה-endpoint ב-RunPod: אותיות קטנות וספרות בלבד'}],
   ['leads_default_view','adv','adv','לידים: תצוגת ברירת מחדל (לא פעיל)','מ-7.2.0 הבורד נפתח תמיד ב"שלי" — הערך אינו קובע עוד את תצוגת הפתיחה.','txt',{ltr:1}],
   ['crm_source_of_truth','adv','adv','CRM: מקור האמת','"system" מדויק בלבד מציג את משיכת ההצעה מפריוריטי בכרטיס העסקה — אותו תנאי של השרת.','txt',{ltr:1}],
   ['supply_service_skus','adv','adv','מק"טי שירות','התקנה, משלוח וסבלות — אינם נספרים כפריטים פתוחים באספקה.','list'],
@@ -23868,6 +24136,9 @@ const ST_REG = [
   ['heyy_tenant_id','adv','adv','וואטסאפ — מזהה החשבון ב-Heyy (tenantId)','הוובהוק heyy-hook דוחה אירוע ממזהה אחר. ריק = כל מזהה מתקבל — למלא מהאירוע הראשון ביומן הוובהוקים.','txt',{ltr:1}],
   ['wa_templates','adv','adv','וואטסאפ — מיפוי תבניות Heyy','JSON: מפתח ⇐ מזהה תבנית. מפתח חסר נכשל בקול בשליחה.','json',{ltr:1}],
   ['review_request_enabled','adv','adv','בקשות ביקורת גוגל — שליחה','כן = "שלח" בלשונית "בקשת ביקורת" שולח הודעות וואטסאפ אמיתיות ללקוחות. להפעיל רק אחרי שמטא אישרה את התבנית.','yn',{danger:'הפעלה מאפשרת שליחת בקשות ביקורת אמיתיות ללקוחות בוואטסאפ. להמשיך?'}],
+  /* (סקירה #22) pay-go משווה ל-"כן" בדיוק: "כן." או מחיקה כיבו בשקט את Apple Pay בדף התשלום */
+  ['pay_apple_pay','adv','adv','Apple Pay בדף התשלום','כן = כפתור Apple Pay בדף התשלום של הלקוח. להפעיל רק כשטרנזילה רשמה את הדומיין.','yn',{danger:'שינוי משפיע מיד על דף התשלום של כל הלקוחות. להמשיך?'}],
+  ['site_cart_doer','adv','adv','הצעות מסל האתר — המשתמש בפריוריטי','הצעה שנפתחה בפריוריטי בידי המשתמש הזה (כרגע CRM) מטופלת כפנייה מסל האתר. ריק = רק הצעות שנרשמו מהפופאפ באתר. עד 20 תווים, בלי רווחים.','txt',{ltr:1,re:/^\S{1,20}$/,reMsg:'שם המשתמש בפריוריטי: עד 20 תווים, בלי רווחים'}],
   ['wa_quote_link_base','adv','adv','וואטסאפ — בסיס הקישור להצעה','רק https://q.ironfitness.co.il/ או https://app.ironfitness.co.il/q# — כל ערך אחר נופל לברירת המחדל.','txt',{ltr:1}],
   ['mail_allow','adv','adv','מייל — רשימת היתר (פילוט)','','list',{ltr:1,danger:'שינוי ברשימת ההיתר קובע מי מקבל מיילים אמיתיים. לשמור?'}],
   ['mail_templates','adv','adv','מייל — תבניות','JSON.','json',{ltr:1}],
@@ -23942,16 +24213,39 @@ const ST_GROUPS = {
   planinst:['שרטוט התקנה','"להורדה" ← "שרטוט התקנה" ב-BUILD: קובץ PDF עם החלקים, מיקום המדפים בחורים וסדר עבודה — למתקין. כרגע לפתרונות אחסנה'],
   planperm:['הרשאות לפי סוג משתמש','מה כל סוג משתמש יכול לעשות ב-BUILD. ריטייל = לקוח שנכנס עם מחירון ריטייל · עסקיים = כל לקוח מחובר אחר · גולשים = בלי כניסה. ההדמיה המציאותית נאכפת גם בשרת'],
   planhall:['תכנון אולם — מי רואה','מי שמסומן רואה ב-BUILD את "תכנון אולם" ואת פרויקטי האולם — בתנאי שהוא נכנס ל-BUILD עם מחירים (הרשאת עריכה ב"BUILD" במסך ההרשאות). מי שנכנס במצב "מול לקוח" אינו רואה תכנון אולם גם כשהוא מסומן. מי שלא מסומן — גם השרת חוסם'],
+  planrender:['הדמיה מציאותית — עלות וחיבור','ההדמיות ב-BUILD רצות בענן (RunPod) ונספרות מול תקציב חודשי. ערך שאינו מספר היה מפיל כל הדמיה — לכן השדות נבדקים לפני שמירה'],
   plancat:['מוצרים ואביזרים במודל','קטגוריה או דגם שאינם מאושרים אינם מופיעים בתפריט של המודל. אביזר שאינו מאושר אינו מוצע, אינו מצויר ואינו נכנס למחיר'],
 };
 /* view_as_allow — שער ההתחקות (6.227.0). אינו מוצג בשום מסך: נערך במסד בלבד. */
 const ST_HIDE = new Set(['view_as_allow']);
 const ST_BY = {};
 ST_REG.forEach(r=>{ ST_BY[r[0]] = Object.assign({ key:r[0], screen:r[1], group:r[2], label:r[3], hint:r[4], kind:r[5] }, r[6] || {}); });
+/* (רומן, 13/12/2026 — סקירה #88) מראה של HELP_TXT ב-planner-config v9: מעבר לאורך הזה BUILD קוצץ באמצע מילה. שדה ⇒ maxlength + מונה,
+   ו-stSave דוחה ארוך מדי (נמדד אחרי צמצום רווחים — כמו helpTxt בפונקציה, שגם הופכת ירידת שורה לרווח). */
+const ST_MAXLEN = { planner_help_tag:40, planner_help_title:60, planner_help_text:240, planner_help_cta:30, planner_help_skip:30 };
+Object.keys(ST_MAXLEN).forEach(k=>{ if(ST_BY[k]) ST_BY[k].maxlen = ST_MAXLEN[k]; });
+if(ST_BY.planner_help_text) ST_BY.planner_help_text.hint = 'עד 240 תווים. ירידת שורה מוצגת ב-BUILD כרווח.';
+function stLenOf(v){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().length; }
+function stLenTxt(d, v){ return stLenOf(v) + '/' + d.maxlen; }
+const stLenHtml = (d, v) => d.maxlen ? `<span class="st-unit" id="stl-${d.key}">${esc(stLenTxt(d, v))}</span>` : '';
+const stMaxAttr = d => d.maxlen ? ` maxlength="${d.maxlen + 40}"` : '';
 const ST_CHEV = '<svg class="st-gch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 let ST_OPEN = new Set();
 function stIdx(key){ return (OSET || []).findIndex(s => s && s.key === key); }
 function stVal(key){ const i = stIdx(key); return i < 0 ? null : String(OSET[i].value ?? ''); }
+/* (רומן, 13/12/2026 — סקירה #90) מתג שבונה את הערך כולו (רשימת מזהים · רשימת מק״טים · JSON) מ-OSET כתב מצילום שנטען בכניסה —
+   לשונית ישנה החזירה בשקט שינוי שנעשה בסשן אחר (גם את גישת תכנון האולם שהשרת אוכף). לפני הבנייה קוראים את המפתח מהשרת.
+   כשל ⇒ false (לא שומרים); אין שורה ⇒ true ו-OSET כמו שהוא (stSave ממילא ייכשל על 0 שורות). */
+const ST_FRESH_ERR = 'לא ניתן לקרוא את ההגדרה העדכנית מהשרת — לא נשמר. נסו שוב';
+async function stFresh(key){
+  try{
+    const { data, error } = await sb.schema('ord').from('settings').select('key,value').eq('key', key).limit(1);
+    if(error) return false;
+    const r = Array.isArray(data) ? data[0] : data;
+    if(r && r.key === key){ const i = stIdx(key); if(i >= 0) OSET[i].value = r.value; else OSET.push({ key, value:r.value }); }
+    return true;
+  }catch(_e){ return false; }
+}
 /* מפתח שאינו ברישום — מוצג ב"מתקדם" בשמו הגולמי, בסוג שנגזר מהערך. book_* — במסך התיאום (BOOK_KEYS). */
 function stDefOf(key){
   if(ST_BY[key]) return ST_BY[key];
@@ -24005,7 +24299,7 @@ function stRowHtml(d, ed){
   } else if(d.kind === 'num'){
     ctl = `<input type="number" class="st-num" id="${id}" value="${esc(v)}" min="${d.min ?? ''}" max="${d.max ?? ''}" step="${d.step ?? 1}" ${dis}><span class="st-unit" id="stu-${d.key}">${esc(stHuman(d, v))}</span>${save}`;
   } else if(d.kind === 'txt'){
-    ctl = `<input type="text" class="st-txt" id="${id}" value="${esc(v)}" ${dis}${ltr}>${save}`;
+    ctl = `<input type="text" class="st-txt" id="${id}" value="${esc(v)}" ${dis}${ltr}${stMaxAttr(d)}>${stLenHtml(d, v)}${save}`;
   } else if(d.kind === 'sel'){
     const os = (d.opts || []).slice(); if(!os.includes(v)) os.unshift(v);
     ctl = `<select class="st-txt" id="${id}" ${dis}${ltr}>${os.map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(o)}${(d.opts || []).includes(o) ? esc(d.suf || '') : ' (לא מוכר)'}</option>`).join('')}</select>${save}`;
@@ -24017,7 +24311,7 @@ function stRowHtml(d, ed){
     ctl = `<input type="text" class="st-txt" id="${id}" value="${esc(v)}" ${dis}${ltr}>${save}`;
   } else {
     cls = ' st-wide';
-    ctl = `<textarea class="st-ta" id="${id}" rows="${stRows(v)}" ${dis}${ltr}>${esc(v)}</textarea><div class="st-ta-f">${d.kind === 'json' ? '<span class="st-vars"></span>' : stVars(v)}${save}</div>`;
+    ctl = `<textarea class="st-ta" id="${id}" rows="${stRows(v)}" ${dis}${ltr}${stMaxAttr(d)}>${esc(v)}</textarea><div class="st-ta-f">${d.kind === 'json' ? '<span class="st-vars"></span>' : stVars(v)}${stLenHtml(d, v)}${save}</div>`;
   }
   return `<div class="st-row${cls}" data-st="${esc(d.key)}">${lbl}<div class="st-c">${ctl}</div></div>`;
 }
@@ -24044,6 +24338,7 @@ function stLive(key){
   const row = el.closest('.st-row'); if(row) row.classList.toggle('st-dirty', stDirtyOf(key));
   if(d.kind === 'num'){ const u = document.getElementById('stu-' + key); if(u) u.textContent = stHuman(d, el.value); }
   if(d.kind === 'area'){ const f = el.parentNode.querySelector('.st-vars'); if(f) f.outerHTML = stVars(el.value); }
+  if(d.maxlen){ const c = document.getElementById('stl-' + key); if(c) c.textContent = stLenTxt(d, el.value); }   /* סקירה #88 */
 }
 /* שורות שאינן מפתח ב-ord.settings (צוותים · עובדים זמניים · סימון חדשים): הפקדים נושאים data-o. */
 function stRowPaint(row){
@@ -24082,12 +24377,28 @@ window.stSave = async key=>{
   const back = ()=>{ if(d.kind === 'yn') el.checked = stVal(key) === 'כן'; };
   let v = d.kind === 'yn' ? (el.checked ? 'כן' : 'לא') : String(el.value);
   if(d.kind === 'num'){
-    v = v.trim(); const n = Number(v);
+    v = v.trim();
+  }
+  /* (רומן, 13/12/2026 — סקירה #22) אותה תבנית שהשרת אוכף (aa_settings_render_check). ריק מותר כשהשרת מתיר (empty) */
+  if(d.re && d.kind !== 'yn'){
+    const t = v.trim();
+    if(t !== '' && (!d.re.test(t) || (d.rng && !(Number(t) >= d.rng[0] && Number(t) <= d.rng[1])))){ toast(d.reMsg || 'ערך לא תקין', 'err'); return; }
+    v = t;
+  }
+  if(d.kind === 'num'){
+    const n = Number(v);
     if(v === '' || !isFinite(n) || (d.min != null && n < d.min) || (d.max != null && n > d.max)){
       toast('ערך לא תקין' + (d.min != null ? ' — ' + d.min + '–' + d.max : ''), 'err'); return;
     }
+    /* (רומן, 13/12/2026 — סקירה #87) Number מקבל "1e3", "0x10", "600.0" — השרת לא: ::numeric/::int זורק, ו-planner-config נופל ל-180
+       בשקט כשהמסך כבר הציג "נשמר ✓". שניות ושדות שלמים — ספרות בלבד. */
+    const intOnly = d.int || d.unit === 'sec';
+    if(!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v) || (intOnly && !/^-?\d+$/.test(v))){
+      toast('ערך לא תקין — ' + (intOnly ? 'מספר שלם בלבד' : 'ספרות ונקודה עשרונית בלבד'), 'err'); return;
+    }
   }
   if(d.kind === 'list') v = v.trim();
+  if(d.maxlen && stLenOf(v) > d.maxlen){ toast('ארוך מדי — עד ' + d.maxlen + ' תווים (BUILD קוצץ את השאר). לא נשמר', 'err'); return; }   /* סקירה #88 */
   if(d.kind === 'sel' && !(d.opts || []).includes(v)){ toast('ערך לא מוכר — לא נשמר', 'err'); return; }
   if(d.kind === 'json'){ try{ JSON.parse(v); }catch(_e){ toast('JSON לא תקין — לא נשמר', 'err'); return; } }
   if(d.danger && !(await sysConfirm(d.danger, { danger:true, ok:'שמירה' }))){ back(); return; }
@@ -24099,7 +24410,12 @@ window.stSave = async key=>{
   }
   const i = stIdx(key); if(i >= 0) OSET[i].value = v;
   if(d.kind !== 'yn' && el.value !== v) el.value = v;
+  if(d.kind !== 'yn') el.defaultValue = el.value;   /* (סקירה #11) מה שנשמר אינו "שינוי שלא נשמר" — verDirty משווה ל-defaultValue */
   stLive(key);
+  /* 7.122.0 — סקירה #7: שתי ההגדרות האלה יושבות במטמון נספח המשלוח (SHIPD) */
+  if(key === 'ship_install_terms' || key === 'ship_zone_pallet_prices'){
+    try{ if(window.prcV13 && typeof window.prcV13.shipStale === 'function') window.prcV13.shipStale(); }catch(_e){}
+  }
   /* ⚠️ "ישתקף במסמכים" נכון לנוסחים בלבד (הודעות התיאום · פרוטוקול · דוחות · הצעה · פרטי הבנק בדף החתימה) — לכל השאר
      זה שקר (6.125.0). wa_quote_text אינו מסמך: הוא נקרא בלחיצה על "שליחה בוואטסאפ". */
   const doc = /^(wa_coord|wa_service|wa_protocol|protocol_|report150_|svc_report_|quote_|sign_bank_details)/.test(key);
@@ -24892,8 +25208,13 @@ function crmSettingsHtml(){
    לחורים. המתכנן קורא אותם דרך פונקציית הקצה planner-config (קריאה בלבד, מטמון 60 ש׳) — anon אינו קורא את
    ord.settings. 🔴 שמות המפתחות ו-PLAN_H_OPTS הם חוזה מול הפונקציה ומול המתכנן; ערך מחוץ לרשימה מוצג "(לא מוכר)",
    אינו נשמר (stSave · sel), והפונקציה מחזירה עליו 230. הכתיבה — stSave בלבד, כמו כל ord.settings. */
+/* (רומן, 13/12/2026 — סקירה #89) המסך בהרשאת set.crm, אבל הכתיבה בשרת: ord.settings — רק עם set.texts (settings_p6_upd), תכנון אולם —
+   admin (settings_plhall_upd), planner_perms ו-render_* — admin (settings_render_*, 13/12), גישת לקוחות — core.is_admin(). בלי השער הזה מנהל עם set.crm=2 ראה מתגים פעילים שכל שינוי בהם נדחה. */
+function plnEd(){ return canEdit('set.crm') && canEdit('set.texts'); }
+function plnAdmin(){ return canEdit('set.crm') && !!(typeof ME !== 'undefined' && ME && ME.role === 'admin'); }
+function plnHall(){ return plnEd() && plnAdmin(); }
 function plannerSetHtml(){
-  const ed = canEdit('set.crm');
+  const ed = canEdit('set.crm') && canEdit('set.texts');
   return `<div class="st-top"><h2 class="sec">BUILD</h2></div>
     <div class="st-lead">גובה המתח ש-BUILD מציג, המוצרים והאביזרים שמוצעים בו, מה מותר לכל סוג משתמש ומי רואה תכנון אולם. כל שינוי מגיע ל-BUILD <b>תוך דקה, בלי פריסה</b>.</div>
     ${stCard('planner', ed)}
@@ -24903,13 +25224,14 @@ function plannerSetHtml(){
     ${stCard('planprice', ed)}
     <section class="st-card" id="ppm-card"><div class="st-hd"><h3>${esc(ST_GROUPS.planperm[0])}</h3><small>${esc(ST_GROUPS.planperm[1])}</small></div>
       <input type="hidden" id="stv-planner_perms" value="${esc(stVal(PPM_KEY) || '')}">
-      <div id="ppm-body">${ppmBodyHtml(ed)}</div></section>
+      <div id="ppm-body">${ppmBodyHtml(plnHall())}</div></section>
     ${stCard('planhelp', ed)}
     <section class="st-card" id="plh-card"><div class="st-hd"><h3>${esc(ST_GROUPS.planhall[0])}</h3><small>${esc(ST_GROUPS.planhall[1])}</small></div>
       <input type="hidden" id="stv-planner_hall_users" value="${esc(stVal(PLH_KEY) || '')}">
-      <div class="st-rows" id="plh-body">${plhBodyHtml(ed)}</div></section>
+      <div class="st-rows" id="plh-body">${plhBodyHtml(plnHall())}</div></section>
     <section class="st-card" id="pla-card"><div class="st-hd"><h3>גישת לקוחות ל-BUILD</h3><small>לקוח נכנס עם מספר הלקוח והסיסמה שנקבעה כאן, ורואה את המחירון שלו בפריוריטי. בלי כניסה מוצגים מחירי האתר</small></div>
-      <div id="pla-body">${plaBodyHtml()}</div></section>`;
+      <div id="pla-body">${plaBodyHtml()}</div></section>
+    ${stCard('planrender', plnHall())}`;
 }
 /* ═══ 7.121.0 — buildperm: הרשאות BUILD לפי סוג משתמש (רומן, 12/12/2026) ═══════════════════════════════════════════════════
    "כרגע תרשה רק לעובדים ולריטייל והיתר שנכנסים רק hd, וכמובן תבנה לי אפשרות לפתוח הרשאות אם ארצה לשנות" ·
@@ -24935,7 +25257,7 @@ function ppmVal(){
       o[f][a] = f === 'render' ? (a !== 'guest' && PPM_RQ.some(q => q[0] === v) ? v : PPM_DEF[f][a]) : (typeof v === 'boolean' ? v : PPM_DEF[f][a]); } }
   return o;
 }
-function ppmPaint(){ const b = document.getElementById('ppm-body'); if(b) b.innerHTML = ppmBodyHtml(canEdit('set.crm')); }
+function ppmPaint(){ const b = document.getElementById('ppm-body'); if(b) b.innerHTML = ppmBodyHtml(plnHall()); }
 function ppmBodyHtml(ed){
   if(stIdx(PPM_KEY) < 0) return `<div class="st-row st-miss"><div class="st-l"><b>לא מוגדר</b><small>BUILD משתמש בברירות המחדל: הדמיה לעובדים ולריטייל עד 4K ולעסקיים HD, והשאר לעובדים בלבד.</small></div></div>`;
   const v = ppmVal(), dis = ed && !PPM_BUSY ? '' : 'disabled';
@@ -24952,13 +25274,16 @@ function ppmBodyHtml(ed){
 }
 window.ppmSet = async (f, a, val) => {
   const el = document.getElementById('stv-' + PPM_KEY);
-  if(PPM_BUSY || !el || !canEdit('set.crm') || !PPM_ROWS.some(r => r[0] === f) || !PPM_AUD.some(x => x[0] === a)){ ppmPaint(); return; }
-  const v = ppmVal();
-  if(f === 'render'){ if(a === 'guest' || !PPM_RQ.some(q => q[0] === val)){ ppmPaint(); return; } v[f][a] = val; }
-  else v[f][a] = val === true;
+  if(PPM_BUSY || !el || !plnHall() || !PPM_ROWS.some(r => r[0] === f) || !PPM_AUD.some(x => x[0] === a)){ ppmPaint(); return; }
+  if(f === 'render' && (a === 'guest' || !PPM_RQ.some(q => q[0] === val))){ ppmPaint(); return; }
   PPM_BUSY = true; document.querySelectorAll('#ppm-body select, #ppm-body .st-sw').forEach(i => { i.disabled = true; });
-  el.value = JSON.stringify(v);
-  try{ await stSave(PPM_KEY); }
+  try{
+    if(!(await stFresh(PPM_KEY))){ toast(ST_FRESH_ERR, 'err'); return; }   /* סקירה #90 */
+    const v = ppmVal();
+    if(f === 'render') v[f][a] = val; else v[f][a] = val === true;
+    el.value = JSON.stringify(v);
+    await stSave(PPM_KEY);
+  }
   finally { PPM_BUSY = false; const e2 = document.getElementById('stv-' + PPM_KEY); if(e2) e2.value = stVal(PPM_KEY) || ''; ppmPaint(); }
 };
 /* ═══ 7.117.0 — planhall: מי רואה "תכנון אולם" ב-BUILD (רומן, 05/12/2026: "תאפשר לי בהגדרות לשלוט למי יופיע תכנון אולם - כרגע רק לי") ═══
@@ -24968,7 +25293,7 @@ window.ppmSet = async (f, a, val) => {
 const PLH_KEY = 'planner_hall_users';
 let PLH_USERS = null, PLH_BUSY = false;
 const plhIds = () => String(stVal(PLH_KEY) || '').split(',').map(s => s.trim()).filter(Boolean);
-function plhPaint(){ const b = document.getElementById('plh-body'); if(b) b.innerHTML = plhBodyHtml(canEdit('set.crm')); }
+function plhPaint(){ const b = document.getElementById('plh-body'); if(b) b.innerHTML = plhBodyHtml(plnHall()); }
 window.plhLoad = async () => {
   try{
     const { data, error } = await sb.schema('core').from('profiles').select('id,full_name').eq('active', true).order('full_name');
@@ -24985,11 +25310,14 @@ function plhBodyHtml(ed){
 }
 window.plhToggle = async (id, on) => {
   const el = document.getElementById('stv-' + PLH_KEY);
-  if(PLH_BUSY || !el || !canEdit('set.crm') || !/^[0-9a-f-]{36}$/.test(String(id))){ plhPaint(); return; }
-  const ids = plhIds().filter(x => x !== id); if(on) ids.push(id);
+  if(PLH_BUSY || !el || !plnHall() || !/^[0-9a-f-]{36}$/.test(String(id))){ plhPaint(); return; }
   PLH_BUSY = true; document.querySelectorAll('#plh-body .st-sw').forEach(i => { i.disabled = true; });
-  el.value = ids.join(',');
-  try{ await stSave(PLH_KEY); }
+  try{
+    if(!(await stFresh(PLH_KEY))){ toast(ST_FRESH_ERR, 'err'); return; }   /* סקירה #90 */
+    const ids = plhIds().filter(x => x !== id); if(on) ids.push(id);
+    el.value = ids.join(',');
+    await stSave(PLH_KEY);
+  }
   finally { PLH_BUSY = false; const e2 = document.getElementById('stv-' + PLH_KEY); if(e2) e2.value = stVal(PLH_KEY) || ''; plhPaint(); }
 };
 /* ═══ 7.105.0 — plannerlogin: גישת לקוחות למודל התכנון (רומן, 29/11/2026) ═══════════════════════════════════════════════════════
@@ -25032,7 +25360,7 @@ function plaListShow(on){
   if(!on){ PLA_HI = -1; a.removeAttribute('aria-activedescendant'); }
 }
 window.plaList = ()=>{
-  const l = document.getElementById('pla-list'), a = document.getElementById('pla-num'); if(!l || !a || !canEdit('set.crm')) return;
+  const l = document.getElementById('pla-list'), a = document.getElementById('pla-num'); if(!l || !a || !plnAdmin()) return;
   PLA_HI = -1; a.removeAttribute('aria-activedescendant');
   if(!CPL_BY){   /* הסיווג נטען בעצלתיים (cplEnsure); אחרי כשל אין ניסיון חוזר 30 שניות, ולכן אין כאן לולאה */
     const wasErr = !!CPL_ERR, p = cplEnsure();
@@ -25067,7 +25395,7 @@ function plaBodyHtml(){
   if(PLA.state === 'idle') setTimeout(plaLoad, 0);
   if(PLA.state === 'idle' || PLA.state === 'loading') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>טוען…</b></div></div></div>`;
   if(PLA.state === 'err') return `<div class="st-rows"><div class="st-row"><div class="st-l"><b>${esc(PLA.err)}</b></div><div class="st-c"><button type="button" class="st-save st-go" onclick="plaLoad()">ניסיון נוסף</button></div></div></div>`;
-  const ed = canEdit('set.crm');
+  const ed = plnAdmin();   /* סקירה #89 — planner_login_* בודקות core.is_admin() */
   const add = ed ? `<div class="st-row st-wide pla-add"><div class="st-l"><b>לקוח חדש, או סיסמה חדשה ללקוח קיים</b><small id="pla-hint"></small></div>
       <div class="st-c"><input type="text" class="st-txt pla-in" id="pla-num" dir="rtl" placeholder="לקוח ריטייל — חיפוש לפי שם או מספר" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="pla-list" aria-expanded="false" aria-label="לקוח — חיפוש לקוח ריטייל לפי שם או מספר, או מספר לקוח" oninput="plaHint(); plaList()" onfocus="plaList()" onkeydown="plaKey(event)" onblur="plaBlur()">
         <input type="text" class="st-txt pla-in" id="pla-pass" dir="rtl" placeholder="סיסמה, 6 תווים לפחות" maxlength="72" autocomplete="off" aria-label="סיסמה">
@@ -25086,7 +25414,7 @@ window.plaPick = btn=>{
   a.value = n; plaHint(); plaListShow(false); p.value = ''; p.focus();
 };
 async function plaRun(fn, args, okMsg){
-  if(PLA.busy || !canEdit('set.crm')) return false;
+  if(PLA.busy || !plnAdmin()) return false;
   PLA.busy = true;
   try{
     const { data, error } = await sb.schema('ord').rpc(fn, args);
@@ -25121,7 +25449,7 @@ const PLC_URL = 'https://build.ironfitness.co.il/catalog.json', PLC_KEY = 'plann
 const PLC_SKU = /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/, PLC_IMG = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 let PLC = { state:'idle', items:[], busy:false, q:'', offOnly:false };
 function plcOff(){ const out = []; (stVal(PLC_KEY) || '').split(',').forEach(t=>{ t = t.trim(); if(PLC_SKU.test(t) && !out.includes(t)) out.push(t); }); return out; }
-function plcPaint(){ const b = document.getElementById('plc-body'); if(b){ b.innerHTML = plcBodyHtml(canEdit('set.crm')); plcFilter(); } }
+function plcPaint(){ const b = document.getElementById('plc-body'); if(b){ b.innerHTML = plcBodyHtml(plnEd()); plcFilter(); } }
 /* plccompact (רומן, 29/11/2026: "תצוגה יותר פשוטה לאביזרים שלא צריך לגלול כל כך הרבה"): חיפוש וסינון ב-DOM — בלי ציור מחדש,
    כדי שהמיקוד והסמן יישארו בשדה. קבוצה שלא נשאר בה פריט מוסתרת יחד עם הכותרת שלה */
 function plcFilter(){
@@ -25208,15 +25536,18 @@ function plcBodyHtml(ed){
 }
 window.plcToggle = async (sku, on)=>{
   const el = document.getElementById('stv-' + PLC_KEY);
-  if(PLC.busy || !el || !canEdit('set.crm') || !PLC_SKU.test(String(sku))){ plcPaint(); return; }
-  const ord = PLC.items.map(x => x.sku), rk = s => { const i = ord.indexOf(s); return i < 0 ? 999 : i; };
-  const off = plcOff().filter(s => s !== sku); if(!on) off.push(sku);
-  off.sort((a, b) => rk(a) - rk(b) || (a < b ? -1 : a > b ? 1 : 0));
-  /* plannerprod: הקטגוריה האחרונה / הדגם האחרון — לא נשמר; הטבלה מצוירת מחדש (המתג חוזר) עם הסבר */
-  if(!on){ const why = plcBlock(String(sku), off); if(why){ toast(why, 'err'); plcPaint(); return; } }
+  if(PLC.busy || !el || !plnEd() || !PLC_SKU.test(String(sku))){ plcPaint(); return; }
   PLC.busy = true; document.querySelectorAll('#plc-body .st-sw').forEach(i => { i.disabled = true; });
-  el.value = off.join(',');
-  try{ await stSave(PLC_KEY); }
+  try{
+    if(!(await stFresh(PLC_KEY))){ toast(ST_FRESH_ERR, 'err'); return; }   /* סקירה #90 */
+    const ord = PLC.items.map(x => x.sku), rk = s => { const i = ord.indexOf(s); return i < 0 ? 999 : i; };
+    const off = plcOff().filter(s => s !== sku); if(!on) off.push(sku);
+    off.sort((a, b) => rk(a) - rk(b) || (a < b ? -1 : a > b ? 1 : 0));
+    /* plannerprod: הקטגוריה האחרונה / הדגם האחרון — לא נשמר; הטבלה מצוירת מחדש (המתג חוזר) עם הסבר */
+    if(!on){ const why = plcBlock(String(sku), off); if(why){ toast(why, 'err'); return; } }
+    el.value = off.join(',');
+    await stSave(PLC_KEY);
+  }
   finally { PLC.busy = false; const e2 = document.getElementById('stv-' + PLC_KEY); if(e2) e2.value = stVal(PLC_KEY) || ''; plcPaint(); }
 };
 function notifSettingsHtml(){
@@ -25278,8 +25609,27 @@ const NF_KINDS = [
   ['admin_note','מערכת','הודעה ממנהל','נשלחת ידנית מ«הגדרות ← כללי ← הודעה לעובד» — מיד או בשעה שנקבעה','העובדים שנבחרו','all'],
   /* 7.44.0 — crm.sales_weekly_digest (cron sales-weekly-sun): נמענים = dash.salesteam ומנהלי מערכת. לחיצה ⇒ מסך הניתוח. */
   ['sales_weekly','הצעות ועסקאות','סיכום שבועי — מכירות','כל יום ראשון ב-07:00 — שבוע שעבר, עמידה ביעד החודש, מועדפות (לדחיפה / ממתינות), הצעות ערך ותקועים','מנהל המכירות','sales'],
+  /* (רומן, 13/12/2026 — סקירה #47) סוגים שהשרת שולח ולא היו בקטלוג — ולכן לא ניתנו לכיבוי, השתקה, טלפון או חלון. נמדד 13/12 בכל
+     core.notify במסד (pg_proc) ובפונקציות הקצה (pay-reconcile v4), מול core.notifications. push_test — כלי בדיקה, בכוונה לא כאן.
+     afchatvertest מחזיקה את הרשימה המדודה ונופלת על סוג חי שאינו כאן. */
+  ['lead_return','לידים ופגישות','פנייה חוזרת','ליד שכבר היה במערכת פנה שוב ונפתח לו כרטיס חדש (גם מסל האתר)','הבעלים הראשי של הליד','leads'],
+  ['lead_latin_req','לידים ופגישות','בקשת אישור — ליד עם שם באנגלית','נציג מבקש לפתוח תהליך מכירה לליד ששמו באנגלית','מנהל המערכת ומי שמורשה לאשר','leads'],
+  ['lead_latin_ok','לידים ופגישות','אושר ליד עם שם באנגלית','המנהל אישר — אפשר להמיר את הליד','הבעלים הראשי של הליד','leads'],
+  ['meeting_wa_held','לידים ופגישות','תזכורת הפגישה לא נשלחה ללקוח','פגישה פרונטלית מחוץ לאולם, ותבנית התזכורת עדיין נושאת את כתובת האולם','בעל הפגישה','meets'],
+  ['pay_link_declined','תשלומים','ניסיון תשלום נדחה','הלקוח ניסה לשלם בקישור וטרנזילה דחתה (נמצא בהתאמה מול טרנזילה)','מי שהפיק את הקישור, בעל העסקה ומנהל המערכת','sales'],
+  ['pay_link_unverified','תשלומים','אישור תשלום לא מאומת','הגיע אישור תשלום בלי עסקה תואמת בטרנזילה — לא סומן כשולם','מי שהפיק את הקישור ומנהל המערכת','sales'],
+  ['pay_reconcile','תשלומים','פער בהתאמה מול טרנזילה','תשלום ששולם בוטל בטרנזילה, או חיוב בסכום שונה מהקישור','מי שהפיק את הקישור ומנהל המערכת','sales'],
+  ['svc_followup','לוגיסטיקה','קריאת שירות דורשת המשך','דוח קריאת השירות נחתם, ונדרש טיפול נוסף','צוות הלוגיסטיקה','logi'],
+  ['sync_failed','מערכת','סנכרון מפריוריטי נכשל','סנכרון ההזמנות נכשל פעמיים ברצף או שותק בשעות העבודה, או שמילוי היסטוריית המכירות נכשל','מנהל המערכת','admin'],
+  ['deals_reconcile','מערכת','פערים בין התהליכים לפריוריטי','בדיקה יומית — עסקאות שאינן תואמות להצעה שלהן בפריוריטי','מנהל המערכת','admin'],
+  ['meeting_tpl_switch','מערכת','החלפת תבניות הפגישה בוואטסאפ','סיכום: כמה תבניות הופעלו וכמה דורשות הכרעה','מנהל המערכת','admin'],
+  ['meta_crm_failed','מערכת','שליחה למטא נכשלה','שלבי לידים שמטא דחתה, לידים ממטא שלא הגיעו, או לידים שלא קושרו','מנהל המערכת','admin',['meta_lead_missing','meta_lead_unlinked']],
+  ['google_conv_failed','מערכת','שליחת המרות לגוגל נכשלה','המרות שגוגל דחתה, או שתי ריצות רצופות שנכשלו','מנהל המערכת','admin',['google_conv_run_failed']],
+  ['agency_sheet_error','מערכת','הסנכרון לטבלה של תום מדיה נכשל','גם הניסיון החוזר נכשל','העובד שבהגדרה agency_sheet_alert_user','admin'],
   /* 7.107.0 — chat: core.chat_send. קהל 'all' אינו מפתח ב-core.nf_audience ⇒ כל העובדים (כמו admin_note); בפועל מקבל רק חבר בשיחה. */
-  ['chat_msg','מערכת','הודעת צ׳אט','הודעה חדשה בשיחה או בקבוצה שאתה חבר בה. במחשב — צליל קצר, החלונית הצפה נפתחת על השיחה (למי שמקליד — כשסיים) ומונה על הכפתור הצף, בלי שורה בפעמון; בטלפון — התראה. כל עובד יכול להשתיק שיחה מסוימת מתוך הצ׳אט','חברי השיחה, חוץ מהשולח','all'],
+  /* (רומן, 13/12/2026 — סקירה #65) ‎{nopop}‎ — "קופץ בפינה" / "חלון במרכז" אינם חלים (NF.poll מחריג chat_msg); "פעיל" ו"השתקה" חלים גם על
+     הצליל והחלונית (chatAlertOff) */
+  ['chat_msg','מערכת','הודעת צ׳אט','הודעה חדשה בשיחה או בקבוצה שאתה חבר בה. במחשב — צליל קצר, החלונית הצפה נפתחת על השיחה (למי שמקליד — כשסיים) ומונה על הכפתור הצף, בלי שורה בפעמון; בטלפון — התראה. «פעיל» כבוי או «השתקה» עוצרים גם את הצליל והחלונית. כל עובד יכול להשתיק שיחה מסוימת מתוך הצ׳אט','חברי השיחה, חוץ מהשולח','all',null,{nopop:true}],
 ];
 const nfKindsOf = r => [r[0]].concat(r[6] || []);
 let NFM_USERS = null, NFM_AUD = null;
@@ -25330,7 +25680,8 @@ function nfMxDraw(){
   const rows = g => NF_KINDS.filter(r=>r[1]===g).map(r=>{
     const [k, , lbl, when, who] = r;
     const o = pp[k] || {}, off = o.off === true, push = o.push !== false, mute = Array.isArray(o.mute) ? o.mute : [];
-    const sw = (f, on, can, aria) => `<input type="checkbox" class="st-sw" ${on ? 'checked' : ''} ${can ? '' : 'disabled'} aria-label="${esc(aria + ' — ' + lbl)}" onchange="nfMxSet('${k}','${f}',this.checked)">`;
+    const sw = (f, on, can, aria, tip) => `<input type="checkbox" class="st-sw" ${on ? 'checked' : ''} ${can ? '' : 'disabled'}${tip ? ` title="${esc(tip)}"` : ''} aria-label="${esc(aria + ' — ' + lbl)}" onchange="nfMxSet('${k}','${f}',this.checked)">`;
+    const nopop = !!(r[7] && r[7].nopop), NOPOP = 'לא חל על הודעות צ׳אט — הן אינן מגיעות לפעמון';   /* סקירה #65 */
     const aud = nfAudOf(r), audIds = aud.map(u=>String(u.id));
     const meOnly = aud.length === 1 && ME && String(aud[0].id) === String(ME.id);
     const open = NFM_OPEN.has(k) && !off && !meOnly, gone = mute.filter(x=>audIds.indexOf(String(x)) < 0).length;
@@ -25344,8 +25695,8 @@ function nfMxDraw(){
     return `<div class="nfm-row${off ? ' off' : ''}" data-k="${k}"><div class="nfm-l"><b>${esc(lbl)}</b><small>${esc(when)} · ${esc(who)}</small></div>`
       + `<span class="nfm-c">${sw('on', !off, adm, 'פעיל')}</span>`
       + `<span class="nfm-c">${sw('push', !off && push, adm && !off, 'התראת טלפון')}</span>`
-      + `<span class="nfm-c">${sw('pop', !off && pop.indexOf(k) >= 0, ed && !off, 'קופץ בפינה')}</span>`
-      + `<span class="nfm-c">${sw('modal', !off && mod.indexOf(k) >= 0, ed && !off, 'חלון במרכז')}</span>`
+      + `<span class="nfm-c">${sw('pop', !off && !nopop && pop.indexOf(k) >= 0, ed && !off && !nopop, 'קופץ בפינה', nopop ? NOPOP : '')}</span>`
+      + `<span class="nfm-c">${sw('modal', !off && !nopop && mod.indexOf(k) >= 0, ed && !off && !nopop, 'חלון במרכז', nopop ? NOPOP : '')}</span>`
       + `<span class="nfm-c">${mb}</span>${ml}</div>`;
   }).join('');
   box.innerHTML = (P === null ? `<div class="st-lead nfm-bad">ההגדרה השמורה אינה תקינה — כל ההתראות יוצאות כרגיל. כל שינוי כאן ישמור אותה מחדש.</div>` : '')
@@ -25368,6 +25719,7 @@ const nfRowOf = k => NF_KINDS.find(r=>r[0]===k);
 window.nfMxSet = async (k, f, on)=>{
   const r = nfRowOf(k); if(!r) return;
   const ks = nfKindsOf(r);
+  if((f === 'pop' || f === 'modal') && r[7] && r[7].nopop) return nfMxDraw();   /* סקירה #65 */
   if(f === 'pop' || f === 'modal'){
     const key = f === 'pop' ? 'nf_popup_kinds' : 'nf_modal_kinds';
     let cur = (f === 'pop' ? nfPopSet() : nfModalSet()).filter(x=>x !== 'none' && ks.indexOf(x) < 0);
@@ -25854,7 +26206,7 @@ window.deleteUser = async id=>{
    ⚠️ אין sysConfirm על שינוי הדוא"ל (המודאל עצמו הוא הפעולה המכוונת), ואין
       מאזין keydown — Esc/רקע סוגרים דרך השערים הגלובליים, כמו #pwModal. */
 let UE_ID = null, UE_AVA = null;   /* UE_AVA: null = לא שונתה · '' = הוסרה · data-URL = חדשה */
-const UE_CAM = `<input type="file" id="ueFile" accept="image/*" hidden onchange="ueFileChanged(this)"><button class="cam" type="button" title="החלפת תמונה" aria-label="החלפת תמונת פרופיל" onclick="document.getElementById('ueFile').click()">${ico('camera')}</button>`;
+const UE_CAM = `<input type="file" id="ueFile" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden onchange="ueFileChanged(this)"><button class="cam" type="button" title="החלפת תמונה" aria-label="החלפת תמונת פרופיל" onclick="document.getElementById('ueFile').click()">${ico('camera')}</button>`;
 function ueAvaHtml(url, name){
   return (url && LB_AVA_OK.test(url) ? `<img src="${esc(url)}" alt="">` : `<span class="ph">${esc(initOf({full_name:name}))}</span>`) + UE_CAM;
 }
@@ -26537,11 +26889,20 @@ function saGlOf(m){
    הקו: ההזמנות מתהליכי מכירה (crm.sales_orders_list, cls='sales'; אותו מפתח מטמון של "סך המכירות" כשמסננים לתהליכים).
    sales_orders_agg מחזיר week/month בלבד — אין סדרה יומית — ולכן הקו מצויר רק כשכל ההזמנות של החודש נטענו; אחרת המספרים
    בלי הקו. ירדו "סכום יעדי הסוגים" (מקומו בעורך) ו"לא פוזר לנציגים" (החלוקה לנציגים אינה חובה, 7.99.0). */
+/* סקירה #14 (רומן, 13/12/2026: "הוא לגמרי מנופח ומחושב לא נכון") — המונה והמכנה מאותו טווח.
+   הביצוע (act) הוא by_class של הטווח "החודש", שמסתיים היום וכולל את הזמנות היום; הקצב חילק אותו בימי העבודה עד **אתמול**
+   (done), ולכן הצפי נופח עד פי (1+1/done): ב-2/12 — פי 2, וגם ביום האחרון של החודש act·23/22.
+   מכאן: el = ימי עבודה שעברו **כולל היום** אם היום יום עבודה (שישי/שבת אינם נספרים — workDaysBetween, אותה הכרעה של
+   addWorkDays; חגים אינם מנוכים, כמו בכל "קצב ימי העבודה" במערכת).
+     צפי לסוף החודש = ביצוע עד עכשיו ÷ el × ימי העבודה בחודש (tot)
+     הקצב בטבעות (frac) = el ÷ tot — אותו מכנה בדיוק, ולכן "בקצב" נמדד מול אותו טווח של הביצוע.
+   done (עד אתמול) נשאר רק לכותרת: "נותרו N ימי עבודה" = tot − done, כלומר כולל היום. */
 function saWd(m){
   const d = new Date(m+'T12:00:00'), end = isoD(new Date(d.getFullYear(), d.getMonth()+1, 0)), today = isoD(new Date());
   const pre = addDaysIso(m, -1), tot = workDaysBetween(pre, end) || 0, y = addDaysIso(today, -1);
   const done = today > end ? tot : (y < m ? 0 : Math.min(tot, workDaysBetween(pre, y) || 0));
-  return { tot, done, frac: tot > 0 ? done / tot : 0, end, today, past: today > end, dim: +end.slice(8) };
+  const el = today > end ? tot : (today < m ? 0 : Math.min(tot, workDaysBetween(pre, today) || 0));
+  return { tot, done, el, frac: tot > 0 ? el / tot : 0, end, today, past: today > end, dim: +end.slice(8) };
 }
 /* מצב מול הקצב (לא מול היעד): ok — בקצב או מקדים · mid — עד 15% מתחת לקצב · bad — יותר */
 function saGlSt(act, goal, frac){
@@ -26574,8 +26935,10 @@ function saGoals(m, D, G, to){
   let main = '';
   if(G.sales > 0){
     const act = +(bc.sales||{}).net||0, goal = G.sales;
-    const pj = (!W.past && W.done > 0) ? act / W.done * W.tot : null;
-    main = '<div class="sa-glm" data-k="sales"><span class="l">מתהליכי מכירה</span><b>'+Math.round(100 * act / goal)+'%</b><span class="v">'+saMoney(act)+' מתוך '+saMoney(goal)+'</span>'+
+    const pj = (!W.past && W.el > 0) ? act / W.el * W.tot : null;   /* סקירה #14 — ראו saWd */
+    /* סקירה #66 — אותו כלל של saGlRing (7.106.1): מעל 999% ⇒ "999%+" עם הסבר; יעד שהוקלד בלי אפסים הציג כאן 93750% */
+    const pm = act / goal, pBig = pm >= 10;
+    main = '<div class="sa-glm" data-k="sales"><span class="l">מתהליכי מכירה</span><b'+(pBig ? ' title="'+esc('היעד נמוך מאוד ביחס לביצוע — כדאי לבדוק אותו בעריכת היעדים. '+saMoney(act)+' מתוך '+saMoney(goal))+'"' : '')+'>'+(pBig ? '999%+' : Math.round(100 * pm)+'%')+'</b><span class="v">'+saMoney(act)+' מתוך '+saMoney(goal)+'</span>'+
       (pj != null ? '<span class="pj">צפי לסוף החודש '+saMoney(pj)+'</span>' : '')+'</div>';
   }
   const sc = cuSegColors();
@@ -26646,6 +27009,9 @@ window.saPick = (k, m)=>{
     const d = new Date(m+'T12:00:00'), t = new Date(), z = new Date(d.getFullYear(), d.getMonth()+1, 0);
     SA_F.p = 'range'; SA_F.from = isoD(new Date(d.getFullYear(), d.getMonth(), 1)); SA_F.to = isoD(z > t ? t : z); saSave();
   }
+  /* סקירה #21 (13/12/2026) — "סך המכירות" מקופל (7.99.0, iron_sa_cl) הסתיר את ההזמנות שהלחיצה ביקשה: הכותרת המקופלת הראתה
+     את סך כל ההזמנות, והרשימה המסוננת נטענה לתוך תוכן מוסתר. לחיצה על סיווג = "תראה לי את ההזמנות" ⇒ הכרטיס נפתח (ונשמר פתוח). */
+  if(saClOn('sa-orders')){ const o = Object.assign({}, saClGet()); delete o['sa-orders']; SA_CL_MEM = o; try{ localStorage.setItem('iron_sa_cl', JSON.stringify(o)); }catch(_e){} }
   SA_OCLS = k; renderSana();
   try{ requestAnimationFrame(()=>{ const e = document.getElementById('sa-orders'); if(e && e.scrollIntoView) e.scrollIntoView({ behavior:'smooth', block:'start' }); }); }catch(_e){}
 };
@@ -27305,6 +27671,29 @@ function saOffers(d){
     (L.length ? '<div class="tbl-wrap"><table class="tbl" data-gs="own"><thead><tr><th>תהליך</th><th>בעלים</th><th>ההצעה</th><th class="num">סכום</th><th>עד</th><th>שלב</th><th>תוצאה</th></tr></thead><tbody>'+L.map(row).join('')+'</tbody></table></div>'
               : '<div class="empty">עוד אין הצעות ערך. מציעים מתוך "מועדפות" — לתהליך שסומן "לדחיפה", או לתהליך שלא זז 14+ ימים ("כל הפתוחות"), בכפתור "הצעת ערך" שבשורה.</div>')+'</div>';
 }
+/* סקירה #50 (13/12/2026) — כל שמירה בעורך היעדים (saGlSet) וכל תשובה שמגיעה אחריה (saGlGet · saTgLoad) מציירות את #sa-body
+   מחדש. מי שעבר ב-Tab כבר עומד בשדה הבא: השדה נמחק, המיקוד נפל ל-body והספרות שהוקלדו בו לפני שהתשובה חזרה נעלמו.
+   הציור לא השתנה — רק נשמרים לפניו השדה הממוקד (לפי aria-label, ייחודי לחודש×שורה) ומה שהוקלד בו, ומוחזרים אחריו.
+   ערך שהוקלד ולא נשמר עדיין נשמר ביציאה מהשדה: change טבעי, ואם הדפדפן אינו מזהה שינוי (הערך הוצב בקוד) — שליחה יזומה. */
+function saFocusGrab(body){
+  const a = document.activeElement;
+  if(!a || !a.matches || !a.matches('input.sa-tgi') || !body.contains(a)) return null;
+  /* כרום יורה change על שדה ממוקד שמוסר מה-DOM (נמדד) — בלי זה הספרות הראשונות ("80" מתוך 80000) היו נשמרות כיעד באמצע ההקלדה.
+     השדה ממילא נמחק בשורה הבאה; הערך עובר לשדה החדש ונשמר ממנו ביציאה. */
+  a.onchange = null;
+  return { k: a.getAttribute('aria-label') || '', v: a.value, dirty: a.value !== a.defaultValue };
+}
+function saFocusPut(body, f){
+  if(!f || !f.k) return;
+  const n = [...body.querySelectorAll('input.sa-tgi')].find(x=>x.getAttribute('aria-label') === f.k);
+  if(!n || n.disabled) return;
+  try{ n.focus({ preventScroll:true }); }catch(_e){ n.focus(); }
+  if(!f.dirty || n.value === f.v) return;
+  n.value = f.v;
+  let fired = false;
+  n.addEventListener('change', ()=>{ fired = true; }, { once:true });
+  n.addEventListener('blur', ()=>setTimeout(()=>{ if(!fired && n.isConnected && n.value !== n.defaultValue) n.dispatchEvent(new Event('change')); }, 0), { once:true });
+}
 window.renderSana = function(){
   const bar = $('#sa-bar'), body = $('#sa-body'); if(!bar || !body) return;
   const R = saRange(), g = saGrain(), own = saOwner();
@@ -27324,7 +27713,8 @@ window.renderSana = function(){
   if(!hit){ body.innerHTML = crmLoading(); return; }   /* רכיב הטעינה המשותף (dstest: "טוען…" ידני רק בדשבורד השיווק) */
   if(hit.err){ body.innerHTML = '<div class="empty">הטעינה נכשלה · <button type="button" class="chip" onclick="saRefresh()">נסה שוב</button></div>'; return; }
   if(!D){ body.innerHTML = '<div class="empty">אין לך הרשאה לניתוח המכירות</div>'; return; }
-  body.innerHTML = saHero() + saMonthly() + saOrders() + saPref(D) + saWeekly(D) + saHealth(D) + saOffers(D) + saTime(D) + saReps(D) + saTypes(D) + saLost(D); vsApply('sana');   /* 7.68.0 — סך המכירות = פריוריטי, בראש */   /* 7.47.0 — מועדפות במקום התחזית; "דיוק התחזית" ירד · 7.54.0 — הרשימה האוטומטית "מתנדנדות" ירדה */
+  const _fk = saFocusGrab(body);   /* סקירה #50 */
+  body.innerHTML = saHero() + saMonthly() + saOrders() + saPref(D) + saWeekly(D) + saHealth(D) + saOffers(D) + saTime(D) + saReps(D) + saTypes(D) + saLost(D); vsApply('sana'); saFocusPut(body, _fk);   /* 7.68.0 — סך המכירות = פריוריטי, בראש */   /* 7.47.0 — מועדפות במקום התחזית; "דיוק התחזית" ירד · 7.54.0 — הרשימה האוטומטית "מתנדנדות" ירדה */
 };
 /* ===== 7.48.0 — comm: "עמלות" =====
    רומן, 30/10/2026: "כשנרצה לפרוס את זה לאנשי המכירות בדשבורד זה יצטרך להיות לחיץ כלומר הם כן ירצו להראות איך
@@ -32111,8 +32501,8 @@ async function paySyncRun(scope, on){
   const f = FIN.find(x=>x.order_number===on) || {};
   const cust = f.customer_number || '';
   if(scope === 'customer' && !cust) return toast('לשורה זו אין מספר לקוח בפריוריטי');
-  /* אסימון ריצה: הדגימה נמשכת עשרות שניות, ובזמן הזה הכרטיס עשוי להיסגר או
-     להתחלף. בלי האסימון תשובה של הזמנה קודמת הייתה מציירת מחדש כרטיס אחר. */
+  /* אסימון ריצה: מסנכרון נוסף בלבד (ריצה חדשה מבטלת את הקודמת). סגירת הכרטיס או מעבר לכרטיס אחר אינם מעלים אותו —
+     ולכן בסיום בודקים במפורש שהכרטיס הפתוח הוא עדיין של on (סקירה #51, למטה). */
   const tok = ++PAY_SYNC_TOK;
   paySyncBtns(true);
   paySyncMsg(scope === 'order' ? 'מסנכרן הזמנה…' : 'מסנכרן כרטסת…');
@@ -32151,9 +32541,15 @@ async function paySyncRun(scope, on){
       if(tok !== PAY_SYNC_TOK) return;
       renderPays();
       /* ההזמנה עשויה להיעלם מ-FIN אם הסנכרון סגר אותה. במקרה כזה מציירים
-         את הטבלה ולא את הכרטיס, במקום ש-payOpen ייצא ב-return בשקט. */
-      if(FIN.some(x=>x.order_number===on)) payOpen(on);
-      else closeCards();
+         את הטבלה ולא את הכרטיס, במקום ש-payOpen ייצא ב-return בשקט.
+         סקירה #51 (13/12/2026) — רק אם כרטיס התשלום של on עדיין פתוח ואין בו עורך פעימות באמצע עריכה. הדגימה נמשכת עד 48
+         שניות; בינתיים המשתמשת יכולה לסגור ולפתוח כרטיס אחר — payOpen(on) היה מסתיר אותו (mountCard מאפס את המחסנית),
+         ו-closeCards() היה סוגר את מה שפתוח אצלה ומאפס עורך פעימות של הזמנה אחרת. הטבלה מתעדכנת בכל מקרה. */
+      const _pm = document.getElementById('payModal');
+      if(BE_ORD === on && _pm && !_pm.classList.contains('hidden') && !beEditing()){
+        if(FIN.some(x=>x.order_number===on)) payOpen(on);
+        else closeCards();
+      }
       toast('סונכרן · ' + finNum(st.seen) + ' מסמכים נסרקו' +
             (finNum(st.canceled) ? ' · ' + finNum(st.canceled) + ' סומנו מבוטלים' : ''));
       return;
@@ -32436,6 +32832,7 @@ let LED = null, LED_ORD = null;
 function ledConfCls(x){ return x === 'גבוהה' ? 'hi' : (x === 'בינונית' ? 'mid' : 'lo'); }
 async function payLoadLedger(on){
   const box = $('#payLedger'); if(!box) return;
+  if(BE_ORD !== on) return;   /* סקירה #69 — אחרת LED_ORD של הזמנה ישנה דרס את הכרטסת של הכרטיס הפתוח (ו"שייך להזמנה זו" שייך אליה) */
   LED_ORD = on; LED = null;
   const f = FIN.find(x=>x.order_number===on) || {};
   const cust = f.customer_number;
@@ -32563,8 +32960,7 @@ window.ledLink = async (kind, docNo, force) => {
   const ok = true;
   if(!ok) return;
   await finRefreshRow(on);
-  payLoadBeats(on);
-  payLoadLedger(on);
+  if(BE_ORD === on){ payLoadBeats(on); payLoadLedger(on); }   /* סקירה #69 — בינתיים אולי נפתח כרטיס אחר (הקישור "ההמלצה היא להזמנה X") */
   renderPays();
 };
 window.ledUnlink = async (kind, docNo) => {
@@ -32574,8 +32970,7 @@ window.ledUnlink = async (kind, docNo) => {
     'השיוך בוטל');
   if(!ok) return;
   await finRefreshRow(on);
-  payLoadBeats(on);
-  payLoadLedger(on);
+  if(BE_ORD === on){ payLoadBeats(on); payLoadLedger(on); }   /* סקירה #69 */
   renderPays();
 };
 /* עורך לוח הפעימות. התבניות נשארות כנקודת פתיחה בלבד — כאן נקבע כמה
@@ -32834,7 +33229,9 @@ function pcDeclHtml(d){
     const l = d.link || {};
     return 'שולם בקישור' + (l.paid_amount != null ? ' · ' + shekel(finNum(l.paid_amount)) : '')
       + (Number(l.installments) > 1 ? ' · ' + Number(l.installments) + ' תשלומים' : '')
-      + (l.txn ? '<span class="pcc-sub">' + esc(l.txn) + '</span>' : '');
+      + (l.txn ? '<span class="pcc-sub">' + esc(l.txn) + '</span>' : '')
+      /* סקירה #13 — מהשרת (decl.link.refunded/auto); חסר ⇒ בלי שורה */
+      + (l.refunded === true ? '<span class="pcc-sub">התשלום הוחזר</span>' : (l.auto === false ? '<span class="pcc-sub">קבלה אוטומטית לא תופק</span>' : ''));
   }
   if(d.kind === 'received') return 'סומן «התקבל»' + (n > 1 ? ' · ' + n + ' תשלומים' : '')
       + '<span class="pcc-sub">בלי מספר אישור</span>';
@@ -32857,8 +33254,13 @@ function pcTitle(r){ const p = String(r.notes || '').split(' · ').map(x => x.tr
 function pcShort(r){
   const rem = finNum(r.remaining), cov = finNum(r.covered);
   if(r.cat === 'paid') return 'שולם';
+  /* סקירה #13 (13/12/2026) — קבלה אוטומטית מופקת רק בעסקה מיידית שכל התשלום בה באשראי, ורק בפתיחת ההזמנה (deal-auto-receipt).
+     ההכרעה היא של השרת: r.auto_receipt (במצב 'link') ו-r.link_refunded. false ⇒ השבב אומר שצריך להפיק קבלה, לא "אין קבלה" שנשמע
+     כמו המתנה. המשפט המלא (r.text) והפעולה (r.action) מגיעים מהשרת כמו שהם. שדה חסר (שרת ישן) ⇒ כמו קודם. */
   if(r.cat === 'todo') return (rem > 1 && cov > 1) ? 'חסרה קבלה ' + shekel(rem)
-    : (r.state === 'received' ? '«התקבל» — אין קבלה' : (r.state === 'link' ? 'שולם בקישור — אין קבלה' : 'אסמכתא — אין קבלה'));
+    : (r.state === 'received' ? '«התקבל» — אין קבלה'
+      : (r.state === 'link' ? (r.link_refunded === true ? 'שולם בקישור — הוחזר' : r.auto_receipt === false ? 'שולם בקישור — להפיק קבלה' : 'שולם בקישור — אין קבלה')
+        : 'אסמכתא — אין קבלה'));
   if(r.cat === 'late') return (rem > 1 && cov > 1) ? 'חסרים ' + shekel(rem) : 'הגיע המועד';
   if(r.cat === 'closed') return 'נסגרה ידנית';
   if(r.cat === 'wait') return 'בלי אסמכתא';
@@ -32979,15 +33381,29 @@ window.pcDocOpen = async (id)=>{
   }catch(e){ if(tab){ try{ tab.close(); }catch(_e){} } toast('פתיחת הקובץ נכשלה — ' + ((e && e.message) || ''), 'err'); }
 };
 /* פתיחת כרטיס התשלום מהפעמון: הזמנה שנפתחה אחרי הכניסה עוד אינה ב-FIN ⇒ נמשכת שורה אחת. */
-window.payOpenNo = async (on)=>{
+/* סקירה #71 (13/12/2026) — "נסו שוב בעוד דקה" הוצג גם להזמנה שלעולם לא תגיע ללוח: order_finance_v מסנן סטטוסים מוחרגים
+   (מבוטלת, טיוטא…) ואת finance_exclude_doers (ironfitness, CRM), ושגיאת שליפה נבלעה לאותה הודעה. מכאן שלושה מצבים:
+   שגיאה ⇒ השגיאה · ההזמנה קיימת (known — מ-pay_order_no/ORDS, או נמצאה ב-orders_v) ⇒ "אינה בלוח התשלומים" עם הסטטוס אם ידוע ·
+   לא ידוע שהיא קיימת ⇒ ההודעה הקודמת (טרם סונכרנה). */
+window.payOpenNo = async (on, known)=>{
   if(!on) return;
+  let ferr = null;
   if(!FIN.find(x => x.order_number === on)){
     try{
-      const { data } = await sb.schema('ord').from('order_finance_v').select('*').eq('order_number', on).maybeSingle();
-      if(data) FIN.unshift(data);
-    }catch(_e){}
+      const { data, error } = await sb.schema('ord').from('order_finance_v').select('*').eq('order_number', on).maybeSingle();
+      if(error) ferr = error; else if(data) FIN.unshift(data);
+    }catch(e){ ferr = e || {}; }
   }
-  if(!FIN.find(x => x.order_number === on)){ toast('ההזמנה ' + on + ' עדיין לא בלוח התשלומים — נסו שוב בעוד דקה', 'err'); return; }
+  if(!FIN.find(x => x.order_number === on)){
+    if(ferr){ toast('לא ניתן לטעון את ההזמנה ' + on + ' — ' + ((ferr && ferr.message) || 'שגיאה') + '. נסו שוב.', 'err'); return; }
+    let o = null;
+    try{ o = (typeof ORDS !== 'undefined' && Array.isArray(ORDS) ? ORDS : []).find(x => x.order_number === on) || null; }catch(_e){}
+    if(!o){ try{ const r = await sb.schema('ord').from('orders_v').select('order_number,erp_status').eq('order_number', on).maybeSingle(); o = (r && !r.error && r.data) || null; }catch(_e){} }
+    if(!o && !known){ toast('ההזמנה ' + on + ' עדיין לא בלוח התשלומים — נסו שוב בעוד דקה', 'err'); return; }
+    const st = o && o.erp_status ? String(o.erp_status) : '';
+    toast('ההזמנה ' + on + ' אינה בלוח התשלומים' + (st ? ' — הסטטוס בפריוריטי: ' + st : ' — היא בוטלה או מוחרגת מהגבייה') + '. אין בה מה לגבות כאן.', 'warn');
+    return;
+  }
   window.payOpen(on);
 };
 window.payOpenId = async (id)=>{
@@ -32995,19 +33411,51 @@ window.payOpenId = async (id)=>{
   try{ const o = (typeof ORDS !== 'undefined' && Array.isArray(ORDS) ? ORDS : []).find(x => String(x.id) === String(id)); on = o && o.order_number; }catch(_e){}
   if(!on){ try{ const r = await sb.schema('ord').rpc('pay_order_no', { p_id: id }); on = r && !r.error ? r.data : null; }catch(_e){} }
   if(!on){ toast('לא נמצאה ההזמנה', 'err'); return; }
-  return window.payOpenNo(on);
+  return window.payOpenNo(on, true);   /* סקירה #71 — ההזמנה קיימת ב-ord.orders */
 };
 /* עדכון חי — ערוץ 'iron-fin' {orders:[...]} | {all:true} (ord.zz_pri_docs_push · קישור ששולם · זריעת פעימות).
    הכרטיס הפתוח: כספים + פעימות + כרטסת — בלי mountCard, ובלי לגעת בעורך פתוח. הלוח: payAutoRefresh כשאין כרטיס,
    אחרת שורות FIN בלבד והטיקר מרענן אחרי הסגירה. רק למי שרואה acc.pays. */
+/* ===== סקירה #92 (13/12/2026) — ערוצי דחיפה פרטיים =====
+   iron-fin ו-iron-chat היו שידור ציבורי: כל מי שמחזיק את המפתח הציבורי (מוטמע בדף) יכול היה להאזין למספרי ההזמנות שזזו בגבייה
+   ולמזהי החדרים בצ׳אט, ולשדר אירועים מזויפים שמריצים בכל לשונית את payAutoRefresh / chat_list.
+   השרת (פונקציות-מסד/realtime_private_channels.20261213.sql): realtime.send(..., true) + מדיניות SELECT על realtime.messages
+   (iron-fin ⇐ acc.pays · iron-chat ⇐ chat), בלי INSERT — כך גם מי שמחובר אינו משדר לערוץ.
+   כאן: מצטרפים לערוץ הפרטי. **לפני** שה-SQL רץ אין מדיניות, וההצטרפות נדחית ב-"Unauthorized" ⇒ נופלים לערוץ הציבורי, שהשרת
+   עדיין משדר אליו. אחרי ה-SQL הפרטי מתקבל. הנפילה רק על דחייה בהצטרפות הראשונה (לא על ניתוק רשת — realtime-js מצטרף מחדש לבד).
+   ⚠️ supabase-js מחזיר ערוץ קיים לפי שם (בלי להבחין בין פרטי לציבורי), ולכן הפרטי מוסר לגמרי לפני שנפתח הציבורי. */
+const RT_DENY = /unauthori|permission|denied|not allowed/i;
+function rtSub(topic, bind, onSt){
+  const h = { topic, priv:true, ch:null };
+  const drop = async ch=>{
+    try{ await sb.removeChannel(ch); }catch(_e){}
+    try{ if(typeof ch.teardown === 'function') ch.teardown(); }catch(_e){}
+    try{ const rt = sb.realtime; if(rt && Array.isArray(rt.channels)) rt.channels = rt.channels.filter(c=>c !== ch); }catch(_e){}
+  };
+  const go = priv=>{
+    let up = false;
+    const ch = h.ch = bind(priv ? sb.channel(topic, { config:{ private:true } }) : sb.channel(topic));
+    ch.subscribe((st, err)=>{
+      if(h.ch !== ch) return;
+      if(st === 'SUBSCRIBED') up = true;
+      if(priv && !up && st === 'CHANNEL_ERROR' && RT_DENY.test(String((err && err.message) || err || ''))){
+        h.priv = false; h.ch = null;
+        drop(ch).then(()=>{ if(!h.ch) go(false); });
+        return;
+      }
+      if(onSt) onSt(st, err);
+    });
+    return ch;
+  };
+  go(true);
+  return h;
+}
 let FIN_PUSH = null, FPUSH_T = null;
 const FPUSH_Q = new Set(), FPUSH_WAIT = 700;
 function finPushStart(){
   if(FIN_PUSH || !window.canView('acc.pays')) return;
   try{
-    FIN_PUSH = sb.channel('iron-fin')
-      .on('broadcast', { event:'fin' }, p => finPushOn(p && p.payload))
-      .subscribe();
+    FIN_PUSH = rtSub('iron-fin', ch => ch.on('broadcast', { event:'fin' }, p => finPushOn(p && p.payload)));   /* סקירה #92 */
   }catch(_e){ FIN_PUSH = null; }
 }
 function finPushOn(pl){
@@ -33034,7 +33482,7 @@ async function finPushRun(){
         const { data, error } = await sb.schema('ord').from('order_finance_v').select('*').in('order_number', want);
         if(!error && Array.isArray(data)) data.forEach(r => { const i = FIN.findIndex(x => x.order_number === r.order_number); if(i >= 0) FIN[i] = r; else FIN.unshift(r); });
       }
-      if(onBoard) PAY_AUTO_AT = 1;   /* הטיקר הבא מרענן את הלוח (כשהכרטיס ייסגר) */
+      if(onBoard) PAY_AUTO_DUE = true;   /* הטיקר הבא מרענן את הלוח (כשהכרטיס ייסגר) — סקירה #70: דגל, לא דריסת PAY_AUTO_AT */
     }
   }catch(_e){}
   /* 7.115.1 — paycardfix: בזמן ה-await המשתמש יכול היה לעבור להזמנה אחרת או לסגור. on נלכד לפניו — מציירים רק אם
@@ -33049,6 +33497,9 @@ async function finPushRun(){
 async function payLoadBeats(on){
   const _cl = finCloseOf(on);
   const box = $('#payBeats'); if(!box) return;
+  /* סקירה #69 (13/12/2026) — קריאה להזמנה שכבר אינה בכרטיס יוצאת **לפני** ++PC_TK: אחרת היא פסלה את הטעינה של הכרטיס שנפתח
+     בינתיים (ואז נזרקה גם היא) — "תשלומים" נשאר על הטוען, BE_ROWS ריק, ו-beats-closed נקבע לפי ההזמנה הישנה. */
+  if(BE_ORD !== on) return;
   const tk = ++PC_TK;   /* 7.115.1 — תשובה ישנה אינה דורסת חדשה */
   if(_cl.fin_close){
     box.classList.add('beats-closed');
@@ -33274,6 +33725,9 @@ function payTyping(){
 const PAY_AUTO_EVERY = 120000;   /* מרווח בין משיכות */
 const PAY_AUTO_TICK  = 20000;    /* תדירות הבדיקה */
 let PAY_AUTO_T = null, PAY_AUTO_BUSY = false, PAY_AUTO_AT = 0, PAY_AUTO_WAS = false;
+/* סקירה #70 (13/12/2026) — "לרענן בטיקר הבא" (דחיפת iron-fin כשכרטיס פתוח) בדגל נפרד. עד כאן finPushRun דרסה את PAY_AUTO_AT
+   ל-1, ורענון שנכשל אחר כך הציג "עודכן 02:00" (new Date(1)) — מחוון טריות שקרי. PAY_AUTO_AT = הרענון המוצלח האחרון, תמיד. */
+let PAY_AUTO_DUE = false;
 
 function payAutoStamp(state){
   const el = $('#payFresh'); if(!el) return;
@@ -33313,7 +33767,7 @@ async function payAutoRefresh(){
     reIndexAux();
     renderPays();
     dlOrdSecSync();   /* 6.228.0 */
-    PAY_AUTO_AT = Date.now();
+    PAY_AUTO_AT = Date.now(); PAY_AUTO_DUE = false;
     payAutoStamp();
   }catch(_e){ payAutoStamp(); }
   finally{ PAY_AUTO_BUSY = false; }
@@ -33327,7 +33781,7 @@ function payAutoTick(){
   const entered = !PAY_AUTO_WAS;
   PAY_AUTO_WAS = true;
   if(payAutoHeld()){ payAutoStamp('held'); return; }
-  if(entered || Date.now() - PAY_AUTO_AT >= PAY_AUTO_EVERY) payAutoRefresh();
+  if(entered || PAY_AUTO_DUE || Date.now() - PAY_AUTO_AT >= PAY_AUTO_EVERY) payAutoRefresh();
 }
 
 function renderPays(){
@@ -36864,7 +37318,7 @@ window.dlOoPick = (seq)=>{
   if(!DL_OO || DL_OO.busy || DL_OO.up) return;
   document.querySelectorAll('input.media-picker').forEach(x=>x.remove());
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/*';
+  inp.type = 'file'; inp.multiple = true; inp.accept = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
   inp.className = 'media-picker'; inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
   inp.onchange = ()=>{ const files = [...(inp.files||[])]; try{ inp.remove(); }catch(_e){} if(files.length) dlOoUpload(seq, files); };
   document.body.appendChild(inp);
@@ -41746,6 +42200,11 @@ function chatFlVis(){
   if(f && VAS){ const vb = document.querySelector('.vas-bar'); f.style.bottom = vb && vb.offsetHeight ? (vb.offsetHeight + 16) + 'px' : ''; }
   if(p) p.classList.toggle('hidden', !CHAT.fl);
   const b = document.getElementById('chatFlBtn'); if(b) b.setAttribute('aria-expanded', CHAT.fl ? 'true' : 'false');
+  /* (רומן, 13/12/2026 — סקירה #16) חלונות ההתראה (.nf-pop-wrap) זזים לפי המצב הזה — ה-CSS ליד .nf-pop-wrap */
+  try{
+    document.body.classList.toggle('chat-fl-btn-on', !!(CHAT.on && !chatTab() && !CHAT.fl));
+    document.body.classList.toggle('chat-cmp-on', !!(CHAT.on && (CHAT.fl || chatTab())));
+  }catch(_e){}
 }
 function chatPaintAll(){
   const lab = document.getElementById('chat-all-lab'); if(lab) lab.classList.toggle('hidden', !chatAdmin());
@@ -41853,8 +42312,8 @@ async function chatStart(){
     CHAT.wired = true;
     try{
       /* 7.109.2 (סקירה) — כל SUBSCRIBED (גם חיבור מחדש אחרי נפילה) מושך את הרשימה: שידורים שנשלחו בזמן הנפילה אבדו. */
-      CHAT.ch = sb.channel('iron-chat').on('broadcast', { event:'msg' }, () => chatOnPing())
-        .subscribe(st => { if(st === 'SUBSCRIBED' && CHAT.on) chatSync(true); });   /* 7.120.0 — גם ברקע */
+      CHAT.ch = rtSub('iron-chat', ch => ch.on('broadcast', { event:'msg' }, () => chatOnPing()),   /* סקירה #92 — פרטי, ציבורי עד שה-SQL רץ */
+        st => { if(st === 'SUBSCRIBED' && CHAT.on) chatSync(true); });   /* 7.120.0 — גם ברקע */
     }catch(_e){ CHAT.ch = null; }
     /* שידור שהתפספס כשהלשונית ברקע אינו משוחזר — בחזרה מושכים מחדש.
        7.109.2 (סקירה) — ובמעבר לרקע (אפליקציה אחרת, נעילת הטלפון) "כבר לא מולי" מיד: עד כאן הפעימה האחרונה הספיקה
@@ -41863,6 +42322,7 @@ async function chatStart(){
       if(!CHAT.on) return;
       if(document.hidden){ chatSeen(false); return; }
       chatSync(true); if(CHAT.cur && chatHere()) chatSeen(true);
+      if(CHAT.aopen) chatAutoTick();   /* (סקירה #18) פתיחה שנדחתה כשהלשונית הייתה מוסתרת */
     });
     window.addEventListener('pagehide', () => { if(CHAT.on) chatSeen(false); });
     /* רשת ביטחון לשידור: סקירה כל דקה כשהלשונית גלויה (שאילתה אחת קטנה). */
@@ -41973,11 +42433,24 @@ function chatClaim(rs){
   try{ localStorage.setItem(CHAT_RING_KEY, JSON.stringify(st)); }catch(_e){}
   return true;
 }
+/* (רומן, 13/12/2026 — סקירה #65) מסך ההתראות מבטיח ש"פעיל" כבוי או "השתקה" חלים על הודעת צ׳אט — עד כאן הם עצרו רק את השורה
+   ואת ה-push, והצליל והחלונית המשיכו. אותו JSON שהשרת קורא (ord.settings.nf_prefs, core.notify). JSON פגום ⇒ כרגיל (כמו השרת). */
+function chatAlertOff(){
+  let o = null;
+  try{ const P = (typeof nfPrefs === 'function') ? nfPrefs() : null; o = P && P.chat_msg; }catch(_e){ o = null; }
+  if(!o || typeof o !== 'object') return false;
+  if(o.off === true) return true;
+  return Array.isArray(o.mute) && !!(ME && ME.id) && o.mute.map(String).indexOf(String(ME.id)) >= 0;
+}
 function chatAlert(fresh){
   if(!fresh.length || VAS || !chatDesk()) return;
+  if(chatAlertOff()) return;
   const vis = !document.hidden;
   /* מול השיחה (גלוי, והחלונית/המסך עליה) או במסך הצ׳אט המלא — אין צליל ואין פתיחה. */
   const out = fresh.filter(r => !(vis && (chatTab() || (chatHere() && CHAT.cur === r.id))));
+  /* (רומן, 13/12/2026 — סקירה #18) הלשונית הגלויה שמולה השיחה רושמת אותה כ"כבר טופל" — אחרת לשונית מוסתרת של אותו עובד זכתה
+     אחרי 1.5 ש׳, צלצלה, פתחה את החלונית ברקע ושלחה chat_seen(false) שאיפס את viewing_at של הלשונית שקוראת. */
+  if(vis && out.length < fresh.length) chatClaim(fresh.filter(r => out.indexOf(r) < 0));
   if(!out.length) return;
   out.sort((a, b) => (Number(b.last_msg_id) || 0) - (Number(a.last_msg_id) || 0));
   const go = () => {
@@ -41995,6 +42468,8 @@ function chatAutoTick(){
   if(CHAT.at){ clearTimeout(CHAT.at); CHAT.at = null; }
   const id = CHAT.aopen;
   if(!id || !CHAT.on){ CHAT.aopen = null; return; }
+  /* (רומן, 13/12/2026 — סקירה #18) לשונית מוסתרת רק מצלצלת; החלונית (ואיתה chat_fetch ו-chat_seen) נפתחת כשהיא חוזרת להיות גלויה */
+  if(document.hidden) return;
   if(chatTyping()){ CHAT.at = setTimeout(chatAutoTick, 1000); return; }   /* "לפתוח כשיסיים להקליד" */
   CHAT.aopen = null;
   if(chatTab() || CHAT.sending || (CHAT.fl && CHAT.cur)) return;
@@ -42219,14 +42694,18 @@ function chatThumbs(root){
     }catch(_e){}
   });
 }
+/* (רומן, 13/12/2026 — סקירה #17) הלשונית נפתחת בתוך הלחיצה, לפני ה-await — כמו pcDocOpen. אחרי await ספארי (אייפון ומק) חוסם
+   את החלון בשקט, ושום הודעה לא הוצגה. חלון שנחסם ⇒ הודעה; כשל בחתימה ⇒ הלשונית הריקה נסגרת. */
 window.chatFileOpen = async function(path, name, isImg){
   if(!CHAT_PATH.test(String(path || ''))) return;
+  const tab = window.open('', '_blank');
+  try{ if(tab) tab.opener = null; }catch(_e){}
   try{
+    if(!tab) throw new Error('הדפדפן חסם את החלון החדש — יש לאשר חלונות קופצים לאתר ולנסות שוב');
     const r = await sb.storage.from('chat').createSignedUrl(path, 300, isImg ? undefined : { download: name || true });
     if(r.error || !r.data || !r.data.signedUrl) throw (r.error || new Error('הקובץ לא נמצא'));
-    const a = document.createElement('a'); a.href = r.data.signedUrl; a.target = '_blank'; a.rel = 'noopener';
-    document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){ toast('הקובץ לא נפתח: ' + chatErr(e), 'err'); }
+    tab.location.href = r.data.signedUrl;
+  }catch(e){ if(tab){ try{ tab.close(); }catch(_e){} } toast('הקובץ לא נפתח: ' + chatErr(e), 'err'); }
 };
 window.chatOpenRoom = function(id){
   if(!CHAT_UUID.test(String(id || ''))) return;
@@ -42329,22 +42808,29 @@ window.chatSend = async function(){
   /* 7.109.2 (סקירה) — CHAT.sending נפרד מ-CHAT.busy: טעינת "הודעות קודמות" או שמירת קבוצה כבר אינן חוסמות שליחה בשקט,
      והחלפת חדר נחסמת בזמן שליחה (chatOpenRoom/chatBack) — אחרת chatDropDraft מחק את הקבצים שבדרך לשרת. */
   const id = CHAT.cur, inp = document.getElementById('chat-in');
-  if(!id || CHAT.sending || !chatCanSend()) return;
+  /* (רומן, 13/12/2026 — סקירה #12) Enter בזמן ששליחה בדרך נבלע עד כאן, והטקסט שהוקלד בינתיים נמחק כשהראשונה חזרה.
+     עכשיו: נרשם, והשליחה הבאה יוצאת מיד אחרי שהראשונה הצליחה. */
+  if(id && CHAT.sending){ CHAT.again = id; return; }
+  if(!id || !chatCanSend()) return;
   if(CHAT.up.some(x => x.busy)){ toast('ממתין לסיום העלאת הקבצים'); return; }
   const body = String((inp && inp.value) || '').trim();
   const files = CHAT.up.filter(x => x.room === id).map(x => ({ path:x.path, name:x.name }));
   const lk = CHAT.link;
   if(!body && !files.length && !lk) return;
-  CHAT.sending = true; chatEmoClose();
+  CHAT.sending = true; CHAT.again = null; chatEmoClose();
   const btn = document.getElementById('chat-send'); if(btn) btn.disabled = true;
+  let sentOk = false;
   try{
     await chatRpc('chat_send', { p_room:id, p_body:body, p_files:files,
       p_linked_type: lk ? lk.type : null, p_linked_id: lk ? lk.id : null, p_linked_label: lk ? lk.label : null });
-    delete CHAT.draft[id];
+    sentOk = true;
+    /* (סקירה #12) מנקים רק את מה שנשלח — מה שהוקלד אחרי ה-Enter נשאר בשדה ובטיוטה */
+    const rest = chatRest(inp && inp.isConnected ? inp.value : '', body);
+    if(rest) CHAT.draft[id] = rest; else delete CHAT.draft[id];
     const sent = {}; files.forEach(f => { sent[f.path] = 1; });
     chatOrphan(CHAT.up.filter(x => !x.busy && !sent[x.path]).map(x => x.path));   /* שאריות שלא שייכות לחדר */
     if(CHAT.cur === id){
-      if(inp){ inp.value = ''; window.chatGrow(inp); }
+      if(inp){ inp.value = CHAT.draft[id] || ''; window.chatGrow(inp); }
       CHAT.up = []; CHAT.link = null; chatPaintAtt();
       await chatPull(false);
     }
@@ -42353,9 +42839,20 @@ window.chatSend = async function(){
   finally{
     CHAT.sending = false;
     const b = document.getElementById('chat-send'); if(b) b.disabled = false;
-    if(inp && CHAT.cur === id && inp.isConnected){ try{ inp.focus(); }catch(_e){} }
+    /* (סקירה #12) המיקוד חוזר לצ׳אט רק אם העובד לא עבר לשדה אחר (כרטיס ליד מתחת לחלונית הצפה) */
+    const ae = document.activeElement;
+    if(inp && CHAT.cur === id && inp.isConnected && (!ae || ae === document.body || (ae.closest && ae.closest('#chat-wrap')))){ try{ inp.focus(); }catch(_e){} }
+    const again = CHAT.again; CHAT.again = null;
+    if(sentOk && again === id && CHAT.cur === id && inp && inp.isConnected && String(inp.value || '').trim()) setTimeout(() => window.chatSend(), 0);
   }
 };
+/* (סקירה #12) מה נשאר בשדה אחרי שהגוף נשלח: אותו טקסט ⇒ ריק; נוסף טקסט אחריו ⇒ רק התוספת; נערך ⇒ הכול נשאר (לא מוחקים מה שאינו בטוח שנשלח) */
+function chatRest(cur, body){
+  const v = String(cur == null ? '' : cur);
+  if(v.trim() === body) return '';
+  const s = v.replace(/^\s+/, '');
+  return (body && s.indexOf(body) === 0) ? s.slice(body.length).replace(/^\s+/, '') : v;
+}
 window.chatAttach = async function(inp){
   const files = Array.from((inp && inp.files) || []); if(inp) inp.value = '';
   const id = CHAT.cur; if(!id || !files.length || !chatCanSend()) return;
@@ -44656,7 +45153,7 @@ boot();
         var plOpen = false;
         try{ plOpen = !!(window.canView('prc.lists') || window.canView('prc.pricing') || window.canView('sku.cards')); }catch(_e){ plOpen = false; }
         var lnk = plOpen
-          ? '<a href="#" onclick="openPLBrowser(\'' + plEsc(target).replace(/'/g, "\\'") + '\');return false">' + plEsc(label) + '</a>'
+          ? '<a href="#" data-pl="' + plEsc(target) + '" onclick="openPLBrowser(this.dataset.pl);return false">' + plEsc(label) + '</a>'   /* 7.122.0 — סקירה #49 */
           : '<span class="cu-pl-txt">' + plEsc(label) + '</span>';
         /* 6.146.0 — משבצת מפורשת בגריד. העוגן הישן היה ".row הראשון
            בגיליון", וזה חדל להיות מוגדר ברגע שהכרטיס עבר ל-form-grid. */
@@ -45107,6 +45604,12 @@ boot();
   function verSave(r){ vSet(VK_STATE, JSON.stringify(r)); }
   /* הרשומה רלוונטית רק למי שאינו מריץ את הבנייה שבתוכה */
   function verStale(){ var r = verState(); return (r && String(r.b) !== String(BUILD_ID)) ? r : null; }
+  /* (רומן, 13/12/2026 — סקירה #15) רשומה ב-localStorage יכולה להיות שארית של פרסום קודם (בנייה ישנה מזו שרצה כאן). אכיפה — רק
+     אחרי ש-VER.check בדף הזה (או לשונית אחרת שכתבה את הרשומה זה עתה) אישר שהבנייה שבה היא המפורסמת, ולא כשמסך הכניסה מוצג
+     (אירוע focus היה מוחק את מה שהוקלד בטופס). נמדד ביומן מ-29/11: 8/12 "רענון כפוי" ו-22/31 "רענון אוטומטי" כוונו לבנייה ישנה. */
+  var verConfirmed = '';
+  function verLoginShown(){ var l = document.getElementById('login'); return !!(l && !l.classList.contains('hidden')); }
+  function verArmed(r){ return !!r && verConfirmed === String(r.b) && !verLoginShown(); }
   function verDeadline(){ var r = verStale(); return r ? +r.t : 0; }
   /* מפתחות 6.46.0 שהוחלפו ברשומה אחת — ניקוי חד-פעמי כדי שלא יישארו זבל */
   try{ ['iron_ver_deadline','iron_ver_build','iron_ver_label'].forEach(vDel); }catch(_e){}
@@ -45155,6 +45658,29 @@ boot();
       }
       if(String(e.value) !== String(e.defaultValue)) return true;
     }
+    /* (רומן, 13/12/2026 — סקירה #11) הצ׳אט אינו .modal, והטיוטה שלו בזיכרון בלבד: טיוטה, קובץ שהועלה/עולה, קישור לרשומה
+       או שליחה שבדרך = שינוי שלא נשמר. CHAT מוגדר בבלוק מוקדם יותר — try למקרה שאינו קיים (בדיקות, TDZ). */
+    try{
+      if(typeof CHAT !== 'undefined' && CHAT && CHAT.on){
+        if(CHAT.sending || (CHAT.up && CHAT.up.length) || CHAT.link) return true;
+        var dr = CHAT.draft || {};
+        for(var dk in dr){ if(Object.prototype.hasOwnProperty.call(dr, dk) && String(dr[dk] || '').trim()) return true; }
+        var ci = document.getElementById('chat-in'); if(ci && String(ci.value || '').trim()) return true;
+      }
+    }catch(_e){}
+    /* (סקירה #11) שורות ההגדרות (stv-*) שערכן שונה ממה שצויר או נשמר — stSave מעדכן את defaultValue אחרי שמירה מוצלחת */
+    var sv = document.querySelectorAll('[id^="stv-"]');
+    for(var si = 0; si < sv.length; si++){
+      var se = sv[si];
+      if(se.disabled || se.type === 'checkbox' || se.tagName === 'SELECT' || !se.getClientRects().length) continue;   /* מוסתר (hidden / מסך אחר) אינו נספר · ל-select אין defaultValue (סקירת המיזוג, 13/12) */
+      if(String(se.value) !== String(se.defaultValue)) return true;
+    }
+    /* (סקירה #11) שדה פעיל מחוץ לכרטיס (טופסי ההגדרות: הודעה לעובד, גישת לקוחות ל-BUILD, st-*) שערכו שונה ממה שצויר */
+    var ae = document.activeElement;
+    if(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName || '') && !ae.disabled && !ae.readOnly && ae.id !== 'gsQ' && !ae.hasAttribute('data-nodirty')){
+      var at = String(ae.type || '').toLowerCase();
+      if(!/^(hidden|button|submit|reset|search|file|checkbox|radio|range|color)$/.test(at) && String(ae.value) !== String(ae.defaultValue)) return true;
+    }
     return false;
   }
   VER.dirty = verDirty;
@@ -45164,9 +45690,13 @@ boot();
   var VER_LAST_INPUT = 0;
   /* 7.102.1 — idlever: דף שנטען זה עתה אינו "נטוש" — הסף נמדד מ-max(קלט אחרון, טעינה). keydown = שימוש (גלילה במקלדת). */
   var VER_T0 = Date.now(), VER_IDLE_MS = VER_GRACE_MS;
-  ['pointerdown','input','wheel','keydown'].forEach(function(ev){
-    document.addEventListener(ev, function(){ VER_LAST_INPUT = Date.now(); }, { passive:true, capture:true });
+  /* (רומן, 13/12/2026 — סקירה #93) keydown נרשם בשורה משלו: בתוך forEach הוא היה מאזין keydown שביעי על document שהמונה של dlgtest
+     (סופר את המחרוזת המילולית) אינו רואה. פסיבי — רק חותמת זמן; dlgtest מצפה עכשיו ל-7 עם הנימוק הזה. */
+  function verTouch(){ VER_LAST_INPUT = Date.now(); }
+  ['pointerdown','input','wheel'].forEach(function(ev){
+    document.addEventListener(ev, verTouch, { passive:true, capture:true });
   });
+  document.addEventListener('keydown', verTouch, { passive:true, capture:true });
   function verFree(){
     try{ if(typeof crmAutoHeld === 'function' && crmAutoHeld()) return false; }catch(_e){}
     if(verDirty()) return false;
@@ -45234,6 +45764,7 @@ boot();
     if(verOut) return;
     var r = verStale();
     if(!r){ verHide(); return; }                     /* אני מריץ את הבנייה שבתוכה — אינרטי */
+    if(!verArmed(r)) return;                         /* (סקירה #15) לא אושרה בדף הזה — לא אוכפים */
     var now = Date.now();
     if(now >= (+r.t)){
       if(verFree()){ verKick(); return; }
@@ -45264,6 +45795,7 @@ boot();
   async function verKick(force, act){
     if(verOut) return;
     var r = verStale(); if(!r) return;
+    if(!verArmed(r)) return;                         /* (סקירה #15) */
     if(!force && verAuto() === String(r.b)){
       try{ sessionStorage.removeItem(VK_AUTO); }catch(_e){}
       r.t = Date.now() + VER_GRACE_MS; verSave(r); verShow(); verPaint(); return;
@@ -45321,7 +45853,7 @@ boot();
       var row = Array.isArray(res.data) ? res.data[0] : res.data;
       if(!row || !row.build_id) return;
       var sid = String(row.build_id), lbl = String(row.version || '');
-      if(sid === String(BUILD_ID)){ VER.arrived(); return; }
+      if(sid === String(BUILD_ID)){ verConfirmed = ''; VER.arrived(); return; }
       var r = verState();
       if(!r || String(r.b) !== sid){
         /* גלגול חדש — שעה מלאה, פעם אחת. בדיקות נוספות לעולם אינן מאריכות. */
@@ -45330,6 +45862,7 @@ boot();
         verAudit('זוהתה גרסה חדשה', lbl || sid);
         verPost({ t:'seen' });
       } else if(String(r.v || '') !== lbl){ r.v = lbl; verSave(r); }
+      verConfirmed = sid;            /* (סקירה #15) השרת אישר: הרשומה מצביעה על הבנייה המפורסמת */
       if(verIdleKick(sid)) return;   /* 7.102.1 — idlever */
       if(vGet(VK_KICKED) === sid){
         if(verAuto() !== sid){
@@ -45381,7 +45914,9 @@ boot();
       var row = Array.isArray(res.data) ? res.data[0] : res.data;
       if(!row || !row.build_id) return false;
       var sid = String(row.build_id);
-      if(sid === String(BUILD_ID)) return false;
+      /* (סקירה #15) הבנייה שלי היא המפורסמת — רשומה ישנה שנשארה בדפדפן נמחקת כאן, לפני VER.start ואכיפתה (החלק של VER.arrived
+         שנוגע ברשומה; ניקוי ?v= מהכתובת וההסתרה נשארים ל-VER.check שרץ מיד אחרי הכניסה, כמו עד כאן) */
+      if(sid === String(BUILD_ID)){ try{ var r0 = verState(); if(r0 && String(r0.b) !== String(BUILD_ID)) vDel(VK_STATE); verConfirmed = ''; }catch(_e){} return false; }
       if(verAuto() === sid) return false;        /* כבר נטענה בשבילה בלשונית הזו וחזרה הישנה — מטמון קצה */
       verLoginGo = verOut = true;
       try{ var msg = document.getElementById('loginOk'); if(msg) msg.textContent = 'נטענת הגרסה החדשה…'; }catch(_e){}
@@ -45424,7 +45959,7 @@ boot();
 
   VER.start = function(){
     if(verOut) return;
-    if(verStale()){ verShow(); verPaint(); }   /* ספירה שהתחילה קודם או בלשונית אחרת */
+    if(verArmed(verStale())){ verShow(); verPaint(); }   /* ספירה שהתחילה קודם או בלשונית אחרת — (סקירה #15) רק אחרי אישור */
     verEnforce();
     VER.check();
     if(!verPoll) verPoll = setInterval(function(){ VER.check(); }, VER_POLL_MS);
@@ -45439,12 +45974,13 @@ boot();
       verEnforce();   /* 7.10.0 — אין ניתוק: כל לשונית מתרעננת לבד כשהיא פנויה */
       return;
     }
-    if(m.t === 'seen'){ if(verStale()){ verShow(); verPaint(); } return; }
+    if(m.t === 'seen'){ var rs = verStale(); if(rs){ verConfirmed = String(rs.b); verShow(); verPaint(); } return; }   /* (סקירה #15) אחות שבדקה זה עתה */
   };
   /* גיבוי ללשוניות בדפדפן ללא BroadcastChannel — אירוע storage מגיע לכולן */
   window.addEventListener('storage', function(ev){
     if(!ev || ev.key !== VK_STATE) return;
-    if(verStale()){ verShow(); verPaint(); } else { verAnn10 = verAnn1 = false; verHide(); }
+    var rs = verStale();   /* (סקירה #15) נכתבה זה עתה בלשונית שבדקה מול השרת */
+    if(rs){ verConfirmed = String(rs.b); verShow(); verPaint(); } else { verAnn10 = verAnn1 = false; verHide(); }
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden){ verEnforce(); VER.check(); } });
 

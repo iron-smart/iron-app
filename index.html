@@ -5013,7 +5013,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.122.0</div>
+      <div class="ver">גרסה 7.123.1</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5170,7 +5170,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="auditfix-2026-12-13a">גרסה 7.122.0</div>
+    <div class="side-foot" title="partnerlist-2026-12-15a">גרסה 7.123.1</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -18180,7 +18180,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'auditfix-2026-12-13a';
+const BUILD_ID = 'partnerlist-2026-12-15a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18996,7 +18996,7 @@ let PLHID = (()=>{ try{ const o = JSON.parse(localStorage.getItem(PLHID_KEY)||'{
   return (o && typeof o==='object' && !Array.isArray(o))? o : {}; }catch(_e){ return {}; } })();
 /* 7.117.6 — רומן, 06/12/2026: הסתרה בנספח המשלוח וההתקנה "נפרד" מהמחירון. מחירון המוצרים נשאר במפתח g (מה שכבר נשמר
    נשאר כמו שהוא); הנספח במפתח 'ship:'+g. plDoc נקרא בזמן הציור, אחרי שהוגדר. */
-function plHidKey(g){ return (plDoc==='ship'? 'ship:' : '') + g; }
+function plHidKey(g){ return plDoc==='partner'? 'partner' : (plDoc==='ship'? 'ship:' : '') + g; }   /* 7.123.0 — מסמך השותפים: מפתח אחד קבוע */
 function plHidCats(g){ const a = PLHID[plHidKey(g)]; return new Set(Array.isArray(a)? a.map(x=>String(x??'')) : []); }
 function plHidSave(){ try{ localStorage.setItem(PLHID_KEY, JSON.stringify(PLHID)); }catch(_e){} }
 let plCatsOpen = false;
@@ -20996,9 +20996,10 @@ function shipModel(opt){
 PV.shipModel = shipModel;
 function shipTitle(){ const a = (plAnnex||'').trim(); return (a? a+' — ' : '')+'מחירון משלוח והתקנה'; }
 function plDocSel(){
-  return '<select id="pv-pldoc" onchange="prcV13.setPlDoc(this.value)" title="איזה מסמך יודפס: מחירון המוצרים, או מחירון המשלוח וההתקנה של אותם מוצרים">'+
-    '<option value="price"'+(plDoc==='ship'?'':' selected')+'>מחירון מוצרים</option>'+
-    '<option value="ship"'+(plDoc==='ship'?' selected':'')+'>משלוח והתקנה</option></select>';
+  return '<select id="pv-pldoc" onchange="prcV13.setPlDoc(this.value)" title="איזה מסמך יודפס: מחירון המוצרים, מחירון המשלוח וההתקנה של אותם מוצרים, או טווחי ההנחה לשותפים">'+
+    '<option value="price"'+((plDoc==='ship' || plDoc==='partner')?'':' selected')+'>מחירון מוצרים</option>'+
+    '<option value="ship"'+(plDoc==='ship'?' selected':'')+'>משלוח והתקנה</option>'+
+    '<option value="partner"'+(plDoc==='partner'?' selected':'')+'>הנחות לשותפים</option></select>';
 }
 function renderShipDoc(m){
   const g = plGrp();
@@ -21077,12 +21078,13 @@ function renderShipDoc(m){
     '</div>'+
   '</div>';
 }
-PV.setPlDoc = v => { plDoc = (v==='ship')? 'ship' : 'price'; renderBody(); };
+PV.setPlDoc = v => { plDoc = (v==='ship')? 'ship' : ((v==='partner')? 'partner' : 'price'); renderBody(); };
 /* כמו setCName — מעדכן את הכותרת במקום, בלי ציור מחדש, כדי שהמיקוד יישאר בשדה בזמן ההקלדה. */
 PV.setAnnex = v => {
   plAnnex = v;
   const t = document.getElementById('pv-pl-title');
   if(t && plDoc==='ship') t.textContent = shipTitle();
+  if(t && plDoc==='partner') t.textContent = partnerTitle();
 };
 PV.shipRetry = () => { shipErr = null; renderBody(); };
 PV.shipReload = () => { SHIPD = null; shipErr = null; renderBody(); };
@@ -21127,9 +21129,168 @@ PV.exportShipXlsx = ()=>{
   toast('קובץ אקסל ירד למחשב');
 };
 
+/* ===== טווחי הנחה לשותפים (7.123.0 partnerdoc) =====
+   רומן, 14–15/12/2026: שותף (יועץ, אדריכל, מעצב) מציע ללקוח שלו ממחיר הבסיס, ויכול לתת הנחה "בטווחים של העסקי";
+   "בשביל שאני לא אנהל עוד מחירון תעשה קישור ישיר — ככל שעסקי משתנה גם זה ישתנה".
+   לכן אין כאן שום נתון שמור: הטווח מחושב בכל ציור מ-finalInc של PARTNER_SRC מול finalInc של DISC_BASE_GRP —
+   אותם מחירים בדיוק שמודפסים במחירון העסקי ובמחירון האתר. אין טבלה, אין הגדרה, ואין כתיבה למסד.
+   הטווח לקטגוריה: ממיינים את ההנחות, מורידים 5% מהפריטים בכל קצה (floor(n/20) — מתחת ל-20 פריטים לא יורד כלום),
+   ומעגלים לחצי אחוז. מוצר שמחירו בעסקי אינו נמוך ממחיר הבסיס אינו נכנס לטווח ונספר ב-none (אזהרה על המסך בלבד).
+   העמלה לשותף אינה כאן בכוונה — היא מסוכמת עם כל שותף בנפרד ואינה חלק מהמחירון (רומן). */
+const PARTNER_SRC = 'עסקי';
+function ptHalf(d){ return Math.round(d*200)/2; }                      /* שבר ⇒ אחוזים בקפיצות של חצי */
+function ptFmt(v){ return v==null? '' : ((Math.round(v*2)%2? v.toFixed(1) : String(Math.round(v)))+'%'); }
+function ptRange(a){
+  const s = a.slice().sort((x,y)=>x-y), n = s.length, k = Math.floor(n/20);
+  const cnt = {}; let common = null;
+  s.forEach(d=>{ const h = ptHalf(d); cnt[h] = (cnt[h]||0) + 1; });
+  /* בשוויון — הנמוך: עוברים בסדר עולה ומחליפים רק כשהספירה גדולה ממש */
+  Object.keys(cnt).map(Number).sort((x,y)=>x-y).forEach(h=>{ if(common==null || cnt[h] > cnt[common]) common = h; });
+  return { lo:ptHalf(s[k]), hi:ptHalf(s[n-1-k]), common:common, n:n };
+}
+function partnerModel(opt){
+  const src = PARTNER_SRC, base = DISC_BASE_GRP;
+  const ok = GROUPS.indexOf(src)>=0 && GROUPS.indexOf(base)>=0;
+  /* המפתח מפורש ולא דרך plHidKey: המודל נותן אותה תשובה גם כשמסמך אחר מוצג */
+  const hidA = PLHID['partner'], hidC = new Set(Array.isArray(hidA)? hidA.map(x=>String(x??'')) : []);
+  /* 7.123.1 — רומן, 15/12/2026: "שבמסמך יהיו גם כל המוצרים". הרשימה היא מחירון הבסיס כולו (גם מוצר שמוחרג מהעסקי —
+     הוא נמכר במחיר הבסיס ואינו משפיע על הטווח). עין בשורה: מוסתר אינו מודפס ואינו נכנס לטווח; על המסך (opt.screen)
+     הוא נשאר באפור. מפתח מפורש, כמו hidC. */
+  const hidB = PLHSKU['partner'], hidS = new Set(Array.isArray(hidB)? hidB.map(x=>String(x??'')) : []);
+  const scr = !!(opt && opt.screen);
+  const allC = {}, by = {}, lst = {};
+  let n = 0, none = 0, hidN = 0;
+  if(ok) filteredProducts().forEach(p=>{
+    if(isPart(p.sku) || !isIncluded(p.sku, base)) return;
+    const b = finalInc(p.sku, base);
+    if(b==null || !(b>0)) return;
+    const k = String(p.cat||'');
+    allC[k] = (allC[k]||0) + 1;
+    if(hidC.has(k)) return;
+    const hid = hidS.has(String(p.sku));
+    if(hid) hidN++;
+    if(scr || !hid) (lst[k] ||= []).push({ sku:p.sku, name:p.name, cat:k, prod:p, hid:hid, inc:b, ex:b/(1+vatEff()) });
+    if(hid || !isIncluded(p.sku, src)) return;
+    const v = finalInc(p.sku, src);
+    if(v==null) return;
+    n++;
+    const d = plPct(1 - v/b);
+    if(!(d > 0)){ none++; return; }
+    (by[k] ||= []).push(d);
+  });
+  const he = (x,y)=>String(x).localeCompare(String(y),'he');
+  const cats = Object.keys(by).sort(he).map(k=>Object.assign({ name:k }, ptRange(by[k])));
+  const noteV = PLNOTE['partner'];
+  return { ok:ok, group:src, cust:(plCName||'').trim(), n:n, none:none, cats:cats, hidN:hidN,
+    prods: Object.keys(lst).sort(he).map(k=>({ name:k, items:lst[k] })),
+    notes:(typeof noteV==='string'? noteV.trim() : ''),
+    allCats: Object.keys(allC).sort(he).map(k=>({ name:k, n:allC[k], hidden:hidC.has(k) })),
+    id: ppHash(JSON.stringify(cats.map(x=>[x.name, x.lo, x.hi, x.common]))).slice(0,8).toUpperCase() };
+}
+PV.partnerModel = partnerModel;
+function partnerTitle(){ const a = (plAnnex||'').trim(); return (a? a+' — ' : '')+'מחירון בסיס וטווחי הנחה'; }   /* 7.123.1 — המסמך עשוי לעבור הלאה ללקוח של השותף */
+function renderPartnerDoc(m){
+  const S = partnerModel({screen:true});
+  if(!S.ok){
+    m.innerHTML = '<div class="pv-clientbar">'+plDocSel()+'</div>'+
+      '<div class="pv-hint" id="pv-pt-none">אין במסך התמחור מחירון '+esc(PARTNER_SRC)+' — אי אפשר לחשב טווחי הנחה.</div>';
+    return;
+  }
+  let rows = '';
+  S.cats.forEach(k=>{
+    rows += '<div class="pv-plr pv-plrow" data-ptcat="'+esc(k.name)+'" data-n="'+k.n+'">'+
+      '<div class="pv-c-name">'+esc(k.name||'ללא קטגוריה')+'</div>'+
+      '<div class="pv-c-inst pv-pt-range">'+(k.lo===k.hi? ptFmt(k.lo) : ptFmt(k.lo)+' עד '+ptFmt(k.hi))+'</div>'+
+      '<div class="pv-c-inst pv-pt-common">'+ptFmt(k.common)+'</div>'+
+    '</div>';
+  });
+  const body = S.cats.length?
+    '<div class="pv-plcat pv-shcat" style="--pv-pl-cols:1fr 44mm 34mm">'+
+      '<div class="pv-plcap">'+
+        '<div class="pv-plcat-h">טווחי הנחה ממחיר המחירון בסיס, לפי קטגוריה</div>'+
+        '<div class="pv-plr pv-plhead">'+
+          '<div class="pv-c-name">קטגוריה</div>'+
+          '<div class="pv-c-inst">טווח ההנחה</div>'+
+          '<div class="pv-c-inst">ההנחה הנפוצה</div>'+
+        '</div>'+
+      '</div>'+rows+
+    '</div>' :
+    '<div class="pv-sh-rules" id="pv-pt-none">אין מוצרים לחישוב טווחי הנחה.</div>';
+  const rules = '<div class="pv-sh-rules">'+
+    '<div><b>בסיס ההנחה</b> — מחיר המחירון בסיס של איירון פיטנס.</div>'+
+    '<div><b>טווח ההנחה</b> — משתנה בין המוצרים בקטגוריה. ההנחה לכל מוצר נקבעת בהצעת המחיר של איירון פיטנס.</div>'+
+  '</div>';
+  let plist = '';
+  S.prods.forEach(cat=>{
+    plist += '<div class="pv-plcat pv-ptlist'+(cat.items.every(it=>it.hid)? ' pv-plcat-allhid' : '')+'" data-ptlist="'+esc(cat.name)+'">'+
+      '<div class="pv-plcap">'+
+        '<div class="pv-plcat-h">'+esc(cat.name||'ללא קטגוריה')+'</div>'+
+        '<div class="pv-plr pv-plhead">'+
+          '<div class="pv-c-img">תמונה</div>'+
+          '<div class="pv-c-sku">מק״ט</div>'+
+          '<div class="pv-c-name">מוצר</div>'+
+          '<div class="pv-c-price">מחיר ללא מע״מ</div>'+
+        '</div>'+
+      '</div>';
+    cat.items.forEach(it=>{
+      plist += '<div class="pv-plr pv-plrow'+(it.hid? ' pv-plrow-hid' : '')+'" data-ptsku="'+esc(it.sku)+'">'+
+        '<div class="pv-c-img">'+imgCell(it.prod, 45, true)+'</div>'+
+        '<div class="pv-c-sku">'+plEye(it)+skuInner(it.sku)+'</div>'+
+        '<div class="pv-c-name">'+esc(it.name)+'</div>'+
+        '<div class="pv-c-price">'+
+          '<span class="pv-p-ex">'+fmt(it.ex)+' ₪</span>'+
+          '<span class="pv-p-inc">כולל מע״מ '+fmt(it.inc)+' ₪</span>'+
+        '</div>'+
+      '</div>';
+    });
+    plist += '</div>';
+  });
+  m.innerHTML =
+  '<div class="pv-clientbar">'+plDocSel()+gtag(S.group)+
+    '<input type="text" id="pv-cname" placeholder="שם השותף (אופציונלי)" value="'+esc(plCName)+'" oninput="prcV13.setCName(this.value)">'+
+    '<input type="text" id="pv-plannex" placeholder="כותרת נספח (אופציונלי)" value="'+esc(plAnnex)+'" oninput="prcV13.setAnnex(this.value)">'+
+    plCatSel(S)+
+    '<span class="pv-hint pv-sh-terms" id="pv-pt-src" title="אין כאן נתון שמור: כל שינוי במחירון '+esc(S.group)+' משנה את המסמך. הטווח מכסה 90% מהמוצרים בקטגוריה — 5% מכל קצה אינם נכללים. מוצר שהוסתר בעין אינו מודפס ואינו נכנס לטווח. גם הסינון והחיפוש בסרגל העליון חלים על המסמך.">'+
+      'מחושב עכשיו מהמחירון '+esc(S.group)+' מול מחיר האתר · '+S.n+' מוצרים</span>'+
+    '<button class="pv-btn" onclick="prcV13.print()">הדפסה / PDF</button>'+
+    '<button class="pv-btn ghost" onclick="prcV13.exportPartnerXlsx()">ייצוא לאקסל</button>'+
+  '</div>'+
+  (S.none? '<div class="pv-sh-warn" id="pv-pt-warn"><div>'+esc((S.none===1? 'מוצר אחד שמחירו' : S.none+' מוצרים שמחירם')+
+    ' במחירון '+S.group+' אינו נמוך ממחיר האתר — לא נכנסו לטווח. כדאי לבדוק את המחיר שלהם במחירון '+S.group+'.')+'</div></div>' : '')+
+  plHidBar(S)+
+  '<div class="pv-pricelist pv-ptdoc">'+
+    '<div class="pv-doc">'+
+    plHead(S.group, partnerTitle(), '<div id="pv-pt-id">מזהה מסמך: '+esc(S.id)+'</div>')+
+    body+
+    rules+
+    plist+
+    plNotesHtml({ group:'שותפים' })+
+    '<div class="pv-plfoot">ההנחות מחושבות ממחיר המחירון בסיס · המחירים בתוקף למועד הפקת המחירון בלבד וניתנים לשינוי ללא הודעה מוקדמת · איירון פיטנס</div>'+
+    '</div>'+
+  '</div>';
+}
+PV.exportPartnerXlsx = ()=>{
+  const S = partnerModel();
+  if(!S.cats.length && !S.prods.length){ toast('אין מוצרים לייצוא'); return; }
+  const rows = S.cats.map(k=>[String(k.name||''), k.lo, k.hi, k.common]);
+  if(S.notes) rows.push([], ['הערות', S.notes]);
+  const r2 = v=>Math.round(v*100)/100, prs = [];
+  S.prods.forEach(k=>k.items.forEach(it=>prs.push([String(k.name||''), String(it.sku), String(it.name||''), r2(it.ex), r2(it.inc)])));
+  const nm = [partnerTitle(), S.cust, isoD(new Date())].filter(Boolean).join('-').replace(/[\\\/:*?"<>|]/g,'') + '.xlsx';
+  const url = URL.createObjectURL(_xlsxBook([
+    { name:'טווחי הנחה', head:['קטגוריה','הנחה מ-%','הנחה עד %','ההנחה הנפוצה %'], rows:rows },
+    { name:'מחירון בסיס', head:['קטגוריה','מק״ט','מוצר','מחיר ללא מע״מ','מחיר כולל מע״מ'], rows:prs } ]));
+  const a = document.createElement('a');
+  a.href = url; a.download = nm;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 8000);
+  toast('קובץ אקסל ירד למחשב');
+};
+
 function renderClient(m){
   /* 7.115.0 — מסמך שני מאותו סרגל: מחירון משלוח והתקנה. לא במצב "הדפסה בלבד". */
   if(plDoc==='ship' && !PPO.on){ renderShipDoc(m); return; }
+  if(plDoc==='partner' && !PPO.on){ renderPartnerDoc(m); return; }   /* 7.123.0 — מסמך שלישי: טווחי הנחה לשותפים */
   const M = plModel({screen:true}), round = plRound;
   let body='';
   /* עמודת ההנחה קיימת תמיד ב-DOM ומוסתרת ב-CSS כשאין הנחה במחירון, כדי

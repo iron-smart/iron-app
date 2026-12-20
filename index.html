@@ -2999,6 +2999,12 @@
 .inv-selbar .n{ font-size:var(--fs-sm); color:var(--ink-2); }
 input.inv-q, input.inv-bq{ width:76px; min-height:var(--ctl-h-sm); box-sizing:border-box; padding:var(--field-py) var(--field-px); border:1px solid var(--line); border-radius:var(--r-sm); text-align:center; font-size:var(--fs-md); }
 .inv-inb{ display:inline-block; margin-inline-start:var(--sp-1); padding:0 var(--sp-1); font-size:var(--fs-2xs); color:var(--navy); background:var(--hol-bg); border-radius:var(--r-pill); }
+/* 7.126.1 invdraft — הזמנת רכש בטיוטא: מוצגת, לא נספרת. */
+.inv-draft{ background:var(--hol-wash); border-inline-start:3px solid var(--hol-bg); border-radius:var(--r-md); padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-3); font-size:var(--fs-sm); color:var(--navy); }
+.inv-draft b{ font-weight:600; }
+.inv-kv .r.inv-kv-dr{ background:var(--hol-wash); }
+.inv-dchip{ display:inline-block; padding:0 var(--sp-1h); font-size:var(--fs-2xs); font-weight:600; color:var(--navy); background:var(--hol-bg); border-radius:var(--r-pill); white-space:nowrap; }
+td .inv-dchip{ display:table; margin-top:var(--sp-0h); }
 .inv-pf{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:var(--sp-2); margin:var(--sp-2) 0; }
 .inv-pf-f{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-2); background:var(--bg-subtle); border-radius:var(--r-md); }
 .inv-pf-f .k{ font-size:var(--fs-xs); color:var(--ink-3); }
@@ -5029,7 +5035,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.126.0</div>
+      <div class="ver">גרסה 7.126.2</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5186,7 +5192,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="cucont-2026-12-20a">גרסה 7.126.0</div>
+    <div class="side-foot" title="flatcap-2026-12-20a">גרסה 7.126.2</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -13755,7 +13761,8 @@ const INV_COLS = 'partname,partdes,family,erp_status,has_inventory,image_url,sup
   + 'safety_stock,reorder_point,order_up_to,runout_date,days_to_runout,cover_months,cost,price,value_basis,'
   + 'unit_margin,annual_value,q_raw,q_cap,status,qty_recommended,qty_note,confidence,units_at_risk,'
   + 'value_at_risk,risk_basis,unit_cbm,'
-  + 'po_late,gap_days,gap_qty,moq_blocks,action_class,action_qty,action_rank,action_reason';
+  + 'po_late,gap_days,gap_qty,moq_blocks,action_class,action_qty,action_rank,action_reason,'
+  + 'draft_qty,draft_pos,draft_due';   /* 7.126.1 invdraft — טיוטות רכש: מוצגות, אינן ב-on_order_qty */
 
 let INV = [], INV_LOADED = false, INV_LOADING = false, INV_TRIED = false, INV_ERR = '';
 let INV_VIEW = 'act', INV_EXC = 0, INV_ACT = '';
@@ -13769,6 +13776,16 @@ const invD = (v,d) => (v==null||v==='') ? '—' : Number(v).toLocaleString('he-I
 const money = v => (v==null||v==='') ? '—' : shekel(v);
 const invSup = r => r.supplier_name || r.supplier_code || '';
 const invUnitCost = r => Number(r.cost) || Number(r.price) || 0;
+/* 7.126.1 invdraft (רומן, 20/12/2026): "שיהיה רשום בפריט שיש הזמנה בסטטוס טיוטא". הטיוטא אינה נספרת
+   ב"בהזמנת רכש" (המסד), ולכן היא מוצגת בנפרד — שבב ברשימות, שורה ואריח בכרטיס. */
+function invDraftQ(r){ return Number(r && r.draft_qty) || 0; }
+function invDraftChip(r){ const q = invDraftQ(r); return q > 0 ? '<span class="inv-dchip">טיוטא · ' + invN(q) + '</span>' : ''; }
+function invDraftLine(r){
+  const q = invDraftQ(r); if(!(q > 0)) return '';
+  const pos = (Array.isArray(r.draft_pos) ? r.draft_pos : []).map(p => '<bdi>' + esc(p) + '</bdi>').join(', ');
+  return '<div class="inv-draft"><b>טיוטא בפריוריטי</b>' + (pos ? ' · ' + pos : '') + ' · <bdi>' + invN(q) + '</bdi> יח׳'
+    + (r.draft_due ? ' · אספקה ' + invDate(r.draft_due) : '') + '</div>';
+}
 function invDate(d){ if(!d) return '—'; const t = String(d).slice(0,10).split('-'); return t.length===3 ? (t[2]+'/'+t[1]+'/'+t[0]) : '—'; }
 
 /* שכבת ההחלטה. הסדר כאן הוא סדר הדחיפות ולא סדר אלפביתי — הוא זהה ל-action_rank בתצוגה. */
@@ -13980,7 +13997,7 @@ function invActRow(r){
   const noCost = q>0 && !(Number(r.cost)>0);
   return '<div class="inv-row" data-pn="' + esc(r.partname) + '">'
     + '<div class="mid">'
-      + '<div class="pn">' + esc(r.partname) + ' ' + invPill(r.status) + '</div>'
+      + '<div class="pn">' + esc(r.partname) + ' ' + invPill(r.status) + ' ' + invDraftChip(r) + '</div>'
       + '<div class="ds">' + esc(r.partdes||'') + '</div>'
       + '<div class="fx">' + f.join('') + '</div>'
       + (r.action_reason ? '<div class="rs">' + esc(r.action_reason) + '</div>' : '')
@@ -14123,7 +14140,7 @@ function invGrpHead(t){
 }
 
 const INV_REC_COLS = [
-  { t:'מק״ט',        f:r=>esc(r.partname), cls:'clip' },
+  { t:'מק״ט',        f:r=>esc(r.partname) + invDraftChip(r), cls:'clip' },
   { t:'תיאור',       f:r=>esc(r.partdes||'—'), cls:'td-desc' },
   { t:'סטטוס',       f:r=>invPill(r.status), s:r=>INV_STATUSES.indexOf(r.status) },
   { t:'זמין',        f:r=>invN(r.available_now), s:r=>Number(r.available_now)||0 },
@@ -14137,7 +14154,7 @@ const INV_REC_COLS = [
   { t:'ודאות',       f:r=>esc(r.confidence||'—') }
 ];
 const INV_EXC_COLS = [
-  { t:'מק״ט',          f:r=>esc(r.partname), cls:'clip' },
+  { t:'מק״ט',          f:r=>esc(r.partname) + invDraftChip(r), cls:'clip' },
   { t:'תיאור',         f:r=>esc(r.partdes||'—'), cls:'td-desc' },
   { t:'סטטוס',         f:r=>invPill(r.status), s:r=>INV_STATUSES.indexOf(r.status) },
   { t:'ספק',           f:r=>esc(invSup(r)||'—'), cls:'clip' },
@@ -14150,7 +14167,7 @@ const INV_EXC_COLS = [
   { t:'לפעולה',        f:r=>invN(r.action_qty), s:r=>Number(r.action_qty)||0 }
 ];
 const INV_ALL_COLS = [
-  { t:'מק״ט',        f:r=>esc(r.partname), cls:'clip' },
+  { t:'מק״ט',        f:r=>esc(r.partname) + invDraftChip(r), cls:'clip' },
   { t:'תיאור',       f:r=>esc(r.partdes||'—'), cls:'td-desc' },
   { t:'ספק',         f:r=>esc(invSup(r)||'—'), cls:'clip' },
   { t:'סטטוס',       f:r=>invPill(r.status), s:r=>INV_STATUSES.indexOf(r.status) },
@@ -14356,12 +14373,14 @@ window.openInv = pn => {
       + '<b>' + esc(r.action_class) + (Number(r.action_qty)>0 ? ' — ' + invN(r.action_qty) + ' יחידות' : '') + '.</b> '
       + esc(r.action_reason||'') + '</div>';
   }
+  h += invDraftLine(r);   /* 7.126.1 invdraft */
 
   h += '<div class="inv-sec-h">מצב מלאי</div><div class="inv-kv">'
     + kv('יתרה בפריוריטי', invN(r.qty))
     + kv('משוריין להזמנות', invN(r.committed_qty))
     + kv('זמין למכירה', invN(r.available_now))
     + kv('בהזמנת רכש', invN(r.on_order_qty))
+    + (invDraftQ(r) > 0 ? '<div class="r inv-kv-dr"><span class="k">בטיוטא</span><span class="v">' + invN(invDraftQ(r)) + '</span></div>' : '')
     + kv('פוזיציית מלאי', invN(r.inv_position))
     + kv('כיסוי בחודשים', invD(r.cover_months,1))
     + kv('תאריך אזילה צפוי', invDate(r.runout_date))
@@ -18204,7 +18223,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'cucont-2026-12-20a';
+const BUILD_ID = 'flatcap-2026-12-20a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -29194,9 +29213,10 @@ const SRL_KINDS = [
   ['disc_amount', 'הנחה לפי סכום ההצעה', 'לפני מע״מ, כולל משלוח והתקנה. "מ" לא כולל ו"עד" כולל; "עד" ריק — ללא תקרה. אחוז ריק — לאישור מנהל.', ['lo','hi','pct','needs_approval','label','note'], true],
   ['disc_terms', 'הנחה לפי תנאי תשלום', 'מתווספת להנחת הסכום.', ['label','pct','needs_approval','note'], false],
   ['approval', 'אישור מנהל', 'הנחה כללית (מדרגת הסכום + הנחה נוספת, בלי הנחת תנאי התשלום) מעל האחוז הזה דורשת אישור מנהל.', ['pct','note'], false],   /* 7.53.2 — closing_calc v5 */
-  /* 7.55.0 — רומן, 01/11/2026: תקרה על עלות הסליקה, "אחוז משווי העסקה לפי מדרגות", מצטבר. kind נשאר free_installments (בלי DDL);
-     max_n כבר לא נקרא — closing_calc v6 קורא pct. */
-  ['free_installments', 'תקרת עלות סליקה (אשראי)', 'מצטבר: כל חלק מהסכום (לפני מע״מ, אחרי ההנחה) באחוז של המדרגה שלו. מעל התקרה — הלקוח משלם ריבית.', ['lo','hi','pct','note'], true],
+  /* 7.55.0 — רומן, 01/11/2026: תקרה על עלות הסליקה, "אחוז משווי העסקה לפי מדרגות". kind נשאר free_installments (בלי DDL);
+     max_n כבר לא נקרא — closing_calc קורא pct.
+     7.126.2 flatcap — רומן, 20/12/2026: "אני לא רוצה מדרגות שוליות" ⇒ closing_calc v7: לא מצטבר. */
+  ['free_installments', 'תקרת עלות סליקה (אשראי)', 'לא מצטבר: האחוז של המדרגה שבה הסכום נמצא (לפני מע״מ, אחרי ההנחה) חל על כל הסכום. זה הסכום המרבי שהחברה סופגת; מעליו הלקוח משלם ריבית.', ['lo','hi','pct','note'], true],
   ['credit_fee', 'עמלות אשראי', 'לפי מספר התשלומים, על הסכום כולל מע״מ.', ['n_from','n_to','pct','label'], true],
   ['credit_discount', 'ריבית ניכיון', 'נוספת לעמלת האשראי, בטווח התשלומים.', ['n_from','n_to','pct','note'], false],
   ['standing_order', 'הוראת קבע', 'לפי מספר התשלומים: מה שבית העסק משלם ומה שהלקוח משלם.', ['n_from','n_to','pct','pct_customer','label','note'], true],
@@ -29314,7 +29334,7 @@ function ccRuleVal(x, f){
 /* 7.55.0 — calcpos. רומן, 01/11/2026: "עמלות אשראי וריבית ניכיון והוראת קבע — תעביר לתחתית, זה למראית עין בלבד" ·
    "טבלת אישור מנהל תוריד, כי גם ככה זה יהיה רשום ביתר הטבלאות". סף האישור נשאר עריך בהגדרות — השרת בודק אותו. */
 const CC_RL_SALES = ['disc_amount','disc_terms','free_installments'], CC_RL_FEES = ['credit_fee','credit_discount','standing_order'];
-const CC_RL_SUB = { free_installments:'מצטבר · לפני מע״מ' };
+const CC_RL_SUB = { free_installments:'על כל הסכום · לפני מע״מ' };   /* 7.126.2 flatcap — closing_calc v7 */
 function ccRlUpd(rows){ const u = (rows || []).filter(x=>CC_RL_FEES.includes(x.kind) && x.updated_at).map(x=>String(x.updated_at)).sort().pop(); return u ? fmtD(u.slice(0, 10)) : ''; }
 function ccRulesPaint(){
   const box = document.getElementById('ccs-rules'); if(!box) return;

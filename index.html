@@ -805,6 +805,9 @@
   .gs-row.nolink{ cursor:default; opacity:.7 }
   .gs-row b{ display:block; font-size:var(--fs-md); color:var(--ink-1); font-weight:700 }
   .gs-row .gs-sub{ font-size:var(--fs-sm); color:var(--ink-3); margin-top:1px }
+  /* 7.126.0 cucont — טלפון · דוא"ל בשורת איש קשר */
+  .gs-row .gs-cnt{ display:flex; flex-wrap:wrap; gap:var(--sp-1); font-size:var(--fs-sm); color:var(--ink-2); margin-top:1px }
+  .gs-row .gs-cnt .gs-dot{ color:var(--ink-3) }
   .gs-row mark{ background:#fde68a; color:inherit; border-radius:3px; padding:0 1px }
   .gs-tags{ margin-top:var(--sp-1); display:flex; flex-wrap:wrap; gap:var(--sp-1) }
   .gs-tag{ font-size:var(--fs-2xs); border-radius:var(--r-pill); padding:1px 8px; background:var(--bg-muted); color:var(--ink-2); unicode-bidi:isolate }
@@ -859,6 +862,19 @@
     .csite-cd{ font-weight:400; color:#6366f1; font-size:var(--fs-sm); margin-inline-start:var(--sp-1); }
     .csite-ad{ color:var(--ink-2); text-align:end; font-size:var(--fs-md); }
     .csite-no{ color:var(--warn-ink); font-size:var(--fs-sm); font-weight:600; }
+    /* 7.126.0 cucont — אנשי הקשר בכרטיס הלקוח: שם · טלפון · דוא"ל באותן עמודות לכל השורות. */
+    .cuct-row{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.3fr); gap:var(--sp-2h);
+               align-items:center; padding:var(--sp-2) 0; border-bottom:1px solid var(--line); font-size:var(--fs-md); }
+    .cuct-row:last-child{ border-bottom:0; }
+    .cuct-nm b{ color:var(--ink-1); font-weight:700; }
+    .cuct-role{ display:block; color:var(--ink-3); font-size:var(--fs-sm); }
+    .cuct-ph{ color:var(--ink-1); }
+    .cuct-ph .ph-group{ margin-inline-start:var(--sp-1); }
+    .cuct-em{ color:var(--ink-2); overflow-wrap:anywhere; text-align:start; }
+    .cuct-no, .cuct-op{ color:var(--ink-3); font-size:var(--fs-sm); }
+    .cuct-op{ display:block; }
+    .cuct-none{ color:var(--ink-3); font-size:var(--fs-sm); padding:var(--sp-1) 0; }
+    @media (max-width:759.98px){ .cuct-row{ grid-template-columns:minmax(0,1fr); gap:var(--sp-1); } }
     /* כוכבית שדה חובה (6.82.0). מחלקה חדשה — לא .note, שהיא קופסת
        הודעה בגובה 39px ומקפיצה את התווית. */
     .req{ color:var(--red); font-weight:800; margin-inline-start:var(--sp-0h); }
@@ -5013,7 +5029,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.124.0</div>
+      <div class="ver">גרסה 7.126.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5170,7 +5186,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="prcbar-2026-12-16a">גרסה 7.124.0</div>
+    <div class="side-foot" title="cucont-2026-12-20a">גרסה 7.126.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -18035,10 +18051,17 @@ window.dlSignBox = (d)=>{
    «ביטול אישור» — אחרי חתימה (השלב 'אושרה ע״י לקוח', או שקיים מסמך חתום) — נשאר ב«תנאי תשלום מיוחדים».
    מי שמחזיק «תנאי תשלום מיוחדים» רשאי בשני המצבים, כמו ב-7.24.0. המסד (crm.deal_unapprove v3) אוכף את אותו כלל,
    ושם "מסמך חתום" נבדק בפועל ב-ord.protocols ולא רק לפי השלב. */
+/* 7.124.1 — unappsplit (רומן, 17/12/2026: "אתה יכול לפצל את ההרשאה הזו?" ⇒ "רק תבנה, אני אתן הרשאות ידנית"):
+   «ביטול אישור» של מסמך חתום עבר להרשאה משלו — «ביטול אישור חתום». «תנאי תשלום מיוחדים» כבר אינה פותחת אותו
+   (היא נשארת: חלוקה מותאמת · שוטף · שקים · שינוי תנאים אחרי אישור). «ביטול שליחה» — כמו קודם. המסד: crm.deal_unapprove v4. */
+function dlHasSigned(d){
+  if(!d) return false;
+  return !!window.dlQuoteRows(d.id).find(p => p.status !== 'בוטל' && !p.superseded_at && (p.status === 'נחתם' || !!p.signed_at));
+}
 function dlUnapproveMay(d, signed){
-  if(window.canEdit('crm.deals.payterms')) return true;
   const strong = !!signed || !!(d && d.stage === 'אושרה ע״י לקוח');
-  return !strong && window.canEdit('docs.' + DL_QCAT);
+  if(strong) return window.canEdit('crm.deals.unapprove');
+  return window.canEdit('docs.' + DL_QCAT) || window.canEdit('crm.deals.payterms') || window.canEdit('crm.deals.unapprove');
 }
 function dlUnapproveChip(d, signed){
   if(!d || ['אושרה ע״י לקוח','נשלחה הצעת מחיר לחתימה'].indexOf(d.stage||'') < 0) return '';
@@ -18049,10 +18072,11 @@ function dlUnapproveChip(d, signed){
 }
 window.dlUnapprove = (id)=>{
   const d = (DEALS||[]).find(x=>x.id===id); if(!d) return;
-  const signed = d.stage === 'אושרה ע״י לקוח';
-  /* 7.36.0 — הפיצול: לפני חתימה בהרשאת «הצעות מחיר», אחרי חתימה ב«תנאי תשלום מיוחדים» (dlUnapproveMay) */
+  /* 7.124.1 — "חתום" גם לפי המסמך ולא רק לפי השלב (כמו השבב וכמו השרת): השלב ניתן להזזה ידנית. */
+  const signed = d.stage === 'אושרה ע״י לקוח' || dlHasSigned(d);
+  /* 7.36.0 → 7.124.1 — לפני חתימה בהרשאת «הצעות מחיר», אחרי חתימה ב«ביטול אישור חתום» (dlUnapproveMay) */
   if(!dlUnapproveMay(d, signed)){
-    toast(signed ? 'ביטול אישור — בהרשאת «תנאי תשלום מיוחדים» בלבד' : 'ביטול שליחה — בהרשאת עריכה ב«הצעות מחיר» בלבד'); return; }
+    toast(signed ? 'ביטול אישור — בהרשאת «ביטול אישור חתום» בלבד' : 'ביטול שליחה — בהרשאת עריכה ב«הצעות מחיר» בלבד'); return; }
   /* 7.26.0 — רומן: "תשאיר רק ״הסיבה חובה…״" ו"למה יש כפתור דילוג אם חובה לרשום?" ⇒ משפט אחד, ו"דילוג" מוסתר כאן בלבד
      (lurOpen מחזיר אותו לכל שאר החלוניות). Esc/רקע = ביטול בלי שינוי, כמו קודם. */
   lurOpen('deal', id, signed ? 'ביטול אישור ההצעה' : 'ביטול השליחה לחתימה',
@@ -18180,7 +18204,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'prcbar-2026-12-16a';
+const BUILD_ID = 'cucont-2026-12-20a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18975,6 +18999,41 @@ body.pv-print #tab-prc .pv-plcat.pv-plcat-allhid{ display:none !important }
 body.pv-print #tab-prc #prc-body{ display:block }
 /* 6.208.0 — H7: יעדי מגע בתמחור. כאן ולא בגיליון הראשי — PV_CSS מוזרק ל-<style id="pv-css"> אחריו, ובאותה ספציפיות המאוחר מנצח (נמדד: 36 נשאר 36) */
 @media (max-width:1024px){ #tab-prc .pv-vbtn, #tab-prc .pv-btn, #tab-prc input[type=search].pv-q{ min-height:var(--ctl-h-touch) } #tab-prc .pv-chip{ min-height:var(--ctl-h-touch-sm) } #tab-prc input[type=checkbox]{ width:22px; height:22px } }
+/* 7.125.0 costgate — חלון "לשמור מחיר או לדרוס". יושב ב-body ולא ב-#tab-prc, ולכן הכול תחת #cgModal. */
+#cgModal .sheet{ max-width:min(860px, calc(100vw - 48px)) }
+#cgModal h3{ margin:0 0 var(--sp-1) }
+#cgModal .cg-sub{ color:var(--ink-2); font-size:var(--fs-md); margin-bottom:var(--sp-3) }
+#cgModal .cg-opts{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2h); margin-bottom:var(--sp-3) }
+#cgModal .cg-opt{ display:block; border:1px solid var(--line-strong); border-radius:var(--r-md); padding:var(--sp-2h) var(--sp-3); cursor:pointer }
+#cgModal .cg-opt b{ font-size:var(--fs-lg) }
+#cgModal .cg-opt small{ display:block; color:var(--ink-3); font-size:var(--fs-sm); margin-top:var(--sp-0h) }
+#cgModal .cg-opt.on{ border-color:var(--navy); box-shadow:var(--sh-focus) }
+#cgModal .cg-opt.off{ opacity:.55; cursor:not-allowed }
+#cgModal .cg-list{ overflow:auto; max-height:46vh; border:1px solid var(--line); border-radius:var(--r-md) }
+#cgModal details.cg-sku + details.cg-sku{ border-top:1px solid var(--line) }
+#cgModal details.cg-sku > summary{ cursor:pointer; padding:var(--sp-2) var(--sp-3); font-size:var(--fs-md); background:var(--bg-subtle) }
+#cgModal .cg-cost{ color:var(--ink-3); font-size:var(--fs-sm); margin-inline-start:var(--sp-2) }
+#cgModal .cg-flag{ color:var(--red); font-size:var(--fs-sm); font-weight:700; margin-inline-start:var(--sp-1) }
+#cgModal table.cg-t{ width:100%; border-collapse:collapse; table-layout:fixed }
+#cgModal .cg-t th, #cgModal .cg-t td{ padding:var(--sp-1h) var(--sp-3); text-align:start; border-top:1px solid var(--line-soft); font-size:var(--fs-md); vertical-align:top }
+#cgModal .cg-t th{ color:var(--ink-3); font-size:var(--fs-sm); font-weight:600 }
+#cgModal .cg-t th:first-child{ width:19% }
+#cgModal .cg-g{ font-weight:600 }
+#cgModal .cg-g small{ display:block; color:var(--ink-3); font-size:var(--fs-xs); font-weight:400 }
+#cgModal .cg-p{ font-weight:600; font-variant-numeric:tabular-nums; unicode-bidi:isolate }
+#cgModal .cg-m{ color:var(--ink-2); font-size:var(--fs-sm); font-variant-numeric:tabular-nums }
+#cgModal .cg-m.warn{ color:var(--amber) }
+#cgModal .cg-m.bad{ color:var(--red); font-weight:700 }
+#cgModal .cg-d{ color:var(--ink-3); unicode-bidi:isolate; direction:ltr; display:inline-block }
+#cgModal .cg-na{ color:var(--ink-3) }
+#cgModal .sheet[data-c="keep"] .cg-k, #cgModal .sheet[data-c="over"] .cg-o{ background:var(--new-bg) }
+#cgModal .cg-more{ padding:var(--sp-2) var(--sp-3); color:var(--ink-3); font-size:var(--fs-sm); border-top:1px solid var(--line) }
+#cgModal .cg-note{ color:var(--ink-3); font-size:var(--fs-sm); margin-top:var(--sp-2h) }
+@media (max-width:560px){
+  #cgModal .cg-opts{ grid-template-columns:1fr }
+  #cgModal .cg-t th, #cgModal .cg-t td{ padding-inline:var(--sp-1h) }
+  #cgModal .cg-cost{ display:block; margin-inline-start:0 }
+}
 `;
 
 function pvInjectCss(){
@@ -22257,7 +22316,10 @@ const meNow = () => { try{ return (typeof ME!=='undefined' && ME && ME.email)? M
 const nowIso = () => new Date().toISOString();
 const today10 = () => new Date().toISOString().slice(0,10);
 
+/* 7.125.0 costgate — כשהשער אוסף (CG_CAP), הכתיבה נדחית עד להכרעה בחלון ואינה מתבצעת כאן. */
+let CG_CAP = null, CG_BUSY = false;
 async function dbw(fn, okMsg){
+  if(CG_CAP){ CG_CAP.q.push({ fn:fn, okMsg:okMsg }); return true; }
   try{
     const r = await fn();
     if(r && r.error) throw r.error;
@@ -23209,6 +23271,229 @@ PV.setLF = async (k, v) => {
   S.loadFactors[k] = n; renderBody();
   await saveSettings({ [col]:n });
 };
+/* ===== שער שינוי עלות (7.125.0 costgate) =====
+   רומן (17/12/2026): כל שינוי עלות שמזיז מחיר שואל — לשמור מחיר ולעדכן שולי רווח, או לדרוס מחיר ולשמור שולי רווח —
+   ומראה מראש את שולי הרווח בכל מחירון שהמק״ט משויך אליו.
+   המסלולים שברשימה רצים כרגיל על הזיכרון; dbw אוסף את הכתיבות (CG_CAP) והן מתבצעות רק אחרי ההכרעה. כך המסלול
+   עצמו לא שוכפל ולא שונה, ו"ביטול" אינו משאיר דבר במסד.
+   🔴 מסלול חדש שכותב עלות (prc_item_ext · prc_bom · prc_mfg_tiers · prc_settings) נכנס ל-CG_GATED, או לרשימת הפטורים
+   ב-mk עם נימוק — הבנייה נופלת על מסלול שאינו באף אחת מהן. */
+const CG_GATED = ['saveEdit','mfgPick','mfgSet','mfgDel','mfgAdd','mfgSupplier','bomQty','bomDel','bomAdd','setUsd','setUsdFloor','setUsdFloorOn','setLF'];
+const CG_EPS = 0.005;
+const CG_MAX = 150;
+function cgGroups(sku){ return isPart(sku)? [] : GROUPS.filter(g=>isIncluded(sku, g)); }
+function cgSnap(){
+  const m = {};
+  DATA.products.forEach(p=>{
+    const r = {};
+    GROUPS.forEach(g=>{ r[g] = { ex: finalEx(p.sku, g), mg: finalMargin(p.sku, g) }; });
+    m[p.sku] = { ca: costAfter(p.sku), g: r };
+  });
+  return m;
+}
+function cgSame(a, b){ return (a==null && b==null) || (a!=null && b!=null && Math.abs(a-b) < CG_EPS); }
+function cgMoved(B, A){
+  const out = [];
+  Object.keys(A).forEach(sku=>{
+    const x = B[sku], y = A[sku]; if(!x) return;
+    if(cgGroups(sku).some(g=> x.g[g] && y.g[g] && !cgSame(x.g[g].ex, y.g[g].ex))) out.push(sku);
+  });
+  return out;
+}
+/* התוכנית של "לשמור מחיר". מחילה את שולי הרווח על DATA.overrides ומחזירה undo — התצוגה המקדימה קוראת ומבטלת,
+   השמירה קוראת ומשאירה. קודם 'אתר' (בסיס ההנחות), ואז המחירונים שהמק״ט משויך אליהם: מחירון שההנחה קובעת בו חוזר
+   לבד עם מחיר האתר ואינו מקבל כתיבה. מחיר שנמוך מהעלות החדשה אינו ניתן לשמירה — kept=false. */
+function cgPlan(B, skus){
+  const saved = [], writes = [];
+  const setOv = (sku, g, m)=>{
+    const o = DATA.overrides[sku];
+    saved.push([sku, g, !!(o && Object.prototype.hasOwnProperty.call(o, g)), o? o[g] : undefined]);
+    (DATA.overrides[sku] ||= {})[g] = m;
+    writes.push({ sku:sku, g:g, m:m });
+  };
+  skus.forEach(sku=>{
+    const b = B[sku]; if(!b) return;
+    const ca = costAfter(sku, true); if(ca==null) return;
+    const inc = cgGroups(sku);
+    const order = (GROUPS.indexOf(DISC_BASE_GRP)>=0? [DISC_BASE_GRP] : []).concat(inc.filter(g=>g!==DISC_BASE_GRP));
+    order.forEach(g=>{
+      const old = b.g[g]? b.g[g].ex : null;
+      if(old==null || !(old>0)) return;
+      if(cgSame(finalEx(sku, g), old)) return;
+      if(finalSrc(sku, g)!=='mg') return;
+      const m = 1 - ca/old;
+      if(!(m>0 && m<1)) return;
+      setOv(sku, g, m);
+    });
+  });
+  const keep = {};
+  skus.forEach(sku=>{
+    const r = {};
+    GROUPS.forEach(g=>{ const ex = finalEx(sku, g); r[g] = { ex:ex, mg: finalMargin(sku, g), kept: cgSame(ex, B[sku].g[g]? B[sku].g[g].ex : null) }; });
+    keep[sku] = r;
+  });
+  const undo = ()=>{
+    for(let i=saved.length-1; i>=0; i--){
+      const s = saved[i];
+      if(s[2]) DATA.overrides[s[0]][s[1]] = s[3];
+      else if(DATA.overrides[s[0]]) delete DATA.overrides[s[0]][s[1]];
+    }
+  };
+  return { writes:writes, keep:keep, undo:undo };
+}
+function cgTitle(name, a){
+  const s = (a && a[0]!=null)? String(a[0]) : '';
+  if(name==='saveEdit') return 'עדכון המק״ט '+s;
+  if(name==='mfgSupplier') return 'החלפת הספק הפעיל של '+s;
+  if(name.indexOf('mfg')===0) return 'מדרגות הייצור של '+s;
+  if(name.indexOf('bom')===0) return 'עץ המוצר של '+s;
+  if(name==='setUsd') return 'שער הדולר';
+  if(name==='setLF') return 'מקדם ההעמסה של המקור "'+s+'"';
+  return 'רצפת שער הדולר';
+}
+function cgSigned(v, d){ return (v<0? '−' : '+')+fmt(Math.abs(v), d); }
+function cgCell(cls, ex, mg, extra, flag){
+  return '<td class="'+cls+'">'+
+    (ex==null? '<span class="cg-na">אין מחיר</span>' : '<span class="cg-p">'+fmt(ex)+' ₪</span>')+
+    (flag? ' <span class="cg-flag">'+flag+'</span>' : '')+
+    '<div class="cg-m '+(mgLevel(mg)||'')+'">'+(mg==null? '' : pc(mg))+(extra||'')+'</div></td>';
+}
+function cgSkuHtml(sku, B, A, K, open){
+  const p = byy[sku] || {};
+  const inc = cgGroups(sku);
+  const rows = GROUPS.filter(g=> inc.indexOf(g)>=0 || (g===DISC_BASE_GRP && !cgSame(B[sku].g[g].ex, A[sku].g[g].ex)));
+  let bad = false;
+  const body = rows.map(g=>{
+    const b = B[sku].g[g], a = A[sku].g[g], k = K[sku][g];
+    if(b.ex==null && a.ex==null) return '';
+    const lost = (b.ex!=null && !k.kept);
+    if(lost && inc.indexOf(g)>=0) bad = true;
+    const dK = (k.mg!=null && b.mg!=null && Math.abs(k.mg-b.mg) > 5e-5)? ' <span class="cg-d">('+cgSigned((k.mg-b.mg)*100, 2)+')</span>' : '';
+    const dO = (a.ex!=null && b.ex!=null && !cgSame(a.ex, b.ex))? ' <span class="cg-d">'+cgSigned(a.ex-b.ex, 2)+' ₪</span>' : '';
+    return '<tr data-g="'+esc(g)+'"><td class="cg-g">'+esc(g)+(inc.indexOf(g)<0? '<small>בסיס ההנחות</small>' : '')+'</td>'+
+      cgCell('cg-b', b.ex, b.mg, '', '')+
+      cgCell('cg-k', k.ex, k.mg, dK, lost? 'לא ניתן לשמור' : '')+
+      cgCell('cg-o', a.ex, a.mg, dO, '')+'</tr>';
+  }).join('');
+  const cb = B[sku].ca, ca = A[sku].ca;
+  const cost = (cb==null && ca==null)? '' :
+    '<span class="cg-cost">עלות אחרי העמסה '+(cb==null? '—' : fmt(cb))+' ← '+(ca==null? '—' : fmt(ca))+' ₪'+
+    ((cb!=null && ca!=null && cb>0)? ' ('+cgSigned((ca/cb-1)*100, 1)+'%)' : '')+'</span>';
+  return '<details class="cg-sku" data-sku="'+esc(sku)+'"'+(open? ' open' : '')+'><summary><b>'+esc(sku)+'</b> '+esc(p.name||'')+cost+
+    (bad? '<span class="cg-flag">יש מחיר שלא ניתן לשמור</span>' : '')+'</summary>'+
+    '<table class="cg-t"><thead><tr><th>מחירון</th><th>היום</th><th class="cg-k">אם שומרים מחיר</th><th class="cg-o">אם דורסים מחיר</th></tr></thead>'+
+    '<tbody>'+body+'</tbody></table></details>';
+}
+function cgAsk(title, skus, B, A, first){
+  const plan = cgPlan(B, skus), K = plan.keep, nW = plan.writes.length;
+  plan.undo();
+  const canKeep = nW > 0;
+  const auto = window.PRC_CG_AUTO;
+  if(auto==='keep' || auto==='over') return Promise.resolve((auto==='keep' && canKeep)? 'keep' : 'over');
+  let minK = null, nBad = 0;
+  const rank = {};
+  skus.forEach(sku=>{
+    let lo = null, bad = false;
+    cgGroups(sku).forEach(g=>{
+      const k = K[sku][g], b = B[sku].g[g];
+      if(b.ex!=null && !k.kept) bad = true;
+      if(k.mg!=null && (lo==null || k.mg<lo)) lo = k.mg;
+    });
+    if(bad) nBad++;
+    if(lo!=null && (minK==null || lo<minK)) minK = lo;
+    rank[sku] = (sku===first? -2 : (bad? -1 : (lo==null? 9 : lo)));
+  });
+  const list = skus.slice().sort((x, y)=> rank[x]-rank[y] || String(x).localeCompare(String(y)));
+  const shown = list.slice(0, CG_MAX);
+  let d = document.getElementById('cgModal');
+  if(!d){
+    d = document.createElement('div');
+    d.id = 'cgModal'; d.className = 'modal modal-over hidden'; d.dataset.must = '1';
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+  d.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cg-ttl" data-c="'+(canKeep? 'keep' : 'over')+'">'+
+    '<h3 id="cg-ttl">השינוי מזיז מחירים</h3>'+
+    '<div class="cg-sub">'+esc(title)+' · '+(skus.length===1? 'מק״ט אחד מושפע' : fmt(skus.length, 0)+' מק״טים מושפעים')+
+      (skus.length>1 && minK!=null? ' · שולי הרווח הנמוכים ביותר אם שומרים מחיר: <b class="cg-m '+(mgLevel(minK)||'')+'">'+pc(minK)+'</b>' : '')+
+      (nBad? ' · <span class="cg-flag">ב-'+fmt(nBad, 0)+' מק״טים יש מחיר שלא ניתן לשמור</span>' : '')+'</div>'+
+    '<div class="cg-opts" role="radiogroup" aria-label="מה לעשות עם המחיר">'+
+      '<label class="cg-opt'+(canKeep? '' : ' off')+'" data-o="keep"><input type="radio" name="cg-c" value="keep"'+(canKeep? ' checked' : ' disabled')+'> <b>לשמור מחיר</b>'+
+        '<small>'+(canKeep? 'המחירים נשארים, שולי הרווח מתעדכנים' : 'אי אפשר — המחיר הקודם אינו מעל העלות החדשה')+'</small></label>'+
+      '<label class="cg-opt" data-o="over"><input type="radio" name="cg-c" value="over"'+(canKeep? '' : ' checked')+'> <b>לדרוס מחיר</b>'+
+        '<small>שולי הרווח נשארים, המחירים מחושבים מחדש</small></label>'+
+    '</div>'+
+    '<div class="cg-list">'+shown.map((sku, i)=>cgSkuHtml(sku, B, A, K, list.length<=3 || i===0)).join('')+
+      (list.length>shown.length? '<div class="cg-more">מוצגים '+fmt(shown.length, 0)+' מתוך '+fmt(list.length, 0)+' מק״טים. ההכרעה חלה על כולם.</div>' : '')+'</div>'+
+    '<div class="cg-note" id="cg-note"></div>'+
+    '<div class="actions"><button type="button" class="btn" id="cg-go"></button><button type="button" class="ghost" id="cg-cancel">ביטול השינוי</button></div>'+
+  '</div>';
+  const sheet = d.querySelector('.sheet'), go = d.querySelector('#cg-go'), note = d.querySelector('#cg-note');
+  const paint = ()=>{
+    const k = sheet.dataset.c==='keep';
+    d.querySelectorAll('.cg-opt').forEach(o=>o.classList.toggle('on', o.dataset.o===sheet.dataset.c));
+    go.textContent = k? 'שמירה — המחיר נשאר' : 'שמירה — המחיר מתעדכן';
+    note.textContent = k
+      ? 'מה יישמר: השינוי, ושולי רווח ידניים ב-'+fmt(nW, 0)+(nW===1? ' תא (מק״ט במחירון).' : ' תאים (מק״ט במחירון).')+' אחוזי ההנחה אינם משתנים.'+(nBad? ' מחיר שלא ניתן לשמור יחושב מחדש.' : '')
+      : 'מה יישמר: השינוי בלבד. שולי הרווח וההנחות אינם משתנים, והמחירים מחושבים מחדש.';
+  };
+  d.querySelectorAll('input[name="cg-c"]').forEach(r=>{ r.onchange = ()=>{ if(r.checked){ sheet.dataset.c = r.value; paint(); } }; });
+  paint();
+  return new Promise(resolve=>{
+    let done = false;
+    const end = v=>{ if(done) return; done = true; d.classList.add('hidden'); d.innerHTML = ''; resolve(v); };
+    go.onclick = ()=> end(sheet.dataset.c==='keep'? 'keep' : 'over');
+    d.querySelector('#cg-cancel').onclick = ()=> end(null);
+    d.classList.remove('hidden');
+    setTimeout(()=>{ try{ go.focus(); }catch(_e){} }, 30);
+  });
+}
+async function cgKeep(B, skus){
+  const plan = cgPlan(B, skus);
+  if(!plan.writes.length) return;
+  renderBody();
+  const by = finMe(), at = finNowIso();
+  const rows = plan.writes.map(w=>({ partname:w.sku, grp:w.g, margin:w.m, updated_by:by, updated_at:at }));
+  const n = new Set(plan.writes.map(w=>w.sku)).size;
+  for(let i=0; i<rows.length; i+=400){
+    const part = rows.slice(i, i+400), last = (i+400 >= rows.length);
+    const ok = await dbw(()=>O().from('prc_overrides').upsert(part, {onConflict:'partname,grp'}),
+      last? ('המחיר נשמר · שולי הרווח עודכנו ב-'+(n===1? 'מק״ט אחד' : fmt(n, 0)+' מק״טים')) : null);
+    if(!ok) return;
+  }
+}
+async function cgRevert(name, a){
+  try{ await prcLoad(true); }catch(_e){ toast('הטעינה מחדש נכשלה — יש לרענן את הדף'); }
+  fillCatFilter(); renderPrcInner();
+  toast('השינוי בוטל — לא נשמר דבר');
+  if(name==='saveEdit' && a && a[0] && byy[a[0]]) PV.edCard(a[0]);
+}
+const CG_ORIG = {};
+async function cgRun(name, self, args){
+  const orig = CG_ORIG[name];
+  if(CG_CAP) return orig.apply(self, args);
+  if(CG_BUSY){ toast('יש שינוי שממתין להכרעה'); return; }
+  const B = cgSnap();
+  const cap = CG_CAP = { q:[] };
+  let ret;
+  try{ ret = await orig.apply(self, args); } finally { CG_CAP = null; }
+  if(!cap.q.length) return ret;
+  const A = cgSnap();
+  const skus = cgMoved(B, A);
+  let choice = 'over';
+  if(skus.length){
+    CG_BUSY = true;
+    try{ choice = await cgAsk(cgTitle(name, args), skus, B, A, args[0]); } finally { CG_BUSY = false; }
+    if(choice==null){ await cgRevert(name, args); return; }
+  }
+  for(let i=0; i<cap.q.length; i++){ if(!(await dbw(cap.q[i].fn, cap.q[i].okMsg))) return ret; }
+  if(choice==='keep') await cgKeep(B, skus);
+  return ret;
+}
+CG_GATED.forEach(n=>{
+  CG_ORIG[n] = PV[n];
+  PV[n] = function(){ return cgRun(n, this, Array.prototype.slice.call(arguments)); };
+});
+
 PV.setG = async (i, v) => {
   if(!prcEdit()) return noEdit();
   const g = DATA.groups[i]; if(!g) return;
@@ -31724,6 +32009,24 @@ function renderCustomers(){
   const list=base;
   paintKeep('#customers-list', wideScreen() ? custTable(list) : capped(list, custRow, crmEmptyMsg('לקוחות')));
 }
+/* 7.126.0 cucont — רומן (20/12/2026): "גם אימייל וגם טלפון בצורה מסודרת של כל האנשי קשר ורצוי מעל משימות ופגישות".
+   עד כאן השורה הייתה `phone || email` — למי שיש טלפון המייל לא הוצג כלל. הדוא"ל טקסט (אין mailto בקוד — סינק href
+   חדש מחייב את xsstest). ראשי קודם, ואז לפי שם. */
+function cuContsHtml(list){
+  const L = (list||[]).slice().sort((a,b)=> (b.is_primary?1:0)-(a.is_primary?1:0)
+    || String(a.full_name||'').localeCompare(String(b.full_name||''), 'he'));
+  if(!L.length) return '<div class="cuct-none">אין אנשי קשר</div>';
+  return L.map(p=>{
+    const ph = String(p.phone||'').trim(), op = String(p.office_phone||'').trim(), em = String(p.email||'').trim();
+    return `<div class="cuct-row">`
+      + `<div class="cuct-nm"><b>${esc(p.full_name||'ללא שם')}</b>${p.is_primary?'<span class="csite-main">ראשי</span>':''}`
+      + `${p.role?`<span class="cuct-role">${esc(p.role)}</span>`:''}</div>`
+      + `<div class="cuct-ph">${ph?`<span dir="ltr">${esc(ph)}</span>${phBtns(ph)}`:'<span class="cuct-no">אין טלפון</span>'}`
+      + `${op && op!==ph?`<span class="cuct-op">משרד <span dir="ltr">${esc(op)}</span></span>`:''}</div>`
+      + `<div class="cuct-em">${em?`<span dir="ltr">${esc(em)}</span>`:'<span class="cuct-no">אין דוא"ל</span>'}</div>`
+      + `</div>`;
+  }).join('');
+}
 window.openCust = async (id)=>{
   /* 6.189.0 — עד כאן ההגנה היחידה הייתה ש-CUSTS ריק ל-RLS. שער מפורש. */
   if(!window.canView('crm.customers')) return;
@@ -31785,6 +32088,9 @@ window.openCust = async (id)=>{
       <div class="span2"><label>כתובת</label>${roIn([c.address,c.city].filter(Boolean).join(', ') + (c.region ? ' · אזור ' + c.region : ''))}</div>
       ${c.logistics_notes?`<div class="span4"><div class="note">לוגיסטיקה: ${esc(c.logistics_notes)}</div></div>`:''}
 
+      <div class="form-sep">אנשי קשר (${(contacts||[]).length})</div>
+      <div class="span4" id="cu-conts">${cuContsHtml(contacts)}</div>
+
       <div class="form-sep">משימות ופגישות</div>
       <div class="span4">${lbTmBlock(cuTasks, cuMeets, cuTmActs(id))}</div>
     </div>
@@ -31804,10 +32110,6 @@ window.openCust = async (id)=>{
 
     ${ordOpen.length?`<section class="ob-card"><h2 class="sec">הזמנות פתוחות (${ordOpen.length})</h2>${ordOpen.map(ordRow).join('')}</section>`:''}
     ${cs.length?`<section class="ob-card"><h2 class="sec">קריאות שירות (${cs.length})</h2>${cs.slice(0,15).map(s=>`<div class="row" style="cursor:pointer" onclick="goCard(()=>openScall('${jsq(s.id)}'))"><span class="k">${esc(s.call_number||'')}${s.opened_date?' · '+fmtD(s.opened_date):''}${s.product?' · '+esc(String(s.product).slice(0,26)):''}</span><span class="v"><span class="pill ${scStClass(s.status)}">${esc(s.status||'—')}</span></span></div>`).join('')}</section>`:''}
-
-    <section class="ob-card"><h2 class="sec">אנשי קשר (${(contacts||[]).length})</h2>
-      ${(contacts||[]).map(p=>`<div class="row"><span class="k">${esc(p.full_name)}</span><span class="v">${esc(p.phone||p.email||'—')}</span></div>`).join('')||'<div class="empty" style="padding:var(--sp-2h)">אין אנשי קשר</div>'}
-    </section>
 
     ${ss.length?`<section class="ob-card"><h2 class="sec">אתרי הלקוח (${ss.length})</h2>${ss.map(s=>{
         const ad = siteAddr(s);
@@ -46860,6 +47162,18 @@ boot();
   }
 
   /* הדגשת הקטע שהתאים. הבריחה נעשית לפני ההזרקה, ולכן ה-mark אינו נתיב הזרקה. */
+  /* 7.126.0 cucont — רומן (20/12/2026): טלפון ודוא"ל גם בשורת איש קשר בחיפוש. מ-CONTS (phone,email נטענים בכניסה);
+     לא נמצא שם ⇒ בלי השורה, כמו קודם. השרת (core.gs_related) לא שונה. */
+  function gsContLine(r, q){
+    if(!r || r.entity_type !== 'contact') return '';
+    var src = (typeof CONTS !== 'undefined' ? CONTS : []), k = null;
+    for(var i=0;i<src.length;i++){ if(src[i].id === r.entity_id){ k = src[i]; break; } }
+    if(!k) return '';
+    var ph = String(k.phone || '').trim(), em = String(k.email || '').trim();
+    if(!ph && !em) return '';
+    return '<div class="gs-cnt">' + (ph ? '<span dir="ltr">' + gsMark(ph, q) + '</span>' : '') +
+           (ph && em ? '<span class="gs-dot">·</span>' : '') + (em ? '<span dir="ltr">' + gsMark(em, q) + '</span>' : '') + '</div>';
+  }
   function gsMark(txt, q){
     var s = esc(String(txt == null ? '' : txt));
     var needle = String(q || '').trim();
@@ -46944,7 +47258,7 @@ boot();
         h += '<button type="button" class="gs-row' + (linked ? '' : ' nolink') + '" data-i="' + it.i + '"' +
              (linked ? ' onclick="GS.pick(' + it.i + ')"' : ' disabled aria-disabled="true"') + '>' +
              '<b>' + gsMark(r.title, q) + '</b>' +
-             (r.subtitle ? '<div class="gs-sub">' + gsMark(r.subtitle, q) + '</div>' : '') +
+             (r.subtitle ? '<div class="gs-sub">' + gsMark(r.subtitle, q) + '</div>' : '') + gsContLine(r, q) +
              '<div class="gs-tags">' + tags + '</div></button>';
         n++;
       });
@@ -47045,7 +47359,7 @@ boot();
           if(!linked) tags += '<span class="gs-tag" title="אין לך הרשאה לפתוח את הכרטיס של הרשומה הזו">אין הרשאה</span>';
           h += '<button type="button" class="gs-row' + (linked ? '' : ' nolink') + '" data-r="' + it.i + '"' +
                (linked ? ' onclick="GS.pickRel(+this.dataset.r)"' : ' disabled aria-disabled="true"') + '>' +
-               '<b>' + esc(r.title || '') + '</b>' + (r.subtitle ? '<div class="gs-sub">' + esc(r.subtitle) + '</div>' : '') +
+               '<b>' + esc(r.title || '') + '</b>' + (r.subtitle ? '<div class="gs-sub">' + esc(r.subtitle) + '</div>' : '') + gsContLine(r, '') +
                (tags ? '<div class="gs-tags">' + tags + '</div>' : '') + '</button>';
         });
         h += '</div>';

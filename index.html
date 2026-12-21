@@ -5035,7 +5035,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.126.2</div>
+      <div class="ver">גרסה 7.127.5</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5144,12 +5144,15 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
     </div>
     <!-- לוגיסטיקה — שלושה מסכים אמיתיים, ולכן תת-קטגוריות. הסדר לפי רומן 29/07/2026 -->
-    <div class="nav-wrap" data-tabs="logi">
+    <div class="nav-wrap" data-tabs="logi,tbon,tbmy">
       <button class="nav-item" data-tab="logi" aria-expanded="false">לוגיסטיקה <span class="nav-arrow"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>
       <div class="submenu">
         <button data-view="orders" onclick="gotoLogi('orders')">הזמנות ותיאומים</button>
         <button data-view="calls"  onclick="gotoLogi('calls')">קריאות שירות</button>
         <button data-view="cal"    onclick="gotoLogi('cal')">לוח שנה</button>
+        <!-- 7.127.0 — בונוסים לטכנאים (רומן, 20/12/2026). מסכים אמיתיים (data-tab), לא תצוגות של הלוגיסטיקה -->
+        <button data-tab="tbon" onclick="gotoTab('tbon')">עמלות התקנה וסבלות</button>
+        <button data-tab="tbmy" onclick="gotoTab('tbmy')">עמלות שלי</button>
       </div>
     </div>
     <!-- מסמכים / מק״טים — "ממתינים לחתימה", "נחתמו", "תצוגות שמורות" הם פילטרים על
@@ -5192,7 +5195,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="flatcap-2026-12-20a">גרסה 7.126.2</div>
+    <div class="side-foot" title="tbmgr-2026-12-21a">גרסה 7.127.5</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -5207,7 +5210,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       <div class="dash-top"><div class="dash-date" id="dash-date"></div><div id="db-sync"></div></div>
       <div id="db-kpis"></div>
       <div id="dash-secs">
-      <section class="dash-sec" data-sec="myday" hidden><div class="dash-bd"><div id="db-myday" class="db-block"></div></div></section>
+      <section class="dash-sec" data-sec="myday" hidden><div class="dash-bd"><div id="db-myday" class="db-block"></div><div id="db-tbmine" class="db-block" hidden></div></div></section>
       <section class="dash-sec" data-sec="exc" hidden><div class="dash-bd"><div id="db-exc" class="db-block"></div></div></section>
       <section class="dash-sec" data-sec="ops" hidden><div class="dash-bd"><div id="db-today" class="db-block"></div><div id="db-wait" class="db-block"></div><div id="db-stale" class="db-block"></div><div id="db-calls" class="db-block"></div><div id="db-teams" class="db-block"></div><div id="db-coordq"></div><div id="db-coordsug"></div><div id="db-returns"></div><div id="dash-board-wrap" class="hidden"></div></div></section>
       <section class="dash-sec" data-sec="sales" hidden><div class="dash-bd"><div id="db-meets" class="db-block"></div><div id="db-mytasks" class="db-block"></div><div id="db-newleads" class="db-block"></div><div id="db-funnel" class="db-block"></div><div id="db-reps" class="db-block"></div><div id="db-salesrc"></div></div></section>
@@ -5334,6 +5337,16 @@ tr.lb-on td{ background-color:#eef5fd !important; }
     </section>
 
     <!-- 7.72.0 — שקים שהחברה נותנת (acc.checks). הסרגל סטטי: ציור הרשימה אינו נוגע בו, ולכן המיקוד בחיפוש נשמר. -->
+    <!-- 7.127.0 — בונוסים לטכנאים (tbRender) והבונוסים שלי (tbMyRender). הנתונים כולם מ-ord.tb_* (RPC). -->
+    <section id="tab-tbon" class="hidden">
+      <div id="tb-note"></div>
+      <div class="tb-bar" id="tb-bar"></div>
+      <div class="pay-tiles" id="tb-tiles"></div>
+      <div id="tb-body"></div>
+    </section>
+    <section id="tab-tbmy" class="hidden">
+      <div id="tbm-body"></div>
+    </section>
     <section id="tab-checks" class="hidden">
       <div id="chk-note"></div>
       <div class="pay-tiles" id="chk-tiles"></div>
@@ -6804,10 +6817,13 @@ window.TAB_PERM = {
   calc:'crm.deals',
   /* 7.107.0 — צ׳אט עובדים. 'chat' הוא שורש (1 = קריאה, 2 = שליחה) עם שורה מפורשת לכל עובד פעיל ולכל תבנית קבוצה;
      השרת בודק את אותו מפתח בשורה הראשונה של כל core.chat_* (core.chat_me). */
-  chat:'chat'
+  chat:'chat',
+  /* 7.127.0 — בונוסים לטכנאים. tbonus ו-tbonus.mine הם שורשים (לא בני logi — אחרת כל מי שיש לו לוגיסטיקה היה יורש),
+     עם שורות מפורשות: נח ומיקי tbonus=2, ארבעת הטכנאים tbonus.mine=1. השרת בודק את אותם מפתחות בשורה הראשונה של ord.tb_*. */
+  tbon:'tbonus', tbmy:'tbonus.mine'
 };
 window.LOGI_PERM = { orders:'logi.orders', calls:'logi.calls', cal:'logi.cal' };
-window.SET_PERM  = { users:'set.users', teams:'set.teams', texts:'set.texts', conn:'set.conn', synclog:'set.synclog', hooks:'set.hooks', errors:'set.errors', notif:'set.notif', msg:'set.notif', crm:'set.crm', booking:'set.crm', salesrules:'set.crm', commission:'set.crm', planner:'set.crm', invset:'inv.stock', general:'set.general', rem:'dash.reminders' };
+window.SET_PERM  = { users:'set.users', teams:'set.teams', texts:'set.texts', conn:'set.conn', synclog:'set.synclog', hooks:'set.hooks', errors:'set.errors', notif:'set.notif', msg:'set.notif', crm:'set.crm', booking:'set.crm', salesrules:'set.crm', commission:'set.crm', planner:'set.crm', invset:'inv.stock', general:'set.general', rem:'dash.reminders', tbset:'tbonus.admin' };
 window.LOGI_VIEWS = ['orders','calls','cal'];
 window.navCanTab = t=>{
   /* 6.140.0 — logi.screen מפריד בין הנתונים לבין המסך.
@@ -6825,10 +6841,12 @@ window.navCanTab = t=>{
   if(t==='planner') return canView('crm.planner');
   /* 7.111.0 — prc.print (שורש, בלי ירושה) פותח את המסך במצב "הדפסה בלבד" — ראו ppOpen */
   if(t==='prc' && canView('prc.print')) return true;
+  /* 7.127.0 — "הבונוסים שלי" רק למי שיש לו בונוס: admin עוקף כל מפתח ב-pLevel, ולכן כאן במפורש. */
+  if(t==='tbmy') return canView('tbonus.mine') && !(typeof ME !== 'undefined' && ME && ME.role === 'admin');
   const k = TAB_PERM[t];
   return k ? canView(k) : true;
 };
-window.NAV_LAND_ORDER = ['today','tasks','leads','deals','customers','contacts','meets','paylinks','logi','revreq','docs','skus','inv','po','pays','sup','sinv','checks','prc','set','mkt','sana','comm','calc','chat'];
+window.NAV_LAND_ORDER = ['today','tasks','leads','deals','customers','contacts','meets','paylinks','logi','revreq','docs','skus','inv','po','pays','sup','sinv','checks','prc','set','mkt','sana','comm','tbon','tbmy','calc','chat'];
 window.navLanding = ()=> NAV_LAND_ORDER.find(t=>navCanTab(t)) || null;
 /* 7.101.0 — הקישור למודל התכנון: מצב איש מכירות (בלי מחירים ובלי סל). כתובת קבועה — לא מהמסד ולא מהמשתמש */
 const PLANNER_URL = 'https://build.ironfitness.co.il/?mode=sales';
@@ -7554,7 +7572,7 @@ $('#logoutBtn').onclick = async ()=>{
    עד 6.1.0 הניווט התבצע דרך b.click() על כפתור התפריט, ולכן כל מסך היה חייב
    כפתור ראשי משלו בסרגל. משנכנסו שבעת מסכי ה-CRM תחת קטגוריית אב אחת, אין
    לכל מסך כפתור ראשי — ולכן הניווט עבר לפונקציה אחת שאינה תלויה ב-DOM. */
-const NAV_TABS = ['today','leads','deals','paylinks','meets','customers','contacts','comm','pays','sup','sinv','checks','tasks','logi','revreq','skus','inv','po','prc','docs','set','mkt','sana','calc','chat'];
+const NAV_TABS = ['today','leads','deals','paylinks','meets','customers','contacts','comm','pays','sup','sinv','checks','tasks','logi','revreq','skus','inv','po','prc','docs','set','mkt','sana','tbon','tbmy','calc','chat'];
 let CUR_TAB = 'today';
 /* התצוגה הפנימית הנוכחית של כל מסך שיש לו תתי-קטגוריות — לצורך סימון הפריט הפעיל */
 const NAV_VIEW = {
@@ -7608,7 +7626,8 @@ window.navApplyPerms = ()=>{
       else if(b.dataset.view!==undefined){
         const wrap=b.closest('.nav-wrap');
         const tabs=wrap?(wrap.dataset.tabs||'').split(',').filter(Boolean):[];
-        if(tabs.includes('logi')) ok=canView(LOGI_PERM[b.dataset.view]||'logi');
+        /* 7.127.0 — הקבוצה נגלית גם בזכות "הבונוסים שלי"; תצוגות הלוגיסטיקה רק עם המסך עצמו (logi.screen) */
+        if(tabs.includes('logi')) ok=navCanTab('logi') && canView(LOGI_PERM[b.dataset.view]||'logi');
       }
       b.hidden = !ok;
     });
@@ -7652,6 +7671,8 @@ window.gotoTab = t=>{
   if(t==='sup')  siRender();
   if(t==='sinv') spiRender();
   if(t==='checks') chkRender();   /* 7.72.0 */
+  if(t==='tbon') tbRender();      /* 7.127.0 */
+  if(t==='tbmy') tbMyRender();    /* 7.127.0 */
   if(t==='revreq') rrRender();    /* 7.81.0 */
   if(t==='set') renderSettings();
   if(t==='today') dashLoad();
@@ -9707,6 +9728,17 @@ function mdEventsOn(ds){
   /* 6.193.0 — הטכנאי של הצוות הנוסף רואה את ההזמנה כמו זה של הצוות הראשי (רומן) */
   return evs.filter(e=> mine.includes(e.o.team||'') || (!!e.o.team2 && mine.includes(e.o.team2)));
 }
+/* 7.127.4 — אייקונים קוויים (בסגנון Lucide) לכרטיס הביקור, בלי אמוג'י */
+const MD_IC = {
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  pin:'<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  box:'<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  nav:'<path d="m3 11 19-9-9 19-2-8-8-2z"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M9 13h6M9 17h6"/>'
+};
+function mdIc(k){ return '<svg class="md-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MD_IC[k] + '</svg>'; }
 function mdCard(e){
   const o = e.o, svc = e.kind==='svc';
   const addr = [o.address||o.customer_address||'', o.city||''].filter(Boolean).join(', ');
@@ -9724,21 +9756,21 @@ function mdCard(e){
   /* הכרטיס עצמו לחיץ (רומן: "כפתור כרטיס למה נחוץ?"); כל כפתור בתוכו
      עוצר את הבעבוע, אחרת לחיצה על "חיוג" פותחת גם את הכרטיס. */
   return '<div class="md-card'+(svc?' svc':'')+(o.__fup?' fup':'')+'" role="button" tabindex="0" onclick="'+openCard+'" onkeydown="if(event.key===\'Enter\'){'+openCard+'}">'+
-    '<div class="md-hd"><b>'+esc(o.time_slot||'ללא שעה')+'</b>'+
+    '<div class="md-hd"><b class="md-time">'+mdIc('clock')+esc(o.time_slot||'ללא שעה')+'</b>'+
       (svc?'<span class="pill '+(o.urgency==='משביתה'?'p-red':'p-gray')+'">'+esc(o.urgency||'קריאת שירות')+'</span>':'')+
       (o.__fup?'<span class="pill" style="background:#fae8ff;color:#86198f">השלמה</span>':'')+
       (stDone?'<span class="pill p-green">הושלם ✓</span>':'')+
       ((e.dayTotal||1)>1?'<span class="pill p-gray">יום '+e.dayIdx+' מתוך '+e.dayTotal+'</span>':'')+
     '</div>'+
     '<div class="md-nm">'+esc(o.customer_name||'')+'</div>'+
-    (addr?'<div class="md-meta">'+esc(addr)+'</div>':'')+
-    (items?'<div class="md-meta">'+esc(items)+'</div>':'')+
+    (addr?'<div class="md-meta">'+mdIc('pin')+'<span>'+esc(addr)+'</span></div>':'')+
+    (items?'<div class="md-meta">'+mdIc('box')+'<span>'+esc(items)+'</span></div>':'')+
     (note?'<div class="md-note"><b>'+(svc?'הערות':'הערות מחסן')+'</b>'+esc(note)+'</div>':'')+
     '<div class="md-act">'+
-      (addr?'<a class="chip" target="_blank" rel="noopener" href="'+wazeUrl(addr)+'" onclick="event.stopPropagation()">ניווט</a>':'')+
-      (phone?'<a class="chip" href="tel:'+esc(String(phone))+'" onclick="event.stopPropagation()">חיוג</a>':'')+
-      (window.canEdit('docs.media.upload')?'<button type="button" class="chip" data-up="'+o.id+'" onclick="event.stopPropagation();uploadMedia(\''+(svc?'call':'order')+'\',\''+o.id+'\')">תמונות'+(mdPhotoN(svc?'call':'order', o.id)?' ('+mdPhotoN(svc?'call':'order', o.id)+')':'')+'</button>':'')+
-      (window.canEdit('docs.reports')?'<button type="button" class="chip" onclick="event.stopPropagation();mdReport(\''+o.id+'\',\''+(svc?'call':'order')+'\')">'+repName(svc?'call':'order')+(mdRepSigned(svc?'call':'order', o.id)?' ✓':'')+'</button>':'')+
+      (addr?'<a class="chip" target="_blank" rel="noopener" href="'+wazeUrl(addr)+'" onclick="event.stopPropagation()">'+mdIc('nav')+'ניווט</a>':'')+
+      (phone?'<a class="chip" href="tel:'+esc(String(phone))+'" onclick="event.stopPropagation()">'+mdIc('phone')+'חיוג</a>':'')+
+      (window.canEdit('docs.media.upload')?'<button type="button" class="chip" data-up="'+o.id+'" onclick="event.stopPropagation();uploadMedia(\''+(svc?'call':'order')+'\',\''+o.id+'\')">'+mdIc('cam')+'תמונות'+(mdPhotoN(svc?'call':'order', o.id)?' ('+mdPhotoN(svc?'call':'order', o.id)+')':'')+'</button>':'')+
+      (window.canEdit('docs.reports')?'<button type="button" class="chip" onclick="event.stopPropagation();mdReport(\''+o.id+'\',\''+(svc?'call':'order')+'\')">'+mdIc('file')+repName(svc?'call':'order')+(mdRepSigned(svc?'call':'order', o.id)?' ✓':'')+'</button>':'')+
       (canDone?'<button type="button" class="chip chip-done" onclick="event.stopPropagation();mdDone(\''+o.id+'\',\''+(svc?'call':'order')+'\')">✓ בוצע</button>':'')+
     '</div></div>';
 }
@@ -9826,6 +9858,7 @@ function noRepAsk(kind){
 async function renderMyDay(){
   const secEl = document.querySelector('.dash-sec[data-sec="myday"]');
   const el = $('#db-myday'); if(!el || !secEl) return;
+  try{ if(typeof tbInjectCss === 'function') tbInjectCss(); if(typeof tbDashMine === 'function') tbDashMine(); }catch(_e){}   /* 7.127.2 — "העמלות שלי החודש"; 7.127.4 — העיצוב של "היום שלי" ב-TB_CSS */
   if(!canView('dash.myday')){ el.innerHTML=''; return; }
   const from = isoD(new Date()), to = addDaysIso(from, 7);
   /* 7.10.0 — _mdAt נחתם רק אחרי טעינה מוצלחת; כשל = מצב מוצהר עם "נסה שוב" (mdFailHtml) */
@@ -9838,13 +9871,12 @@ async function renderMyDay(){
   const hide = window.canEdit('logi.cal') && !myDays.length && !tdFail;
   if(hide !== window.MD_HIDE){ window.MD_HIDE = hide; applyDashboard(); }
   if(hide){ el.innerHTML=''; return; }
-  const tog = '<div class="md-tog">'+
-    '<button type="button" class="chip '+(MD_VIEW==='day'?'active':'')+'" onclick="mdView(\'day\')">היום</button>'+
-    '<button type="button" class="chip '+(MD_VIEW==='week'?'active':'')+'" onclick="mdView(\'week\')">השבוע</button>'+
-    '<button type="button" class="chip '+(MD_VIEW==='hist'?'active':'')+'" onclick="mdView(\'hist\')">היסטוריה</button>'+
+  /* 7.127.4 — כותרת "היום שלי" + בורר מקטעים (התאריך כבר בראש הדשבורד, ב-#dash-date) */
+  const mdTab = (v, t) => '<button type="button" class="chip '+(MD_VIEW===v?'active':'')+'" aria-pressed="'+(MD_VIEW===v)+'" onclick="mdView(\''+v+'\')">'+t+'</button>';
+  const tog = '<div class="md-top"><div class="md-ttl"><h2>היום שלי</h2><div class="md-sub">'+
     (myTeams(from).length?'<span class="pill p-gray">'+esc(myTeams(from).join(' · '))+'</span>':'')+
-    '<span id="md-fresh"></span>'+
-    '</div>';
+    '<span id="md-fresh"></span></div></div>'+
+    '<div class="md-tog" role="group" aria-label="תצוגה">'+mdTab('day','היום')+mdTab('week','השבוע')+mdTab('hist','היסטוריה')+'</div></div>';
   if(MD_VIEW === 'hist'){
     /* 7.77.0 — השיבוץ של העבר נטען לפי דרישה. תאריך שנכשל נטען שוב בציור הבא (נסה שוב / רענון אוטומטי). */
     const tok = ++_mdHistTok;
@@ -18223,7 +18255,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'flatcap-2026-12-20a';
+const BUILD_ID = 'tbmgr-2026-12-21a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -24382,7 +24414,7 @@ window.dlShipCalc = async (dealId)=>{
 function settingsCats(){
   /* 6.24.0 — התפריט נגזר ממפתחות ההרשאה set.*, לא מתפקיד המשתמש.
      ללא אימוג׳ים — רומן 29/07/2026 */
-  const all = [['users','משתמשים והרשאות'],['teams','צוותי לוגיסטיקה'],['texts','טקסטים ומסמכים'],['conn','חיבורים'],['synclog','יומן סנכרון'],['hooks','יומן וובהוקים'],['errors','יומן שגיאות'],['notif','התראות'],['msg','הודעה לעובד'],['crm','CRM ולוגיסטיקה'],['booking','תיאום פגישות מהאתר'],['salesrules','כללי מכירה'],['commission','מדרגות עמלה'],['planner','BUILD'],['invset','הגדרות מלאי'],['general','כללי'],['rem','תזכורת משימות']];
+  const all = [['users','משתמשים והרשאות'],['teams','צוותי לוגיסטיקה'],['texts','טקסטים ומסמכים'],['conn','חיבורים'],['synclog','יומן סנכרון'],['hooks','יומן וובהוקים'],['errors','יומן שגיאות'],['notif','התראות'],['msg','הודעה לעובד'],['crm','CRM ולוגיסטיקה'],['booking','תיאום פגישות מהאתר'],['salesrules','כללי מכירה'],['commission','מדרגות עמלה מכירות'],['planner','BUILD'],['invset','הגדרות מלאי'],['general','כללי'],['rem','תזכורת משימות'],['tbset','עמלות התקנה וסבלות']];
   try{ return all.filter(c=> canView(SET_PERM[c[0]])); }catch(_e){ return []; }
 }
 /* ═══ 7.22.0 — setmin: 11 קטגוריות ⇒ 5 ════════════════════════════════════════
@@ -24394,7 +24426,7 @@ function settingsCats(){
    🔴 כל מסך ב-settingsCats חייב להופיע כאן פעם אחת בדיוק (נאכף בבנייה) — מסך שלא שויך נעלם מהתפריט בלי שגיאה. */
 const SET_GROUPS = [
   ['users',   'משתמשים והרשאות', ['users']],
-  ['crm',     'CRM ולוגיסטיקה',   ['crm','booking','salesrules','commission','planner','invset','teams']],   /* 7.96.0 — plannercfg · 7.100.0 — invplan */
+  ['crm',     'CRM ולוגיסטיקה',   ['crm','booking','salesrules','commission','planner','invset','teams','tbset']],   /* 7.96.0 — plannercfg · 7.100.0 — invplan */
   ['texts',   'טקסטים ומסמכים',   ['texts']],
   ['logs',    'חיבורים ויומנים',  ['conn','synclog','hooks','errors']],
   ['general', 'כללי',             ['general','notif','msg','rem']],   /* 7.95.0 — remset */
@@ -25190,6 +25222,8 @@ function renderSettings(){
     body = plannerSetHtml();   /* 7.96.0 — plannercfg */
   } else if(SET_VIEW==='invset' && canView('inv.stock')){
     body = invSetHtml();   /* 7.100.0 — invplan */
+  } else if(SET_VIEW==='tbset' && canView('tbonus.admin')){
+    body = '<div id="tbs-wrap">' + crmLoading() + '</div>';   /* 7.127.2 — tbset: רומן בלבד (tbonus.admin) */
   } else if(SET_VIEW==='conn'){
     body = integHtml();
   } else if(SET_VIEW==='synclog' && canView('set.synclog')){
@@ -25232,6 +25266,7 @@ function renderSettings(){
   if(SET_VIEW==='commission' && canView('set.crm')) ctsLoad();   /* 7.50.0 */
   if(SET_VIEW==='msg' && canView('set.notif')) amLoad();   /* 7.75.0 — admnote */
   if(SET_VIEW==='rem' && canView('dash.reminders')) remsLoad();   /* 7.95.0 — remset */
+  if(SET_VIEW==='tbset' && canView('tbonus.admin')) tbSetLoad();   /* 7.127.2 — tbset */
   stWire(el);
 }
 /* ═══ 7.75.0 — admnote: "הודעה לעובד" (רומן, 15/11/2026) ══════════════════════════════════════
@@ -29365,7 +29400,7 @@ function ccRulesPaint(){
    חודשים שלפני החודש שנבחר נשארים על הגרסה שלהם, ולכן עריכה אינה משנה עמלה שכבר חושבה. */
 const CTS = { rows:[], edit:[], from:'' };
 function ctsHtml(){
-  return '<div class="st-top"><h2 class="sec">מדרגות עמלה</h2></div><div class="note">מדרגות מצטברות על סך המכירות של איש המכירות בחודש, לפני מע״מ. '
+  return '<div class="st-top"><h2 class="sec">מדרגות עמלה מכירות</h2></div><div class="note">מדרגות מצטברות על סך המכירות של איש המכירות בחודש, לפני מע״מ. '
     + 'שמירה יוצרת גרסה חדשה מהחודש שבוחרים; החודשים שלפניו נשארים על המדרגות שלהם, וחודש שנסגר לא משתנה.</div>'
     + '<div id="cts-box">'+crmLoading('טוען מדרגות…')+'</div>';
 }
@@ -44464,6 +44499,1290 @@ window.rrEditName = async function(order, ev){
    ע"י המערכת, ושם הקובץ של המשתמש חי ב-image_name בלבד. הקריאה מהצילום: פונקציית הקצה check-extract — היא מחזירה
    שדות ואינה כותבת; השורה נשמרת מכאן כ-needs_review=true ונשארת "לבדיקה" עד שמאשרים אותה בכרטיס.
    🔴 שק "לבדיקה" אינו נספר בשום אריח ובשום חלון: סכום שאיש לא אישר אינו סכום שאפשר לתכנן לפיו. */
+/* ===== בונוסים לטכנאים (7.127.0 tbonus, 21/12/2026) =====
+   רומן, 20/12/2026: מודול במקום האקסל "מעקב סבלות". סבלות (012) = 100% מהסכום · התקנה (IN-2) = 7.5% · הבסיס הוא
+   סכום שורת השירות בפריוריטי אחרי הנחות ולפני מע״מ · חלוקה שווה לפי השיבוץ היומי, באגורות, כך שהחלקים מסתכמים בדיוק.
+   🔴 כל החישוב והאכיפה בשרת (ord.tb_recalc_order, ord.tb_gate). כאן אין חישוב בונוס — רק תצוגה, ועריכה דרך RPC.
+   🔴 אין from() על ord.tb_* / ord.order_item_prices — אין להן GRANT ל-authenticated (מחיר שורה הוא מידע מסחרי). */
+const TB_CSS = `
+#tab-tbon .tb-bar, #tab-tbmy .tb-bar{ display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin:0 0 var(--sp-3); }
+/* 7.127.1 — בלי גלילה פנימית: הכלל הגלובלי .tbl-wrap:has(> table.tbl){max-height:calc(100vh - 215px)} יצר גלילה בתוך גלילה */
+#tab-tbon .tbl-wrap:has(> table.tbl), #tab-tbmy .tbl-wrap:has(> table.tbl){ max-height:none; }
+.tb-elig{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:var(--sp-1) var(--sp-3); margin:0 0 var(--sp-3); }
+.tb-elig label{ display:flex; gap:var(--sp-1h); align-items:center; font-size:var(--fs-md); cursor:pointer; }
+#tab-tbon .tb-flt{ display:contents; }
+#tab-tbon .tb-flt.hidden{ display:none; }
+#tab-tbon .tb-dl{ display:inline-flex; align-items:center; gap:var(--sp-1h); font-size:var(--fs-sm); color:var(--ink-2); font-weight:600; white-space:nowrap; }
+#tab-tbon .tb-bar input, #tab-tbon .tb-bar select{ padding:var(--sp-1) var(--sp-2); border:1px solid var(--field-bd); border-radius:var(--r-md);
+  font:inherit; font-size:var(--fs-md); min-height:var(--ctl-h-md); box-sizing:border-box; background-color:#fff; }
+#tab-tbon .tb-q{ flex:0 1 240px; min-width:150px; width:auto; }
+#tab-tbon .tb-bar select{ width:auto; flex:0 1 190px; min-width:140px; }
+#tab-tbon .tb-sp{ flex:1 1 auto; }
+#tab-tbon .tb-bar .ghost{ min-height:var(--ctl-h-md); box-sizing:border-box; }
+.tb-warn{ background-color:var(--new-bg); border:1px solid var(--warn); border-radius:var(--r-md); padding:var(--sp-2h) var(--sp-3);
+  margin:0 0 var(--sp-3); font-size:var(--fs-md); line-height:1.5; }
+.tb-info{ background-color:var(--bg-muted); border:1px solid var(--line); border-radius:var(--r-md); padding:var(--sp-2h) var(--sp-3);
+  margin:0 0 var(--sp-3); font-size:var(--fs-sm); line-height:1.6; color:var(--ink-2); }
+.tb-h{ font-size:var(--fs-lg); color:var(--navy); margin:var(--sp-4) 0 var(--sp-2); display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; }
+.tb-h small{ font-size:var(--fs-sm); color:var(--ink-3); font-weight:400; }
+.tb-st{ display:inline-block; padding:1px var(--sp-2); border-radius:var(--r-pill); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+.tb-st.pend{ background-color:var(--amber-bg); color:var(--warn-ink); }
+.tb-st.rev{ background-color:var(--red-bg); color:var(--red); }
+.tb-st.ok{ background-color:#e7f6ec; color:var(--ok); }
+.tb-st.hist{ background-color:var(--bg-muted); color:var(--ink-2); }
+.tb-st.void{ background-color:var(--bg-muted); color:var(--ink-3); text-decoration:line-through; }
+.tb-st.lock{ background-color:var(--navy); color:#fff; }
+.tb-exc{ display:block; font-size:var(--fs-xs); color:var(--red); margin-top:var(--sp-0h); line-height:1.4; white-space:normal; max-width:240px; }
+.tb-hint{ font-size:var(--fs-sm); color:var(--ink-3); line-height:1.5; }
+.tb-amt b{ font-variant-numeric:tabular-nums; }
+.tb-amt small{ display:block; font-size:var(--fs-xs); color:var(--ink-3); white-space:nowrap; }
+.tb-pp{ font-size:var(--fs-sm); line-height:1.5; white-space:normal; min-width:200px; }
+.tb-pp .tb-pc{ color:var(--ink-3); font-size:var(--fs-xs); }
+.tb-pp .tb-so{ color:var(--ink-3); }
+#tab-tbon tr.tb-row{ cursor:pointer; }
+#tab-tbon tr.tb-wrow{ cursor:pointer; }
+#tab-tbon tr.tb-wrow.on td{ background-color:var(--bg-muted); }
+#tab-tbon td.num, #tab-tbmy td.num{ text-align:left; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#tab-tbon tfoot td{ font-weight:800; border-top:1px solid var(--line-strong); }
+#tab-tbon .tb-ord{ border:0; background:none; padding:0; font:inherit; color:var(--navy); font-weight:700; cursor:pointer; text-decoration:underline; }
+#tab-tbon .tb-ord.ro{ color:inherit; text-decoration:none; cursor:default; font-weight:600; }
+#tab-tbon .tb-bulk{ display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin:0 0 var(--sp-2); }
+#tab-tbon .tb-bulk .btn{ width:auto; }
+#tab-tbon .tb-back{ cursor:pointer; color:var(--navy); font:inherit; font-size:var(--fs-md); font-weight:600; margin:0 0 var(--sp-3);
+  padding:0; display:inline-block; background:none; border:0; }
+.tb-card{ background-color:#fff; border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--sp-4); margin:0 0 var(--sp-3); }
+.tb-card .tb-ttl{ margin:0 0 var(--sp-3); font-size:var(--fs-xl); color:var(--navy); display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; }
+.tb-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:var(--sp-3); }
+.tb-card .tb-grid{ margin-top:var(--sp-3); }
+.tb-kv{ display:grid; grid-template-columns:auto 1fr; gap:var(--sp-1) var(--sp-3); font-size:var(--fs-md); }
+.tb-kv dt{ color:var(--ink-3); }
+.tb-kv dd{ margin:0; font-weight:600; }
+.tb-act{ display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center; margin-top:var(--sp-3); }
+.tb-act .btn{ width:auto; }
+.tb-comp{ border:1px solid var(--line); border-radius:var(--r-md); padding:var(--sp-2h) var(--sp-3); }
+.tb-comp h4{ margin:0 0 var(--sp-2); font-size:var(--fs-md); color:var(--navy); display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; }
+.tb-pick{ display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:var(--sp-1) var(--sp-3); margin:var(--sp-2) 0; }
+.tb-pick label{ display:flex; gap:var(--sp-1h); align-items:center; font-size:var(--fs-sm); cursor:pointer; }
+.tb-pick .tb-pm{ color:var(--ink-3); font-size:var(--fs-xs); }
+.tb-adj{ display:flex; gap:var(--sp-2); align-items:end; flex-wrap:wrap; }
+.tb-adj label{ display:flex; flex-direction:column; gap:var(--sp-0h); font-size:var(--fs-label); font-weight:600; color:var(--ink-2); }
+.tb-adj input, .tb-set input, .tb-set select{ padding:var(--sp-1) var(--sp-2); border:1px solid var(--field-bd); border-radius:var(--r-md);
+  font:inherit; font-size:var(--fs-md); min-height:var(--ctl-h-md); box-sizing:border-box; background-color:#fff; }
+.tb-adj input{ width:140px; }
+.tb-log{ font-size:var(--fs-sm); color:var(--ink-2); line-height:1.6; max-height:320px; overflow:auto; }
+.tb-log div{ border-bottom:1px solid var(--line-soft); padding:var(--sp-1) 0; }
+.tb-log b{ color:var(--ink-1); }
+.tb-set .tb-row2{ display:flex; gap:var(--sp-2); align-items:end; flex-wrap:wrap; margin:var(--sp-2) 0; }
+.tb-set .tb-row2 label{ display:flex; flex-direction:column; gap:var(--sp-0h); font-size:var(--fs-label); font-weight:600; color:var(--ink-2); }
+.tb-set .tb-row2 .btn{ width:auto; }
+.tb-set td select{ min-height:var(--ctl-h-sm); }
+.tb-ordblk{ margin-top:var(--sp-4); padding:var(--sp-3); border:1px solid var(--line); border-radius:var(--r-lg); background-color:var(--bg-subtle); }
+.tb-ordblk .tb-oh{ font-weight:800; font-size:var(--fs-md); margin-bottom:var(--sp-2); display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; }
+.tb-ordblk .tb-oh .ghost{ margin-inline-start:auto; }
+/* 7.127.3 — tbmyux: "העמלות שלי" (רומן, 21/12/2026): "מתקין שנכנס למסך יבין תוך 3 שניות כמה צבר, כמה אושר, כמה ממתין ואיך חושבה העמלה".
+   מ-7.127.4 על טוקני המערכת (--navy, --line, --ink-2, --r-lg, --sh-card), בהיר תמיד (color-scheme:light). כל הכללים תחת #tab-tbmy — אין השפעה על מסכים אחרים. */
+#tab-tbmy{ --tbm-card:#fff; --tbm-ink:var(--dark); --tbm-ink2:var(--ink-2); --tbm-line:var(--line); --tbm-soft:var(--bg-subtle);
+  --tbm-acc:var(--navy); --tbm-acc-bg:#EEF3F7; --tbm-sh:var(--sh-card);   /* 7.127.4 — טוקני המערכת (רומן: "תיישר למערכת") */
+  --tbm-cols:76px minmax(0,1fr) 190px 150px 24px;
+  color-scheme:light; color:var(--tbm-ink); }
+#tbm-body{ max-width:1100px; margin-inline:auto; padding:8px 0 40px; }
+#tab-tbmy .tbm-ic{ width:18px; height:18px; flex:none; }
+#tab-tbmy .tbm-ic.sm{ width:16px; height:16px; }
+#tab-tbmy .tbm-ic.lg{ width:30px; height:30px; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-ic.org{ color:#9a3412; }
+#tab-tbmy .tbm-ic.teal{ color:#166534; }
+#tab-tbmy bdi{ unicode-bidi:isolate; }
+/* כותרת + בורר חודש */
+#tab-tbmy .tbm-hd{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 18px; }
+#tab-tbmy .tbm-hd h2{ margin:0; font-size:28px; font-weight:800; line-height:1.2; color:var(--navy); letter-spacing:-.01em; }
+#tab-tbmy .tbm-pick{ position:relative; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; flex:none;
+  background-color:var(--tbm-card); border:1px solid var(--tbm-line); border-radius:var(--r-md); color:var(--tbm-ink); font-size:var(--fs-lg); font-weight:600; cursor:pointer; }
+#tab-tbmy .tbm-pick:hover{ border-color:#cbd5e1; }
+#tab-tbmy .tbm-pick:focus-within{ border-color:var(--tbm-acc); box-shadow:var(--sh-focus); }
+#tab-tbmy .tbm-pick .tbm-ic{ color:var(--tbm-ink2); }
+#tab-tbmy .tbm-pick select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; border:0; }
+#tab-tbmy .tbm-note{ margin:-6px 0 14px; font-size:14px; color:var(--tbm-ink2); }
+/* כרטיס הסיכום */
+#tab-tbmy .tbm-sum{ display:grid; grid-template-columns:41fr 29.5fr 29.5fr; background-color:var(--tbm-card); border:1px solid var(--tbm-line);
+  border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--tbm-sh); margin:0 0 28px; }
+#tab-tbmy .tbm-z{ display:flex; flex-direction:column; justify-content:center; gap:6px; padding:22px 26px; min-width:0; }
+#tab-tbmy .tbm-z + .tbm-z{ border-inline-start:1px solid var(--tbm-line); }
+#tab-tbmy .tbm-z.main{ position:relative; background-image:linear-gradient(135deg,#E6EEF4,#F8FAFC); }
+#tab-tbmy .tbm-z.main::before{ content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:repeating-linear-gradient(-58deg, rgba(0,45,72,.06) 0 2px, transparent 2px 18px);
+  -webkit-mask-image:linear-gradient(to left, #000 0, transparent 46%); mask-image:linear-gradient(to left, #000 0, transparent 46%); }
+#tab-tbmy .tbm-z > *{ position:relative; }
+#tab-tbmy .tbm-z .k{ display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-z .r{ display:flex; flex-direction:column; gap:6px; }
+#tab-tbmy .tbm-z .v{ font-size:28px; font-weight:800; line-height:1.15; color:var(--tbm-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#tab-tbmy .tbm-z.main .v{ font-size:40px; }
+#tab-tbmy .tbm-z .s{ display:flex; align-items:center; gap:6px; font-size:14px; color:var(--tbm-ink2); }
+/* פירוט העבודות */
+#tab-tbmy .tbm-sec{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; }
+#tab-tbmy .tbm-sec h3{ margin:0; font-size:20px; font-weight:800; color:var(--navy); }
+#tab-tbmy .tbm-help{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; background:none; border:0; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:600; color:var(--tbm-acc); }
+#tab-tbmy .tbm-help:hover{ text-decoration:underline; }
+#tab-tbmy .tbm-how{ margin:0 0 14px; padding:14px 18px; background-color:var(--tbm-card); border:1px solid var(--tbm-line); border-inline-start:3px solid var(--tbm-acc);
+  border-radius:var(--r-lg); font-size:14px; line-height:1.75; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-how b{ color:var(--tbm-ink); }
+#tab-tbmy .tbm-tools{ display:flex; gap:10px; margin:0 0 12px; }
+#tab-tbmy .tbm-search{ position:relative; flex:1; min-width:0; display:block; }
+#tab-tbmy .tbm-search .tbm-ic{ position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%); color:var(--tbm-ink2); pointer-events:none; }
+#tab-tbmy .tbm-search input{ width:100%; min-height:44px; padding-inline-start:44px; padding-inline-end:14px; box-sizing:border-box;
+  background-color:var(--tbm-card); border:1px solid var(--tbm-line); border-radius:var(--r-md); font:inherit; font-size:var(--fs-lg); color:var(--tbm-ink); }
+#tab-tbmy .tbm-search input::placeholder{ color:var(--ink-3); }
+#tab-tbmy .tbm-search input:focus{ outline:0; border-color:var(--tbm-acc); box-shadow:var(--sh-focus); }
+#tab-tbmy .tbm-found{ margin:0 0 10px; font-size:14px; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-found b{ color:var(--tbm-ink); font-weight:700; }
+/* הרשימה */
+#tab-tbmy .tbm-list{ background-color:var(--tbm-card); border:1px solid var(--tbm-line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--tbm-sh); }
+#tab-tbmy .tbm-head{ display:grid; grid-template-columns:var(--tbm-cols); gap:0 16px; align-items:center; min-height:46px; padding:0 22px;
+  background-color:var(--navy); font-size:var(--fs-sm); font-weight:700; color:#fff; }
+#tab-tbmy .tbm-head .num, #tab-tbmy .tbm-amtw{ text-align:left; }
+#tab-tbmy .tbm-item + .tbm-item{ border-top:1px solid var(--tbm-line); }
+#tab-tbmy .tbm-row{ display:grid; grid-template-columns:var(--tbm-cols); gap:0 16px; align-items:center; width:100%; min-height:72px; padding:12px 22px;
+  background-color:var(--tbm-card); border:0; margin:0; cursor:pointer; font:inherit; color:inherit; text-align:start; transition:background-color .15s; }
+@media (hover:hover){ #tab-tbmy .tbm-row:hover{ background-color:var(--tbm-soft); } }
+#tab-tbmy .tbm-row:focus-visible{ outline:2px solid var(--tbm-acc); outline-offset:-2px; }
+#tab-tbmy .tbm-item.open .tbm-row{ background-color:var(--tbm-acc-bg); box-shadow:inset -3px 0 0 var(--tbm-acc); }
+#tab-tbmy .tbm-date{ font-size:15px; font-weight:600; color:var(--tbm-ink2); font-variant-numeric:tabular-nums; }
+#tab-tbmy .tbm-cust{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+#tab-tbmy .tbm-cn{ font-size:16px; font-weight:700; line-height:1.35; color:var(--tbm-ink); overflow-wrap:anywhere; }
+#tab-tbmy .tbm-co{ font-size:13px; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-meta{ display:none; font-size:13px; line-height:1.5; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-mseg{ white-space:nowrap; }
+#tab-tbmy .tbm-type{ display:inline-flex; align-items:center; gap:6px; font-size:15px; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-type .tbm-ic{ width:17px; height:17px; }
+#tab-tbmy .tbm-type.both{ color:var(--tbm-acc); font-weight:700; }
+#tab-tbmy .tbm-amtw{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:0; }
+#tab-tbmy .tbm-amt{ font-size:18px; font-weight:800; color:var(--tbm-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#tab-tbmy .tbm-chev{ justify-self:end; color:var(--tbm-ink2); transition:transform .2s ease; }
+#tab-tbmy .tbm-item.open .tbm-chev{ transform:rotate(180deg); color:var(--tbm-acc); }
+#tab-tbmy .tbm-st{ display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+#tab-tbmy .tbm-st .tbm-ic{ width:13px; height:13px; }
+#tab-tbmy .tbm-st.pend{ color:#9a3412; background-color:#ffedd5; }   /* .p-orange */
+#tab-tbmy .tbm-st.ok{ color:#166534; background-color:#dcfce7; }   /* .p-green */
+#tab-tbmy .tbm-st.void{ color:var(--ink-2); background-color:var(--bg-muted); }   /* .p-gray */
+/* פירוט — accordion */
+#tab-tbmy .tbm-det{ display:grid; grid-template-rows:0fr; background-color:var(--tbm-soft); transition:grid-template-rows .22s ease; }
+#tab-tbmy .tbm-det > div{ overflow:hidden; min-height:0; visibility:hidden; transition:visibility .22s; }
+#tab-tbmy .tbm-item.open .tbm-det{ grid-template-rows:1fr; box-shadow:inset -3px 0 0 var(--tbm-acc); }
+#tab-tbmy .tbm-item.open .tbm-det > div{ visibility:visible; }
+#tab-tbmy .tbm-dg{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px 28px; padding:16px 22px 18px; padding-inline-start:116px;
+  border-top:1px solid var(--tbm-line); }
+#tab-tbmy .tbm-dv{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+#tab-tbmy .tbm-dv .k{ font-size:13px; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-dv .v{ font-size:16px; font-weight:600; color:var(--tbm-ink); font-variant-numeric:tabular-nums; }
+#tab-tbmy .tbm-dv.fin .v{ font-size:20px; font-weight:800; color:var(--tbm-acc); }
+#tab-tbmy .tbm-dn{ grid-column:1 / -1; padding-top:10px; border-top:1px dashed var(--tbm-line); font-size:13px; line-height:1.6; color:var(--tbm-ink2); }
+#tab-tbmy .tbm-more{ display:flex; justify-content:center; padding:14px 0 0; }
+#tab-tbmy .tbm-btn{ min-height:44px; padding:0 22px; background-color:var(--tbm-card); border:1px solid var(--tbm-line); border-radius:var(--r-md); cursor:pointer;
+  font:inherit; font-size:var(--fs-lg); font-weight:700; color:var(--tbm-acc); }
+#tab-tbmy .tbm-btn:hover{ border-color:var(--tbm-acc); }
+#tab-tbmy .tbm-empty{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:44px 20px; text-align:center; font-size:16px; font-weight:600; color:var(--tbm-ink2); }
+/* טעינה */
+#tab-tbmy .tbm-sk{ display:block; border-radius:10px; background-image:linear-gradient(90deg,var(--bg-muted) 0,var(--bg-subtle) 50%,var(--bg-muted) 100%); background-size:200% 100%;
+  animation:tbmsk 1.2s ease-in-out infinite; }
+@keyframes tbmsk{ from{ background-position:100% 0; } to{ background-position:-100% 0; } }
+@media (prefers-reduced-motion:reduce){ #tab-tbmy .tbm-sk{ animation:none; } #tab-tbmy .tbm-det, #tab-tbmy .tbm-chev{ transition:none; } }
+#tab-tbmy .tbm-sk.sk-t{ width:190px; height:32px; }
+#tab-tbmy .tbm-sk.sk-m{ width:150px; height:44px; border-radius:var(--r-md); }
+#tab-tbmy .tbm-sk.sk-sum{ height:132px; border-radius:var(--r-lg); margin:0 0 28px; }
+#tab-tbmy .tbm-skr{ display:grid; grid-template-columns:60px 1fr 110px; gap:16px; align-items:center; padding:22px; }
+#tab-tbmy .tbm-skr + .tbm-skr{ border-top:1px solid var(--tbm-line); }
+#tab-tbmy .tbm-sk.sk-a{ height:14px; } #tab-tbmy .tbm-sk.sk-b{ height:18px; width:60%; } #tab-tbmy .tbm-sk.sk-c{ height:18px; }
+/* טאבלט: עמודות הצד צרות יותר — שם הלקוח מקבל את הרוחב */
+@media (min-width:760px) and (max-width:1024px){
+  #tab-tbmy{ --tbm-cols:58px minmax(0,1fr) 150px 124px 20px; }
+  #tab-tbmy .tbm-row, #tab-tbmy .tbm-head{ gap:0 12px; padding-inline:16px; }
+  #tab-tbmy .tbm-dg{ padding-inline-start:86px; }
+  #tab-tbmy .tbm-z{ padding:18px; }
+  #tab-tbmy .tbm-z.main .v{ font-size:34px; }
+  #tab-tbmy .tbm-z .v{ font-size:24px; }
+}
+/* מובייל — עדיפות: המתקינים בשטח */
+@media (max-width:759.98px){
+  #tbm-body{ padding:2px 0 28px; }
+  #tab-tbmy .tbm-hd{ margin-bottom:14px; }
+  #tab-tbmy .tbm-hd h2{ font-size:clamp(22px, 6.4vw, 24px); }
+  #tab-tbmy .tbm-pick{ padding:0 12px; font-size:14px; gap:6px; }
+  #tab-tbmy .tbm-sum{ grid-template-columns:1fr 1fr; margin-bottom:22px; }
+  #tab-tbmy .tbm-z{ padding:16px; }
+  #tab-tbmy .tbm-z.main{ grid-column:1 / -1; }
+  #tab-tbmy .tbm-z.main .r{ flex-direction:row; align-items:flex-end; justify-content:space-between; gap:12px; }
+  #tab-tbmy .tbm-z.main .v{ font-size:clamp(28px, 8.6vw, 32px); }
+  #tab-tbmy .tbm-z + .tbm-z{ border-top:1px solid var(--tbm-line); }
+  #tab-tbmy .tbm-z.pend{ border-inline-start:0; }
+  #tab-tbmy .tbm-z .k{ font-size:14px; }
+  #tab-tbmy .tbm-z .v{ font-size:clamp(19px, 6vw, 22px); }
+  #tab-tbmy .tbm-z .s{ font-size:13px; }
+  #tab-tbmy .tbm-sec h3{ font-size:18px; }
+  #tab-tbmy .tbm-help{ font-size:14px; }
+  #tab-tbmy .tbm-search input{ font-size:16px; }
+  #tab-tbmy .tbm-sort{ width:44px; padding:0; justify-content:center; }
+  #tab-tbmy .tbm-sort .l, #tab-tbmy .tbm-sort .sm{ display:none; }
+  #tab-tbmy .tbm-head{ display:none; }
+  #tab-tbmy .tbm-row{ grid-template-columns:minmax(0,1fr) auto 20px; grid-template-areas:"c a ch"; gap:0 10px; min-height:66px; padding:12px 14px; }
+  #tab-tbmy .tbm-date, #tab-tbmy .tbm-tcell, #tab-tbmy .tbm-co{ display:none; }
+  #tab-tbmy .tbm-cust{ grid-area:c; }
+  #tab-tbmy .tbm-meta{ display:block; }
+  #tab-tbmy .tbm-amtw{ grid-area:a; }
+  #tab-tbmy .tbm-chev{ grid-area:ch; }
+  #tab-tbmy .tbm-amt{ font-size:17px; }
+  #tab-tbmy .tbm-dg{ grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px 16px; padding:14px; }
+  #tab-tbmy .tbm-sk.sk-sum{ height:170px; }
+}
+/* 7.127.5 — tbmgr: מסך "עמלות התקנה וסבלות" בשפה של "העמלות שלי" (טוקני המערכת). הכול תחת #tab-tbon. */
+#tab-tbon{ color-scheme:light; }
+#tab-tbon > #tb-note, #tab-tbon > #tb-bar, #tab-tbon > #tb-tiles, #tab-tbon > #tb-body{ max-width:1100px; margin-inline:auto; }
+#tab-tbon #tb-bar{ display:block; margin:0; }
+#tab-tbon #tb-tiles{ display:block; margin:0; }
+#tab-tbon .tbm-ic{ width:18px; height:18px; flex:none; }
+#tab-tbon .tbm-ic.sm{ width:15px; height:15px; }
+#tab-tbon .tbm-ic.lg{ width:30px; height:30px; color:var(--ink-3); }
+#tab-tbon .tbm-ic.org{ color:#9a3412; }
+#tab-tbon .tbm-ic.teal{ color:#166534; }
+#tab-tbon bdi{ unicode-bidi:isolate; }
+#tab-tbon .tbx-hd{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 16px; margin:8px 0 18px; }
+#tab-tbon .tbx-hd.hidden{ display:none; }
+#tab-tbon .tbx-hd h2{ margin:0; font-size:28px; font-weight:800; line-height:1.2; color:var(--navy); }
+#tab-tbon .tbx-ha{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#tab-tbon .tbx-pick, #tab-tbon .tbx-btn{ position:relative; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; box-sizing:border-box;
+  background-color:#fff; border:1px solid var(--line); border-radius:var(--r-md); font:inherit; font-size:var(--fs-lg); font-weight:600; color:var(--dark); cursor:pointer; }
+#tab-tbon .tbx-btn{ color:var(--navy); font-size:var(--fs-md); }
+#tab-tbon .tbx-pick:hover, #tab-tbon .tbx-btn:hover{ border-color:#cbd5e1; }
+#tab-tbon .tbx-pick:focus-within, #tab-tbon .tbx-btn:focus-visible{ outline:none; border-color:var(--navy); box-shadow:var(--sh-focus); }
+#tab-tbon .tbx-btn:disabled{ opacity:.6; cursor:default; }
+#tab-tbon .tbx-month input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; margin:0; }
+#tab-tbon .tbx-sel select{ appearance:none; -webkit-appearance:none; border:0; background:none; box-shadow:none; font:inherit; font-size:var(--fs-md); font-weight:600;
+  color:var(--dark); padding:0; min-height:42px; cursor:pointer; outline:none; max-width:180px; }
+#tab-tbon .tbx-sel .tbm-ic:last-child{ color:var(--ink-3); pointer-events:none; }
+#tab-tbon .tb-card.tbx-job{ margin:0; padding:0; background-color:transparent; border:0; box-shadow:none; }
+/* הסיכום */
+#tab-tbon .tbx-sum{ display:grid; grid-template-columns:41fr 29.5fr 29.5fr; margin:0 0 28px; background-color:#fff; border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+#tab-tbon .tbx-z{ display:flex; flex-direction:column; justify-content:center; gap:6px; min-width:0; padding:20px 24px; margin:0; border:0;
+  background-color:transparent; font:inherit; color:var(--dark); text-align:start; }
+#tab-tbon button.tbx-z{ cursor:pointer; }
+#tab-tbon button.tbx-z:hover{ background-color:var(--bg-subtle); }
+#tab-tbon button.tbx-z:focus-visible{ outline:none; box-shadow:inset 0 0 0 2px var(--navy); }
+#tab-tbon .tbx-z.on{ box-shadow:inset 0 -3px 0 var(--navy); background-color:#EEF3F7; }
+#tab-tbon .tbx-z + .tbx-z{ border-inline-start:1px solid var(--line); }
+#tab-tbon .tbx-z.main{ background-image:repeating-linear-gradient(-58deg, rgba(0,45,72,.06) 0 2px, transparent 2px 18px), linear-gradient(135deg,#E6EEF4,#F8FAFC); }
+#tab-tbon .tbx-z .k{ display:flex; align-items:center; gap:6px; font-size:var(--fs-md); font-weight:700; color:var(--ink-2); }
+#tab-tbon .tbx-z.main .k{ font-weight:800; color:var(--navy); }
+#tab-tbon .tbx-z .v{ font-size:26px; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
+#tab-tbon .tbx-z.main .v{ font-size:36px; color:var(--navy); }
+#tab-tbon .tbx-z .s{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:18px; font-size:var(--fs-sm); color:var(--ink-2); }
+#tab-tbon .tbx-z .s .red{ color:var(--red); font-weight:700; }
+/* מקטעים וכרטיסים */
+#tab-tbon .tbx-sec{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
+#tab-tbon .tbx-sec h3{ margin:0; font-size:20px; font-weight:800; color:var(--navy); }
+#tab-tbon .tbx-sec small{ font-size:var(--fs-sm); color:var(--ink-3); }
+#tab-tbon .tbx-card{ margin:0 0 28px; background-color:#fff; border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+#tab-tbon .tbx-card.tbl-wrap{ max-height:none; }
+#tab-tbon .tbx-wk .tbl{ width:100%; }
+#tab-tbon .tbx-wk .tbl th, #tab-tbon .tbx-wk .tbl td{ padding:12px 16px; }
+#tab-tbon .tbx-wk .tbl th:first-child, #tab-tbon .tbx-wk .tbl td:first-child{ text-align:start; }
+#tab-tbon .tbx-wk tr.tb-wrow{ cursor:pointer; }
+#tab-tbon .tbx-wk tr.tb-wrow.on td{ background-color:#EEF3F7; }
+#tab-tbon .tbx-wk tfoot td{ font-weight:800; background-color:var(--bg-subtle); }
+#tab-tbon .tbx-pnd{ color:#9a3412; font-weight:700; }
+#tab-tbon .tb-st{ display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+#tab-tbon .tb-st.pend{ color:#9a3412; background-color:#ffedd5; }
+#tab-tbon .tb-st.rev{ color:#991b1b; background-color:#fee2e2; }
+#tab-tbon .tb-st.ok{ color:#166534; background-color:#dcfce7; }
+#tab-tbon .tb-st.hist, #tab-tbon .tb-st.void{ color:var(--ink-2); background-color:var(--bg-muted); }
+/* כלים */
+#tab-tbon .tbx-tools{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
+#tab-tbon .tbx-search{ position:relative; display:flex; flex:1 1 280px; min-width:0; }
+#tab-tbon .tbx-search .tbm-ic{ position:absolute; top:50%; inset-inline-start:14px; transform:translateY(-50%); color:var(--ink-3); pointer-events:none; }
+#tab-tbon .tbx-search input{ width:100%; min-height:44px; box-sizing:border-box; padding-block:0; padding-inline:44px 14px; background-color:#fff;
+  border:1px solid var(--line); border-radius:var(--r-md); font:inherit; font-size:var(--fs-lg); color:var(--dark); }
+#tab-tbon .tbx-search input:focus{ outline:0; border-color:var(--navy); box-shadow:var(--sh-focus); }
+#tab-tbon .tbx-rng{ position:relative; }
+#tab-tbon .tbx-rng summary{ list-style:none; }
+#tab-tbon .tbx-rng summary::-webkit-details-marker{ display:none; }
+#tab-tbon .tbx-rngp{ position:absolute; top:calc(100% + 6px); inset-inline-end:0; z-index:5; display:flex; flex-direction:column; gap:8px; padding:12px;
+  background-color:#fff; border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--sh-pop); }
+#tab-tbon .tbx-rngp label{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:var(--fs-sm); font-weight:600; color:var(--ink-2); }
+#tab-tbon .tbx-rngp input{ min-height:40px; padding:0 8px; border:1px solid var(--line); border-radius:var(--r-md); font:inherit; }
+#tab-tbon .tbx-seg{ display:inline-flex; align-items:center; gap:2px; padding:3px; background-color:var(--bg-muted); border:1px solid var(--line); border-radius:var(--r-md); }
+#tab-tbon .tbx-seg button, #tab-tbon .tbx-seg select{ min-height:38px; padding:0 14px; border:0; border-radius:var(--r-sm); background-color:transparent;
+  font:inherit; font-size:var(--fs-md); font-weight:600; color:var(--ink-2); cursor:pointer; }
+#tab-tbon .tbx-seg select{ padding:0 8px; }
+#tab-tbon .tbx-seg button.on, #tab-tbon .tbx-seg select.on{ background-color:#fff; color:var(--navy); font-weight:800; box-shadow:var(--sh-card); }
+#tab-tbon .tbx-seg button:focus-visible, #tab-tbon .tbx-seg select:focus-visible{ outline:none; box-shadow:var(--sh-focus); }
+#tab-tbon .tbx-bulk{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 10px; padding:10px 16px; background-color:#EEF3F7;
+  border:1px solid #d6e1ea; border-radius:var(--r-md); font-size:var(--fs-md); color:var(--navy); }
+#tab-tbon .tbx-bulk .sp{ flex:1 1 auto; }
+#tab-tbon .tbx-bulk .tbx-btn{ min-height:40px; }
+#tab-tbon .tbx-bulk .btn, #tab-tbon .tb-act .btn{ width:auto; min-height:40px; padding:0 18px; font-size:var(--fs-md); box-shadow:none; }
+/* רשימת העבודות */
+#tab-tbon .tbx-list{ --tbx-cols:24px 58px minmax(0,1.4fr) 140px minmax(0,1fr) 118px 130px 18px; }
+#tab-tbon .tbx-lh, #tab-tbon .tbx-r{ display:grid; grid-template-columns:var(--tbx-cols); align-items:center; gap:0 14px; padding:0 18px; }
+#tab-tbon .tbx-lh{ min-height:44px; background-color:var(--navy); font-size:var(--fs-sm); font-weight:700; color:#fff; }
+#tab-tbon .tbx-lh .num{ text-align:end; }
+#tab-tbon .tbx-r{ min-height:68px; border-top:1px solid var(--line-soft); cursor:pointer; }
+#tab-tbon .tbx-r:hover{ background-color:var(--bg-subtle); }
+#tab-tbon .tbx-r:focus-visible{ outline:2px solid var(--navy); outline-offset:-2px; }
+#tab-tbon .tbx-r.exc{ box-shadow:inset -3px 0 0 var(--red); }
+#tab-tbon .tbx-ck{ display:flex; align-items:center; justify-content:center; align-self:stretch; }
+#tab-tbon .tbx-ck input{ width:18px; height:18px; margin:0; accent-color:var(--navy); cursor:pointer; }
+#tab-tbon .tbx-date{ font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+#tab-tbon .tbx-cust{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+#tab-tbon .tbx-cn{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:800; }
+#tab-tbon .tbx-co{ font-size:var(--fs-sm); color:var(--ink-3); }
+#tab-tbon .tbx-co .tb-ord{ font-weight:600; text-decoration:none; color:var(--ink-2); }
+#tab-tbon .tbx-co .tb-ord:hover{ text-decoration:underline; color:var(--navy); }
+#tab-tbon .tbx-type{ display:inline-flex; align-items:center; gap:5px; font-size:var(--fs-md); color:var(--ink-2); }
+#tab-tbon .tbx-type .tbm-ic{ color:var(--ink-3); }
+#tab-tbon .tbx-ppl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--fs-md); color:var(--ink-2); }
+#tab-tbon .tbx-amt{ display:flex; flex-direction:column; align-items:flex-end; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
+#tab-tbon .tbx-amt small{ font-size:11px; font-weight:600; color:var(--ink-3); }
+#tab-tbon .tbx-st{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+#tab-tbon .tbx-st .tb-exc{ max-width:none; }
+#tab-tbon .tbx-chev{ width:16px; height:16px; color:var(--ink-3); transform:rotate(90deg); }
+#tab-tbon .tbx-meta, #tab-tbon .tbx-rs{ display:none; }
+#tab-tbon .tbx-empty{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 20px; text-align:center; font-size:15px; font-weight:600; color:var(--ink-2); }
+#tab-tbon .tbx-empty.sm{ padding:18px; font-size:var(--fs-md); }
+/* כרטיס עבודה */
+#tab-tbon .tbx-back{ display:inline-flex; align-items:center; gap:6px; margin:8px 0 12px; font-weight:700; }
+#tab-tbon .tbx-jhd{ margin:0 0 16px; }
+#tab-tbon .tbx-jhd h2{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0; font-size:26px; font-weight:800; color:var(--navy); }
+#tab-tbon .tbx-jhd .m{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:var(--fs-md); color:var(--ink-2); }
+#tab-tbon .tbx-jhd .m > span{ display:inline-flex; align-items:center; gap:6px; }
+#tab-tbon .tbx-job .tbx-z .v{ font-size:24px; }
+#tab-tbon .tbx-job .tbx-z.main .v{ font-size:32px; }
+#tab-tbon .tbx-split{ display:grid; grid-template-columns:1fr 1fr; }
+#tab-tbon .tbx-split > div{ padding:18px 22px; min-width:0; }
+#tab-tbon .tbx-split > div + div{ border-inline-start:1px solid var(--line); }
+#tab-tbon .tbx-split h4{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:16px; font-weight:800; color:var(--navy); }
+#tab-tbon .tbx-split h4 b{ margin-inline-start:auto; font-size:20px; font-variant-numeric:tabular-nums; }
+#tab-tbon .tbx-pp{ display:flex; flex-direction:column; gap:8px; padding-top:10px; border-top:1px dashed var(--line); }
+#tab-tbon .tbx-pp > div{ display:flex; align-items:center; gap:8px; font-size:15px; }
+#tab-tbon .tbx-pp > div > b{ margin-inline-start:auto; font-variant-numeric:tabular-nums; }
+#tab-tbon .tbx-pp > div > .tb-pc:last-child{ margin-inline-start:auto; }
+#tab-tbon .tbx-pp .tbm-ic{ color:var(--ink-3); }
+#tab-tbon .tbx-pa{ margin-top:12px; }
+#tab-tbon .tbx-pa .ghost{ min-height:38px; }
+#tab-tbon .tbx-vis{ display:flex; align-items:center; gap:8px; padding:10px 22px; border-top:1px solid var(--line-soft); font-size:var(--fs-sm); color:var(--ink-2); }
+#tab-tbon .tbx-act{ display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px; padding:14px 22px; background-color:var(--bg-subtle); border-top:1px solid var(--line); }
+#tab-tbon .tbx-act .ghost{ min-height:40px; }
+#tab-tbon .tbx-card .tbl-wrap{ max-height:none; border:0; border-radius:0; }
+#tab-tbon .tbx-adj{ display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px; padding:16px 22px; border-top:1px solid var(--line-soft); }
+#tab-tbon .tbx-adj label{ display:flex; flex-direction:column; gap:4px; font-size:var(--fs-sm); font-weight:600; color:var(--ink-2); }
+#tab-tbon .tbx-adj input{ width:160px; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-md); font:inherit; }
+#tab-tbon .tbx-adj .ghost{ min-height:42px; }
+#tab-tbon .tbx-adj small{ font-size:12px; color:var(--ink-3); align-self:center; }
+#tab-tbon .tbx-kv{ padding:16px 22px; margin:0; }
+#tab-tbon .tbx-log{ padding:12px 22px; font-size:var(--fs-sm); line-height:1.8; color:var(--ink-2); }
+@media (min-width:760px) and (max-width:1024px){
+  #tab-tbon .tbx-list{ --tbx-cols:24px 52px minmax(0,1.4fr) 120px 0 108px 120px 16px; }
+  #tab-tbon .tbx-ppl, #tab-tbon .tbx-lh > span:nth-child(5){ visibility:hidden; }
+  #tab-tbon .tbx-lh, #tab-tbon .tbx-r{ gap:0 10px; }
+}
+/* 7.127.2 — רומן: "תמרכז טקסט בטבלאות … טבלאות גדולות תצמצם" */
+#tab-tbon .tbl th, #tab-tbon .tbl td, .tb-set .tbl th, .tb-set .tbl td{ text-align:center; }
+.tb-set .tbl-wrap, #tab-tbon .tbl-wrap.tb-fit{ width:fit-content; max-width:100%; }
+.tb-set .tbl td, .tb-set .tbl th, #tab-tbon .tb-fit .tbl td, #tab-tbon .tb-fit .tbl th{ padding-inline:var(--sp-4); }
+.tb-set .tb-pn{ color:var(--ink-3); font-size:var(--fs-sm); }
+/* 7.127.4 — הדשבורד של הטכנאי באותה שפה של "העמלות שלי" (רומן: "באותו שפה עיצובית תעצב גם את הדשבורד של הטכנאים").
+   כרטיס העמלות = הסיכום של המסך בשלושה אזורים; "היום שלי" = כותרת, בורר מקטעים, כרטיסי ביקור עם אייקונים. הכול תחת
+   #db-tbmine / #db-myday — כרטיס ביקור שמצויר מחוץ להם (בדיקות, מסכים אחרים) נשאר כמו שהיה. */
+#db-tbmine{ grid-column:1 / -1; }
+#db-tbmine.db-block{ padding:0; overflow:hidden; }
+#dash-secs:not(:has(.dash-sec:not([data-sec="myday"]):not([hidden]))) #db-tbmine,
+#dash-secs:not(:has(.dash-sec:not([data-sec="myday"]):not([hidden]))) #db-myday{ width:100%; max-width:1100px; justify-self:center; }
+.tb-dash{ position:relative; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); width:100%; margin:0; padding:0; border:0;
+  background-color:#fff; font:inherit; color:var(--dark); cursor:pointer; }
+/* 7.127.5 — קטן וממורכז (רומן: "תקטין" · "תמרכז טקסטים תסדר יפה") */
+.tb-dash .tbd-z{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:12px; min-width:0; text-align:center; }
+.tb-dash .tbd-z.main{ background-image:linear-gradient(135deg,#E6EEF4,#F8FAFC); }
+.tb-dash .tbd-z + .tbd-z{ border-inline-start:1px solid var(--line); }
+.tb-dash .k{ display:flex; align-items:center; justify-content:center; gap:6px; font-size:var(--fs-sm); font-weight:700; color:var(--ink-2); }
+.tb-dash .main .k{ font-weight:800; color:var(--navy); }
+.tb-dash .v{ font-size:17px; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums; }
+.tb-dash .main .v{ font-size:21px; color:var(--navy); }
+.tb-dash .s{ display:flex; align-items:center; justify-content:center; gap:5px; font-size:12px; color:var(--ink-2); }
+.tb-dash .s.sal{ color:var(--ink-3); }
+.tb-dash .tbm-ic{ width:14px; height:14px; flex:none; }
+.tb-dash .pend .tbm-ic{ color:#9a3412; }
+.tb-dash .ok .tbm-ic{ color:#166534; }
+.tb-dash .tbd-go{ grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:4px; padding:8px; border-top:1px solid var(--line);
+  background-color:#fff; font-size:12.5px; font-weight:700; color:var(--navy); }
+.tb-dash .tbd-go .tbm-ic{ transform:rotate(90deg); }
+.tb-dash:hover .tbd-go{ text-decoration:underline; }
+.tb-dash:focus-visible{ outline:none; box-shadow:inset 0 0 0 2px var(--navy); }
+#db-myday.db-block{ padding:0; border:0; background-color:transparent; box-shadow:none; }
+#db-myday .md-ic{ width:16px; height:16px; flex:none; }
+#db-myday .md-top{ display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px 16px; margin:6px 0 14px; }
+#db-myday .md-top h2{ margin:0; font-size:22px; font-weight:800; line-height:1.2; color:var(--navy); }
+#db-myday .md-sub{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:var(--fs-sm); color:var(--ink-2); }
+#db-myday .md-sub:empty{ display:none; }
+#db-myday .md-tog{ display:inline-flex; gap:2px; margin:0; padding:3px; background-color:var(--bg-muted); border:1px solid var(--line); border-radius:var(--r-md); }
+#db-myday .md-tog .chip{ min-height:38px; padding:0 18px; border:0; border-radius:var(--r-sm); background-color:transparent;
+  color:var(--ink-2); font-size:var(--fs-md); font-weight:600; cursor:pointer; }
+#db-myday .md-tog .chip.active{ background-color:#fff; color:var(--navy); font-weight:800; box-shadow:var(--sh-card); }
+#db-myday .md-tog .chip:focus-visible{ outline:none; box-shadow:var(--sh-focus); }
+#db-myday .md-card{ padding:14px 16px; margin-bottom:10px; background-color:#fff; border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--sh-card); transition:border-color .12s, box-shadow .12s; }
+#db-myday .md-card:hover{ border-color:#cbd5e1; box-shadow:0 2px 8px rgba(6,24,39,.08); }
+#db-myday .md-card:focus-visible{ outline:none; border-color:var(--navy); box-shadow:var(--sh-focus); }
+#db-myday .md-card.svc{ border-inline-start:3px solid var(--amber); }
+#db-myday .md-card.fup{ border-inline-start:3px solid #c026d3; }
+#db-myday .md-hd{ gap:8px; margin-bottom:6px; }
+#db-myday .md-time{ display:inline-flex; align-items:center; gap:6px; font-size:var(--fs-md); font-weight:700; color:var(--navy); }
+#db-myday .md-nm{ margin:0 0 6px; font-size:17px; font-weight:800; line-height:1.3; color:var(--dark); }
+#db-myday .md-meta{ display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; font-size:var(--fs-md); line-height:1.45; color:var(--ink-2); }
+#db-myday .md-meta .md-ic{ margin-top:2px; color:var(--ink-3); }
+#db-myday .md-note{ margin:8px 0 2px; padding:8px 12px; }
+#db-myday .md-act{ gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft); }
+#db-myday .md-act .chip{ display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 16px; border-radius:var(--r-md); direction:rtl; }
+#db-myday .md-day{ margin:20px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); font-size:var(--fs-lg); }
+#db-myday .md-top + .md-day{ margin-top:4px; }
+#db-myday .empty{ padding:32px 16px; background-color:#fff; border:1px dashed var(--line); border-radius:var(--r-lg); color:var(--ink-2); }
+#db-myday .md-hrow{ min-height:52px; padding:8px 14px; background-color:#fff; border-color:var(--line); border-radius:var(--r-md); }
+@media (max-width:759.98px){
+  .tb-dash{ grid-template-columns:1fr 1fr; }
+  .tb-dash .tbd-z{ padding:10px; }
+  .tb-dash .tbd-z.main{ grid-column:1 / -1; }
+  .tb-dash .tbd-z + .tbd-z{ border-top:1px solid var(--line); }
+  .tb-dash .tbd-z.pend{ border-inline-start:0; }
+  #tab-tbon .tbx-hd h2{ font-size:24px; }
+  #tab-tbon .tbx-ha{ width:100%; }
+  #tab-tbon .tbx-ha > *{ flex:1 1 auto; justify-content:center; }
+  #tab-tbon .tbx-ha .tb-ex .t{ display:none; }
+  #tab-tbon .tbx-ha .tb-ex{ flex:0 0 44px; padding:0; }
+  #tab-tbon .tbx-sum{ grid-template-columns:1fr 1fr; margin-bottom:22px; }
+  #tab-tbon .tbx-z{ padding:16px; }
+  #tab-tbon .tbx-z.main{ grid-column:1 / -1; }
+  #tab-tbon .tbx-z + .tbx-z{ border-top:1px solid var(--line); }
+  #tab-tbon .tbx-z.pend{ border-inline-start:0; }
+  #tab-tbon .tbx-z .v{ font-size:clamp(19px, 6vw, 22px); }
+  #tab-tbon .tbx-z.main .v{ font-size:clamp(28px, 8.6vw, 32px); }
+  #tab-tbon .tbx-sec h3{ font-size:18px; }
+  #tab-tbon .tbx-sec small{ display:none; }
+  #tab-tbon .tbx-wk .tbl th, #tab-tbon .tbx-wk .tbl td{ padding:10px 8px; }
+  #tab-tbon .tbx-wk .tbl th:nth-child(3), #tab-tbon .tbx-wk .tbl td:nth-child(3), #tab-tbon .tbx-wk .tbl th:nth-child(4), #tab-tbon .tbx-wk .tbl td:nth-child(4),
+  #tab-tbon .tbx-wk .tbl th:nth-child(6), #tab-tbon .tbx-wk .tbl td:nth-child(6){ display:none; }
+  #tab-tbon .tbx-search{ flex:1 1 100%; }
+  #tab-tbon .tbx-search input{ font-size:16px; }
+  #tab-tbon .tbx-tools > .tbx-sel, #tab-tbon .tbx-tools > .tbx-rng{ flex:1 1 40%; }
+  #tab-tbon .tbx-rng summary{ width:100%; justify-content:center; }
+  #tab-tbon .tbx-sel select{ max-width:none; flex:1; }
+  #tab-tbon .tbx-seg{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); width:100%; }
+  #tab-tbon .tbx-seg button, #tab-tbon .tbx-seg select{ padding:0 4px; font-size:13px; min-width:0; }
+  #tab-tbon .tbx-bulk{ font-size:13.5px; }
+  #tab-tbon .tbx-bulk > b{ flex:1 1 100%; }
+  #tab-tbon .tbx-bulk .sp{ display:none; }
+  #tab-tbon .tbx-bulk > button{ flex:1 1 40%; justify-content:center; }
+  #tab-tbon .tbx-lh{ display:none; }
+  #tab-tbon .tbx-r{ grid-template-columns:22px minmax(0,1fr) auto 14px; grid-template-areas:"k c a ch" "k m s ch" "k x x ch"; gap:4px 10px; min-height:0; padding:12px 14px; }
+  #tab-tbon .tbx-r > .tbx-ck{ grid-area:k; align-self:start; margin-top:2px; }
+  #tab-tbon .tbx-r > .tbx-cust{ grid-area:c; }
+  #tab-tbon .tbx-r .tbx-co{ display:none; }
+  #tab-tbon .tbx-r > .tbx-amt{ grid-area:a; align-self:center; }
+  #tab-tbon .tbx-r > .tbx-meta{ grid-area:m; display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; white-space:nowrap; font-size:12.5px; color:var(--ink-3); }
+  #tab-tbon .tbx-r > .tbx-st{ grid-area:s; align-items:flex-end; justify-self:end; }
+  #tab-tbon .tbx-r .tb-exc{ display:none; }
+  #tab-tbon .tbx-r > .tbx-rs{ grid-area:x; display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:var(--r-sm); background-color:#fef2f2; color:#991b1b; font-size:12.5px; font-weight:600; }
+  #tab-tbon .tbx-r > .tbx-chev{ grid-area:ch; }
+  #tab-tbon .tbx-r > .tbx-date, #tab-tbon .tbx-r > .tbx-tc, #tab-tbon .tbx-r > .tbx-ppl{ display:none; }
+  #tab-tbon .tbx-jhd h2{ font-size:22px; }
+  #tab-tbon .tbx-job .tbl th:nth-child(2), #tab-tbon .tbx-job .tbl td:nth-child(2), #tab-tbon .tbx-job .tbl th:nth-child(5), #tab-tbon .tbx-job .tbl td:nth-child(5){ display:none; }
+  #tab-tbon .tbx-job .tbl th, #tab-tbon .tbx-job .tbl td{ padding:10px 8px; }
+  #tab-tbon .tbx-split{ grid-template-columns:1fr; }
+  #tab-tbon .tbx-split > div{ padding:16px; }
+  #tab-tbon .tbx-split > div + div{ border-inline-start:0; border-top:1px solid var(--line); }
+  #tab-tbon .tbx-act{ padding:12px 16px; }
+  #tab-tbon .tbx-act > button{ flex:1 1 40%; }
+  #tab-tbon .tbx-adj{ padding:14px 16px; }
+  #tab-tbon .tbx-adj label{ flex:1 1 40%; }
+  #tab-tbon .tbx-adj input{ width:100%; box-sizing:border-box; }
+  #db-myday .md-top{ flex-direction:column; align-items:stretch; }
+  #db-myday .md-top h2{ font-size:20px; }
+  #db-myday .md-tog{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); }
+  #db-myday .md-tog .chip{ justify-content:center; padding:0 6px; }
+  #db-myday .md-card{ padding:14px; }
+  #db-myday .md-act{ display:grid; grid-template-columns:repeat(auto-fit, minmax(86px, 1fr)); }
+  #db-myday .md-act .chip{ padding:0 8px; }
+  #db-myday .md-act .chip.chip-done{ grid-column:1 / -1; }
+  #tab-tbon .tb-sp{ display:none; }
+  #tab-tbon .tb-q{ flex:1 1 100%; }
+  #tab-tbon .tb-dl{ flex:1 1 40%; min-width:0; flex-direction:column; align-items:stretch; }
+  #tab-tbon .tb-dl input{ width:100%; min-width:0; }
+  #tab-tbon .tb-bar select{ flex:1 1 45%; min-width:0; }
+  .tb-adj input{ width:100%; }
+}
+`;
+function tbInjectCss(){
+  if(document.getElementById('tb-css')) return;
+  const st = document.createElement('style'); st.id = 'tb-css'; st.textContent = TB_CSS;
+  document.head.appendChild(st);
+}
+/* ההסבר לכל חריג — אותם קודים ש-ord.tb_recalc_order כותב ל-exceptions */
+const TB_EXC = {
+  cancelled:'בוטלה', not_completed:'לא הושלמה', missing_price:'חסר מחיר', negative:'זיכוי', no_schedule:'אין שיבוץ',
+  contractor_team:'צוות קבלן', multi_visit:'כמה ביקורים', zero_amount:'סכום 0', no_performers:'אין מבצעים',
+  unknown_eligibility:'עובד לא מוגדר', changed_after_approval:'השתנתה אחרי אישור'
+};
+const TB_ST_CLS = { 'ממתין לאישור':'pend', 'דורש בדיקה':'rev', 'מאושר':'ok', 'היסטוריה מיובאת':'hist', 'בוטל':'void' };
+const TB_STATUSES = ['ממתין לאישור','דורש בדיקה','מאושר','היסטוריה מיובאת','חודש נעול','בוטל'];
+const TB_MODE_HE = { paid:'משתתף', share_only:'נספר בלי תשלום', none:'לא משתתף' };
+const TB_COMP_HE = { haul:'סבלות', inst:'התקנה' };
+let TB = { from:'', to:'', prof:'', st:'', q:'', view:'report', data:null, err:'', seq:0, sel:new Set(), open:null, job:null, jobErr:'', set:null, setErr:'', edit:null, busy:false };
+const tbMoney = v => spiMoney(v == null ? 0 : v);
+const tbNum = v => (v == null || v === '') ? null : Number(v);
+function tbMonthRange(ym){ const p = String(ym).split('-').map(Number); return [isoD(new Date(p[0], p[1]-1, 1)), isoD(new Date(p[0], p[1], 0))]; }
+function tbYm(d){ return String(d || '').slice(0, 7); }
+function tbMonthHe(m){ const p = String(m || '').split('-').map(Number); if(!p[0]) return ''; return new Date(p[0], p[1]-1, 1).toLocaleDateString('he-IL', { month:'long', year:'numeric' }); }
+function tbDate(d){ if(!d) return '—'; const p = String(d).slice(0,10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0].slice(2) : esc(d); }
+function tbInit(){ if(TB.from) return; const t = new Date(); const r = tbMonthRange(t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0')); TB.from = r[0]; TB.to = r[1]; }
+async function tbRpc(fn, args){ const r = await sb.schema('ord').rpc(fn, args || {}); if(r.error) throw r.error; return r.data; }
+function tbErr(e){ return (e && (e.message || e.details)) || String(e || 'שגיאה'); }
+function tbStPill(st, mst){ return mst === 'locked' ? '<span class="tb-st lock">חודש נעול</span> ' + (st === 'מאושר' ? '' : '<span class="tb-st ' + (TB_ST_CLS[st] || 'hist') + '">' + esc(st) + '</span>')
+  : '<span class="tb-st ' + (TB_ST_CLS[st] || 'hist') + '">' + esc(st || '') + '</span>'; }
+/* 7.127.2 — "בלי עמלה": אושר עם בסיס ידני 0 (tbWaiveJob) */
+function tbWaived(j){ const z = k => j[k] != null && Number(j[k]) === 0;
+  return j.status === 'מאושר' && (z('haul_override') || z('inst_override')) && !Number(j.haul_bonus || 0) && !Number(j.inst_bonus || 0); }
+function tbStOf(j){ return tbWaived(j) ? '<span class="tb-st void">בלי עמלה</span>' : tbStPill(j.status, j.month_status); }
+function tbExcHtml(a){ return (a || []).map(x => '<span class="tb-exc">' + esc(TB_EXC[x] || x) + '</span>').join(''); }
+function tbParts(j, comp){ return (j.parts || []).filter(p => p.component === comp); }
+function tbPpHtml(j){
+  const one = comp => { const a = tbParts(j, comp); if(!a.length) return '';
+    return '<div><span class="tb-pc">' + TB_COMP_HE[comp] + ':</span> ' + a.map(p => p.mode === 'share_only'
+      ? '<span class="tb-so" title="נספר בחלוקה, בלי תשלום">' + esc(p.label) + '</span>' : esc(p.label) + ' ' + tbMoney(p.pay)).join(' · ') + '</div>'; };
+  return '<div class="tb-pp">' + one('haul') + one('inst') + '</div>';
+}
+function tbAmt(j, comp){
+  const bonus = Number(j[comp + '_bonus'] || 0), ov = j[comp + '_override'], base = ov != null ? ov : j[comp + '_base'], rate = j[comp + '_rate'];
+  if(j.source === 'excel') return bonus ? '<div class="tb-amt"><b>' + tbMoney(bonus) + '</b></div>' : '—';
+  if(!bonus && !Number(base || 0)) return '—';
+  return '<div class="tb-amt"><b>' + tbMoney(bonus) + '</b>' + (ov != null ? '<small>ידני</small>' : '') + '</div>';
+}
+window.tbOrd = (num, ev) => {
+  if(ev) ev.stopPropagation();
+  const o = (typeof ORDS !== 'undefined' && ORDS || []).find(x => x.order_number === num);
+  if(!o){ toast('ההזמנה לא נטענה במסך'); return; }
+  openOrd(o.id, 'logi');
+};
+function tbOrdLink(num){
+  if(!num) return '—';
+  return canView('logi.orders') ? '<button type="button" class="tb-ord" dir="ltr" onclick="tbOrd(\'' + jsq(num) + '\',event)">' + esc(num) + '</button>'
+                                : '<span class="tb-ord ro" dir="ltr">' + esc(num) + '</span>';
+}
+
+/* ── מסך הניהול ── */
+/* 7.127.5 — tbmgr (21/12/2026), רומן: "על סמך אותו עיצוב תעדכן גם את המסך עמלות התקנה וסבלות" ⇒ מוקאפ ⇒ "תבנה את שניהם".
+   אותה שפה של "העמלות שלי": כותרת + בורר חודש, סיכום בשלושה אזורים, "לפי עובד", כלים (חיפוש · עובד · טווח · סטטוס), שורת עבודה.
+   הנתונים והפעולות לא זזו — tb_report / tb_job_get / tb_approve / tb_adjust / tb_set_parts / tb_reset_parts / tb_unapprove / tb_resolve.
+   ⚠️ הכלים (#tb-tools) נבנים פעם אחת בתוך #tb-body ואינם נצבעים מחדש בכל טעינה — אחרת ההקלדה בחיפוש מאבדת את המיקוד.
+   ⚠️ טלפון (רומן, על המוקאפ: "נראה מבולגן"): שורת עבודה = שם + סכום · תאריך + הזמנה + סטטוס · סיבת הבדיקה בפס משלה. המשתתפים — בכרטיס. */
+const TBX_IC = {
+  sync:'<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  flag:'<path d="M4 22V4a1 1 0 0 1 1-1h12l-2 5 2 5H5"/>',
+  xls:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13l4 5M12 13l-4 5"/>',
+  print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>'
+};
+function tbxIc(k, cls){ return TBM_IC[k] ? tbmIc(k, cls) : '<svg class="tbm-ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TBX_IC[k] || '') + '</svg>'; }
+const TBX_SEG = [['','הכול'],['ממתין לאישור','ממתין'],['דורש בדיקה','לבדיקה'],['מאושר','אושר']];
+const TBX_MORE = ['היסטוריה מיובאת','חודש נעול','בוטל'];
+function tbBarInit(){
+  const el = $('#tb-bar'); if(!el || el._tbWired) return; el._tbWired = true;
+  el.innerHTML = '<div class="tbx-hd" id="tb-flt"><h2>עמלות התקנה וסבלות</h2><div class="tbx-ha">'
+    + '<label class="tbx-pick tbx-month" title="חודש">' + tbxIc('cal') + '<span class="l" id="tb-mlab"></span>' + tbxIc('chev', 'sm')
+    +   '<input type="month" id="tb-month" aria-label="חודש" onclick="try{this.showPicker()}catch(_e){}"></label>'
+    + '<button type="button" class="tbx-btn tb-ed" id="tb-sync" onclick="tbSync()">' + tbxIc('sync', 'sm') + '<span class="t">עדכון מפריוריטי</span></button>'
+    + '<button type="button" class="tbx-btn tb-ex" onclick="tbXlsx()">' + tbxIc('xls', 'sm') + '<span class="t">ייצוא לאקסל</span></button>'
+    + '<button type="button" class="tbx-btn tb-ex" onclick="tbPrint()">' + tbxIc('print', 'sm') + '<span class="t">הדפסה</span></button>'
+    + '</div></div>';
+  $('#tb-month').addEventListener('change', e => { if(!e.target.value) return; const r = tbMonthRange(e.target.value); TB.from = r[0]; TB.to = r[1]; tbBarSync(); tbReload(); });
+}
+/* הכלים — בתוך #tb-body, מעל רשימת העבודות. נבנים מחדש רק כשהגוף הוחלף (כרטיס עבודה, טעינה ראשונה). */
+function tbToolsEnsure(){
+  if($('#tb-tools')) return;
+  const b = $('#tb-body'); if(!b) return;
+  b.innerHTML = '<div id="tb-mn"></div><div id="tb-wk"></div><div class="tbx-sec"><h3>העבודות</h3><small id="tb-jn"></small></div>'
+    + '<div id="tb-tools" class="tbx-tools">'
+    +   '<label class="tbx-search">' + tbxIc('search') + '<input id="tb-q" class="tb-q" type="search" placeholder="חיפוש לקוח או מספר הזמנה" aria-label="חיפוש לקוח או מספר הזמנה" autocomplete="off"></label>'
+    +   '<label class="tbx-pick tbx-sel">' + tbxIc('user', 'sm') + '<select id="tb-prof" aria-label="עובד"><option value="">כל העובדים</option></select>' + tbxIc('chev', 'sm') + '</label>'
+    +   '<details class="tbx-rng"><summary class="tbx-pick">' + tbxIc('cal', 'sm') + '<span>טווח</span>' + tbxIc('chev', 'sm') + '</summary>'
+    +     '<div class="tbx-rngp"><label>מ־<input type="date" id="tb-from"></label><label>עד<input type="date" id="tb-to"></label></div></details>'
+    +   '<div class="tbx-seg" id="tb-seg" role="group" aria-label="סטטוס">'
+    +     TBX_SEG.map(s => '<button type="button" data-st="' + esc(s[0]) + '" onclick="tbSetSt(this.dataset.st)">' + esc(s[1]) + '</button>').join('')
+    +     '<select id="tb-st" aria-label="סטטוס נוסף"><option value="">עוד…</option>' + TBX_MORE.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></div>'
+    + '</div><div id="tb-bulk"></div><div id="tb-list"></div>';
+  $('#tb-from').addEventListener('change', e => { if(!e.target.value) return; TB.from = e.target.value; if(TB.to < TB.from) TB.to = TB.from; tbBarSync(); tbReload(); });
+  $('#tb-to').addEventListener('change', e => { if(!e.target.value) return; TB.to = e.target.value; if(TB.to < TB.from) TB.from = TB.to; tbBarSync(); tbReload(); });
+  $('#tb-prof').addEventListener('change', e => { TB.prof = e.target.value; tbReload(); });
+  $('#tb-st').addEventListener('change', e => { TB.st = e.target.value; tbBarSync(); tbReload(); });
+  const q = $('#tb-q'); q.value = TB.q || '';
+  let tmo = null;
+  q.addEventListener('input', e => { clearTimeout(tmo); tmo = setTimeout(() => { TB.q = e.target.value.trim(); tbReload(); }, 350); });
+}
+function tbWholeMonth(){ const ym = tbYm(TB.from); return !!TB.from && ym === tbYm(TB.to) && TB.from === tbMonthRange(ym)[0] && TB.to === tbMonthRange(ym)[1]; }
+function tbBarSync(){
+  const set = (s, v) => { const el = $(s); if(el && el.value !== v) el.value = v; };
+  const ym = tbYm(TB.from), whole = tbWholeMonth();
+  set('#tb-month', ym === tbYm(TB.to) ? ym : '');
+  const ml = $('#tb-mlab'); if(ml) ml.textContent = whole ? tbMonthHe(ym) : tbDate(TB.from) + ' – ' + tbDate(TB.to);
+  set('#tb-from', TB.from); set('#tb-to', TB.to); set('#tb-st', TBX_MORE.includes(TB.st) ? TB.st : '');
+  document.querySelectorAll('#tb-seg button').forEach(x => { const on = x.dataset.st === TB.st; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  const st = $('#tb-st'); if(st) st.classList.toggle('on', TBX_MORE.includes(TB.st));
+  const flt = $('#tb-flt'); if(flt) flt.classList.toggle('hidden', TB.open != null);
+  const d = TB.data || {};
+  document.querySelectorAll('#tb-bar .tb-ed').forEach(el => el.classList.toggle('hidden', !(d.can_edit || canEdit('tbonus'))));
+  document.querySelectorAll('#tb-bar .tb-ex').forEach(el => el.classList.toggle('hidden', !(d.can_export || canView('tbonus.export'))));
+  const ps = $('#tb-prof');
+  if(ps){
+    const seen = {}, opts = [];
+    (d.workers || []).forEach(w => { const k = w.profile_id || w.member_id; if(k && !seen[k]){ seen[k] = 1; opts.push([k, w.label]); } });
+    ((TB.set && TB.set.people) || []).forEach(p => { const k = p.profile_id || p.member_id; if(k && !seen[k] && p.mode !== 'none'){ seen[k] = 1; opts.push([k, p.label]); } });
+    if(TB.prof && !seen[TB.prof]) opts.push([TB.prof, 'עובד נבחר']);
+    opts.sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'he'));
+    ps.innerHTML = '<option value="">כל העובדים</option>' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === TB.prof ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+  }
+}
+window.tbView = v => { TB.view = 'report'; TB.open = null; TB.job = null; tbBarSync(); tbRender(); };   /* 7.127.2 — ההגדרות במסך ההגדרות */
+window.tbSetSt = st => { st = st || ''; TB.st = (TB.st === st ? '' : st); tbBarSync(); tbReload(); };
+window.tbSetProf = k => { TB.prof = (TB.prof === k ? '' : k); tbBarSync(); tbReload(); };
+async function tbLoad(){
+  const seq = ++TB.seq;
+  try{
+    const d = await tbRpc('tb_report', { p_from:TB.from, p_to:TB.to, p_profile:TB.prof || null, p_status:TB.st || null, p_q:TB.q || null });
+    if(seq !== TB.seq) return false;
+    TB.data = d; TB.err = '';
+  }catch(e){ if(seq !== TB.seq) return false; TB.err = tbErr(e); }
+  return true;
+}
+async function tbReload(){ TB.sel = new Set(); if(await tbLoad()) tbPaint(); }
+window.tbRender = async function(){
+  tbInjectCss(); tbInit(); tbBarInit(); tbBarSync();
+  const b = $('#tb-body'); if(!b) return;
+  if(TB.open != null && b.querySelector('.tb-card')) return;   // כרטיס פתוח — לא לדרוס עריכה שבאמצע
+  if(!TB.data) b.innerHTML = crmLoading();
+  if(!TB.set) tbRpc('tb_settings').then(s => { TB.set = s; tbBarSync(); }).catch(() => {});
+  if(await tbLoad()) tbPaint();
+};
+function tbPaint(){
+  const b = $('#tb-body'), note = $('#tb-note'), tiles = $('#tb-tiles'); if(!b) return;
+  if(TB.open != null){ if(tiles) tiles.innerHTML = ''; if(note) note.innerHTML = ''; b.innerHTML = tbCardHtml(); tbBarSync(); return; }
+  if(note) note.innerHTML = TB.err ? '<div class="tb-warn">שגיאה בטעינה: ' + esc(TB.err) + '</div>' : '';
+  const d = TB.data; if(!d){ b.innerHTML = ''; if(tiles) tiles.innerHTML = ''; tbBarSync(); return; }
+  tbToolsEnsure(); tbBarSync(); tbTiles();
+  const mn = $('#tb-mn'); if(mn) mn.innerHTML = tbMonthsNote();
+  const wk = $('#tb-wk'); if(wk) wk.innerHTML = tbWorkersHtml();
+  const jn = $('#tb-jn'); if(jn) jn.textContent = tbmJobs((d.jobs || []).length);
+  tbJobsPaint();
+}
+/* הסיכום — שלושה אזורים כמו ב"העמלות שלי". לחיצה על אזור מסננת לפי הסטטוס שלו; על הראשי — מנקה. */
+function tbTiles(){
+  const el = $('#tb-tiles'); if(!el) return;
+  const s = (TB.data && TB.data.summary) || {};
+  const z = (st, cls, k, v, sub) => '<button type="button" class="tbx-z ' + cls + (st && TB.st === st ? ' on' : '') + '" onclick="tbSetSt(\'' + st + '\')"'
+    + (st ? ' aria-pressed="' + (TB.st === st) + '"' : '') + '><span class="k">' + k + '</span><span class="v">' + v + '</span><span class="s">' + sub + '</span></button>';
+  el.innerHTML = '<div class="tbx-sum">'
+    + z('', 'main', tbWholeMonth() ? 'סך העמלות החודש' : 'סך העמלות בטווח', tbmMoney(s.total), tbxIc('bag', 'sm') + '<span>' + tbmJobs(Number(s.jobs || 0)) + ' · סבלות ' + tbmMoney(s.haul) + ' · התקנה ' + tbmMoney(s.inst) + '</span>')
+    + z('ממתין לאישור', 'pend', tbxIc('clock', 'org') + 'ממתין לאישור', tbmMoney(s.pending), Number(s.exceptions || 0) ? '<span class="red">' + Number(s.exceptions) + ' לבדיקה</span>' : '')
+    + z('מאושר', 'ok', tbxIc('ok', 'teal') + 'אושר', tbmMoney(s.approved), '')
+    + '</div>';
+}
+function tbMonthsNote(){
+  const ms = (TB.data && TB.data.months) || [];
+  const lk = ms.filter(m => m.status === 'locked').map(m => tbMonthHe(m.month)), hs = ms.filter(m => m.status === 'history').map(m => tbMonthHe(m.month));
+  let h = '';
+  if(hs.length) h += '<div class="tb-info">היסטוריה מהאקסל: ' + esc(hs.join(' · ')) + '</div>';
+  if(lk.length) h += '<div class="tb-info">נעול: ' + esc(lk.join(' · ')) + '</div>';
+  return h;
+}
+function tbWorkersHtml(){
+  const ws = ((TB.data && TB.data.workers) || []).slice().sort((a, b) => Number(b.total || 0) - Number(a.total || 0) || String(a.label).localeCompare(String(b.label), 'he'));
+  if(!ws.length) return '';
+  const tot = k => ws.reduce((s, w) => s + Number(w[k] || 0), 0);
+  const pend = v => Number(v || 0) > 0.004 ? '<span class="tbx-pnd">' + tbmMoney(v) + '</span>' : tbmMoney(v);
+  return '<div class="tbx-sec"><h3>לפי עובד</h3><small>לחיצה על עובד מסננת את העבודות</small></div>'
+    + '<div class="tbx-card tbl-wrap tbx-wk"><table class="tbl"><thead><tr><th>עובד</th><th>עבודות</th><th class="num">סבלות</th><th class="num">התקנה</th><th class="num">סה״כ</th><th class="num">אושר</th><th class="num">ממתין</th></tr></thead><tbody>'
+    + ws.map(w => { const k = w.profile_id || w.member_id || '';
+        return '<tr class="tb-wrow' + (k && k === TB.prof ? ' on' : '') + '"' + (k ? ' onclick="tbSetProf(\'' + jsq(k) + '\')"' : '') + '><td><b>' + esc(w.label) + '</b>'
+          + (w.share_only ? ' <span class="tb-st hist">בלי תשלום</span>' : '') + '</td><td>' + (w.jobs || 0) + '</td>'
+          + '<td class="num">' + tbmMoney(w.haul) + '</td><td class="num">' + tbmMoney(w.inst) + '</td><td class="num"><b>' + tbmMoney(w.total) + '</b></td>'
+          + '<td class="num">' + tbmMoney(w.approved) + '</td><td class="num">' + pend(w.pending) + '</td></tr>'; }).join('')
+    + '</tbody><tfoot><tr><td>סה״כ</td><td></td><td class="num">' + tbmMoney(tot('haul')) + '</td><td class="num">' + tbmMoney(tot('inst')) + '</td><td class="num">' + tbmMoney(tot('total'))
+    + '</td><td class="num">' + tbmMoney(tot('approved')) + '</td><td class="num">' + tbmMoney(tot('pending')) + '</td></tr></tfoot></table></div>';
+}
+function tbCanSel(j){ return !!(TB.data && TB.data.can_edit) && j.source === 'auto' && j.status === 'ממתין לאישור' && j.month_status === 'open' && !(j.exceptions || []).length; }
+function tbJobAmt(j){ return Number(j.haul_bonus || 0) + Number(j.inst_bonus || 0); }
+function tbJobType(j){
+  const nz = c => Number(j[c + '_bonus'] || 0) !== 0 || Number(j[c + '_base'] || 0) !== 0 || tbParts(j, c).length > 0;
+  const h = nz('haul'), i = nz('inst');
+  return '<span class="tbx-type">' + (h ? tbxIc('box', 'sm') : '') + (i ? tbxIc('wrench', 'sm') : '') + '<span>' + (h && i ? 'סבלות והתקנה' : h ? 'סבלות' : i ? 'התקנה' : '—') + '</span></span>';
+}
+function tbPplHtml(j){
+  const seen = {}, out = [];
+  (j.parts || []).forEach(p => { const k = p.profile_id || p.member_id || p.label; if(seen[k]) return; seen[k] = 1;
+    out.push(p.mode === 'share_only' ? '<span class="tb-so" title="נספר בחלוקה, בלי תשלום">' + esc(p.label) + '</span>' : esc(p.label)); });
+  return out.length ? out.join(' · ') : '—';
+}
+function tbJobRow(j, ed){
+  const id = Number(j.id), exc = j.exceptions || [];
+  const ord = j.source === 'excel' ? '<span class="tb-st hist">מהאקסל</span>' : tbOrdLink(j.order_number);
+  const ordTxt = j.source === 'excel' ? 'מהאקסל' : (j.order_number ? '<bdi dir="ltr">' + esc(j.order_number) + '</bdi>' : '');
+  const ov = j.haul_override != null || j.inst_override != null;
+  return '<div class="tb-row tbx-r' + (exc.length ? ' exc' : '') + '" role="listitem" tabindex="0" onclick="tbOpen(' + id + ')" onkeyup="if(event.key===\'Enter\'&&event.target===this)tbOpen(' + id + ')">'
+    + '<span class="tbx-ck" onclick="event.stopPropagation()" onkeyup="event.stopPropagation()">' + (ed && tbCanSel(j) ? '<input type="checkbox" class="tb-sel" aria-label="סימון לאישור" data-id="' + id + '"' + (TB.sel.has(id) ? ' checked' : '') + ' onchange="tbSelOne(this)">' : '') + '</span>'
+    + '<span class="tbx-date">' + tbmDM(j.work_date) + '</span>'
+    + '<span class="tbx-cust"><span class="tbx-cn"><bdi>' + esc(j.customer_name || '—') + '</bdi></span><span class="tbx-co">' + ord + '</span></span>'
+    + '<span class="tbx-tc">' + tbJobType(j) + '</span>'
+    + '<span class="tbx-ppl">' + tbPplHtml(j) + '</span>'
+    + '<span class="tbx-amt">' + tbmMoney(tbJobAmt(j)) + (ov ? '<small>ידני</small>' : '') + '</span>'
+    + '<span class="tbx-st">' + tbStOf(j) + tbExcHtml(exc) + '</span>'
+    + '<span class="tbx-meta"><span>' + tbmDM(j.work_date) + '</span>' + (ordTxt ? '<span>·</span><span>' + ordTxt + '</span>' : '') + '</span>'
+    + (exc.length ? '<span class="tbx-rs">' + tbxIc('flag', 'sm') + '<span>' + esc(exc.map(x => TB_EXC[x] || x).join(' · ')) + '</span></span>' : '')
+    + tbxIc('chev', 'tbx-chev') + '</div>';
+}
+function tbJobsPaint(){
+  const el = $('#tb-list'), bk = $('#tb-bulk'); if(!el) return;
+  const js = (TB.data && TB.data.jobs) || [];
+  const ed = !!(TB.data && TB.data.can_edit), selectable = js.filter(tbCanSel);
+  if(bk) bk.innerHTML = ed && selectable.length ? '<div class="tbx-bulk"><b id="tb-selinfo"></b><span class="sp"></span>'
+    + '<button type="button" class="tbx-btn" onclick="tbSelAll()">סימון כל הממתינות (' + selectable.length + ')</button>'
+    + '<button type="button" class="btn" id="tb-appr" onclick="tbApproveSel()" disabled>אישור מסומנים</button></div>' : '';
+  if(!js.length){
+    el.innerHTML = '<div class="tbx-card"><div class="tbx-empty">' + tbxIc('bag', 'lg') + '<div>' + (TB.q || TB.prof || TB.st ? 'לא נמצאו עבודות מתאימות' : 'אין עבודות בטווח הזה') + '</div></div></div>';
+  }else{
+    el.innerHTML = '<div class="tbx-card tbx-list" role="list"><div class="tbx-lh" aria-hidden="true"><span></span><span>תאריך</span><span>לקוח והזמנה</span><span>סוג</span><span>משתתפים</span><span class="num">עמלה</span><span>סטטוס</span><span></span></div>'
+      + js.map(j => tbJobRow(j, ed)).join('') + '</div>';
+  }
+  tbSelBtn();
+}
+function tbSelBtn(){
+  const b = $('#tb-appr'); if(b){ b.disabled = !TB.sel.size || TB.busy; b.textContent = 'אישור מסומנים' + (TB.sel.size ? ' (' + TB.sel.size + ')' : ''); }
+  const inf = $('#tb-selinfo');
+  if(inf){ const js = ((TB.data && TB.data.jobs) || []).filter(j => TB.sel.has(Number(j.id)));
+    inf.innerHTML = js.length ? (js.length === 1 ? 'עבודה אחת נבחרה' : js.length + ' עבודות נבחרו') + ' · ' + tbmMoney(js.reduce((s, j) => s + tbJobAmt(j), 0)) : 'סמנו עבודות ממתינות לאישור'; }
+}
+window.tbSelOne = el => { const id = Number(el.dataset.id); if(el.checked) TB.sel.add(id); else TB.sel.delete(id); tbSelBtn(); };
+window.tbSelAll = () => { ((TB.data && TB.data.jobs) || []).filter(tbCanSel).forEach(j => TB.sel.add(Number(j.id)));
+  document.querySelectorAll('#tb-body input.tb-sel').forEach(el => { el.checked = TB.sel.has(Number(el.dataset.id)); }); tbSelBtn(); };
+window.tbApproveSel = async () => {
+  if(!TB.sel.size || TB.busy) return;
+  const ids = [...TB.sel];
+  if(!(await sysConfirm('לאשר ' + ids.length + ' עבודות?'))) return;
+  TB.busy = true; tbSelBtn();
+  try{ const r = await tbRpc('tb_approve', { p_ids: ids, p_reason: null });
+    toast('אושרו ' + (r.approved || 0) + (r.skipped ? ' · דולגו ' + r.skipped : ''));
+  }catch(e){ toast('האישור נכשל: ' + tbErr(e), 'err'); }
+  TB.busy = false; await tbReload();
+};
+window.tbSync = async () => {
+  const b = $('#tb-sync'); if(!b || b.disabled) return;
+  const t = b.querySelector('.t'); b.disabled = true; const t0 = t ? t.textContent : ''; if(t) t.textContent = 'מעדכן…';
+  try{
+    const r = await sb.functions.invoke('tbonus-sync', { body: {} });
+    if(r.error) throw r.error;
+    const d = r.data || {};
+    toast(d.ok ? 'עודכן מפריוריטי ✓' : ('העדכון לא הושלם: ' + (d.error || '')), d.ok ? '' : 'err');
+  }catch(e){ toast('העדכון נכשל: ' + tbErr(e), 'err'); }
+  b.disabled = false; if(t) t.textContent = t0; await tbReload();
+};
+
+/* ── כרטיס עבודה ── */
+window.tbOpen = async id => {
+  TB.open = Number(id); TB.job = null; TB.jobErr = ''; TB.edit = null;
+  const b = $('#tb-body'); if(b) b.innerHTML = crmLoading();
+  tbBarSync(); const tl = $('#tb-tiles'); if(tl) tl.innerHTML = ''; const nt = $('#tb-note'); if(nt) nt.innerHTML = '';
+  if(!TB.set){ try{ TB.set = await tbRpc('tb_settings'); }catch(_e){} }
+  try{ const j = await tbRpc('tb_job_get', { p_id: Number(id) }); if(TB.open !== Number(id)) return; TB.job = j; }
+  catch(e){ if(TB.open !== Number(id)) return; TB.jobErr = tbErr(e); }
+  if(b) b.innerHTML = tbCardHtml();
+};
+window.tbBack = () => { TB.open = null; TB.job = null; TB.edit = null; tbBarSync(); tbReload(); };
+function tbCardHtml(){
+  const back = '<button type="button" class="tb-back tbx-back" onclick="tbBack()">' + tbxIc('arrow', 'sm') + 'חזרה לרשימה</button>';
+  if(TB.jobErr) return back + '<div class="tb-warn">' + esc(TB.jobErr) + '</div>';
+  const j = TB.job; if(!j) return back + '<div class="tb-warn">העבודה לא נמצאה.</div>';
+  const ed = canEdit('tbonus') && j.source === 'auto' && j.month_status === 'open';
+  const calc = j.calc || {}, crew = calc.crew || [], vis = calc.visits || [];
+  const who = [j.team_label, crew.map(p => p.label).join(', ')].filter(Boolean).join(' · ');
+  let h = back + '<div class="tb-card tbx-job"><div class="tbx-jhd"><h2><bdi>' + esc(j.customer_name || '—') + '</bdi> ' + tbStOf(j) + '</h2><div class="m">'
+    + (j.source === 'excel' ? '<span>מהאקסל</span>' : (j.order_number ? '<span>' + tbOrdLink(j.order_number) + '</span>' : ''))
+    + '<span>' + tbxIc('cal', 'sm') + tbDate(j.work_date) + '</span>'
+    + (who ? '<span>' + tbxIc('user', 'sm') + esc(who) + '</span>' : '') + '</div></div>';
+  if((j.exceptions || []).length) h += '<div class="tb-warn"><b>לבדיקה:</b> ' + (j.exceptions || []).map(x => esc(TB_EXC[x] || x)).join(' · ') + '</div>';
+  if(j.pending){
+    const p = j.pending;
+    h += '<div class="tb-warn"><b>השתנתה אחרי האישור.</b> בסיס מאושר: סבלות ' + tbMoney(j.haul_base) + ' · התקנה ' + tbMoney(j.inst_base)
+      + ' — חדש: סבלות ' + tbMoney(p.haul_base) + ' · התקנה ' + tbMoney(p.inst_base) + (p.cancelled ? ' · <b>בוטלה</b>' : '') + '</div>'
+      + (ed ? '<div class="tb-act tbx-act0"><button type="button" class="btn" onclick="tbResolve(\'recalc\')">חישוב מחדש</button><button type="button" class="ghost" onclick="tbResolve(\'keep\')">השארת המאושר</button></div>' : '');
+  }
+  const info = [];
+  if(j.approved_at) info.push('אושר: ' + esc(j.approved_name || '') + ' · ' + tbDate(j.approved_at));
+  if(j.override_reason) info.push('סיבת התיקון: ' + esc(j.override_reason));
+  if(j.notes) info.push('הערות: ' + esc(j.notes));
+  if(j.month_status === 'locked') info.push('חודש נעול');
+  if(info.length) h += '<div class="tb-info">' + info.join('<br>') + '</div>';
+  /* הסיכום */
+  const paid = {}; (j.parts || []).forEach(p => { if(p.mode !== 'share_only') paid[p.profile_id || p.member_id || p.label] = 1; });
+  const np = Object.keys(paid).length;
+  const zc = comp => {
+    const ov = j[comp + '_override'], base = ov != null ? ov : j[comp + '_base'], rate = j[comp + '_rate'];
+    const sub = j.source === 'excel' ? '' : ((rate != null && base != null ? '<bdi>' + Number(rate) + '%</bdi> מתוך ' + tbmMoney(base) : '')
+      + (ov != null ? ' · ידני (בפריוריטי ' + tbmMoney(j[comp + '_base']) + ')' : ''));
+    return '<div class="tbx-z"><span class="k">' + tbxIc(comp === 'haul' ? 'box' : 'wrench', 'sm') + TB_COMP_HE[comp] + '</span><span class="v">' + tbmMoney(j[comp + '_bonus']) + '</span><span class="s">' + sub + '</span></div>'; };
+  h += '<div class="tbx-sum"><div class="tbx-z main"><span class="k">עמלת העבודה</span><span class="v">' + tbmMoney(tbJobAmt(j)) + '</span><span class="s">'
+    + (np > 1 ? 'מתחלקת בין ' + np + ' משתתפים' : np === 1 ? 'משתתף אחד' : '') + '</span></div>' + zc('haul') + zc('inst') + '</div>';
+  /* החלוקה + הפעולות */
+  h += '<div class="tbx-sec"><h3>החלוקה</h3><small>' + (j.source === 'excel' ? 'מהאקסל' : j.parts_manual ? 'נערכה ידנית' : 'לפי השיבוץ היומי') + '</small></div>'
+    + '<div class="tbx-card"><div class="tbx-split">' + ['haul','inst'].map(comp => '<div><h4>' + tbxIc(comp === 'haul' ? 'box' : 'wrench') + TB_COMP_HE[comp] + '<b>' + tbmMoney(j[comp + '_bonus']) + '</b></h4>'
+      + tbPartsBlock(j, comp, ed && j.source !== 'excel') + '</div>').join('') + '</div>';
+  if(vis.length) h += '<div class="tbx-vis">' + tbxIc('cal', 'sm') + vis.map(v => tbDate(v.date) + ' · ' + esc(v.team || '—') + (v.kind === 'followup' ? ' · השלמה' : '') + (v.team_kind === 'contractor' ? ' · קבלן' : '')).join(' | ') + '</div>';
+  if(ed){
+    const acts = [];
+    if(j.status === 'ממתין לאישור' && !(j.exceptions || []).length) acts.push('<button type="button" class="btn" onclick="tbApproveOne(false)">אישור</button>');
+    if(j.status === 'דורש בדיקה' && !(j.exceptions || []).includes('changed_after_approval')) acts.push('<button type="button" class="btn" onclick="tbApproveOne(true)">אישור חריג</button>');
+    if(j.status === 'מאושר') acts.push('<button type="button" class="ghost" onclick="tbUnapprove()">ביטול אישור</button>');
+    /* 7.127.2 — רומן: "יש אפשרות לא לאשר עמלה על עבודה מסוימת?" */
+    if(j.status !== 'מאושר' && !(j.exceptions || []).includes('changed_after_approval')) acts.push('<button type="button" class="ghost" onclick="tbWaiveJob()">בלי עמלה</button>');
+    if(acts.length) h += '<div class="tb-act tbx-act">' + acts.reverse().join('') + '</div>';
+  }
+  h += '</div>';
+  if(j.source === 'excel'){
+    const raw = j.excel_raw || {};
+    h += '<div class="tbx-sec"><h3>מהאקסל</h3><small>' + esc(j.excel_sheet || '') + ' · שורה ' + esc(j.excel_row || '') + '</small></div>'
+      + '<div class="tbx-card"><dl class="tb-kv tbx-kv">' + Object.keys(raw).map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(raw[k] == null ? '' : (typeof raw[k] === 'object' ? JSON.stringify(raw[k]) : raw[k])) + '</dd>').join('') + '</dl></div>';
+    return h + tbAuditHtml(j) + '</div>';
+  }
+  /* מההזמנה בפריוריטי */
+  const lines = calc.lines || [];
+  h += '<div class="tbx-sec"><h3>מההזמנה בפריוריטי</h3><small>לפני מע״מ' + (calc.apply_hdr && Number(calc.hdr_pct || 0) ? ' · הנחה כללית ' + Number(calc.hdr_pct) + '%' : '') + '</small></div><div class="tbx-card">';
+  if(lines.length) h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>מק״ט</th><th>רכיב</th><th class="num">כמות</th><th class="num">מחיר</th><th class="num">הנחה</th><th class="num">סה״כ</th></tr></thead><tbody>'
+    + lines.map(l => '<tr><td><span dir="ltr">' + esc(l.part) + '</span>' + ((j.sku_names || {})[l.part] ? ' <span class="tb-pc">' + esc(j.sku_names[l.part]) + '</span>' : '') + '</td><td>' + esc(TB_COMP_HE[l.comp] || l.comp) + '</td><td class="num">' + esc(l.qty == null ? '' : l.qty) + '</td><td class="num">' + tbMoney(l.price)
+      + '</td><td class="num">' + (Number(l.line_pct || 0) ? Number(l.line_pct) + '%' : '—') + '</td><td class="num">' + tbMoney(l.qprice) + '</td></tr>').join('')
+    + '</tbody></table></div>';
+  else h += '<div class="tbx-empty sm">אין שורת שירות עם מחיר' + (calc.missing ? ' · חסר: ' + esc([].concat(calc.missing).join(', ')) : '') + '</div>';
+  if(ed) h += '<div class="tb-adj tbx-adj"><label>תיקון בסיס סבלות ₪<input type="number" step="0.01" min="0" id="tb-ov-haul" placeholder="לפי פריוריטי" value="' + esc(j.haul_override == null ? '' : j.haul_override) + '"></label>'
+      + '<label>תיקון בסיס התקנה ₪<input type="number" step="0.01" min="0" id="tb-ov-inst" placeholder="לפי פריוריטי" value="' + esc(j.inst_override == null ? '' : j.inst_override) + '"></label>'
+      + '<button type="button" class="ghost" onclick="tbAdjust()">שמירה</button><small>ריק = לפי פריוריטי · 0 = החרגה</small></div>';
+  h += '</div>';
+  return h + tbAuditHtml(j) + '</div>';
+}
+function tbPartsBlock(j, comp, ed){
+  const a = tbParts(j, comp);
+  let h = '<div class="tbx-pp">' + (a.length ? a.map(p => '<div>' + tbxIc('user', 'sm') + '<span>' + esc(p.label) + (p.origin === 'manual' ? ' <span class="tb-pc">(ידני)</span>' : '') + '</span>'
+      + (p.mode === 'share_only' ? '<span class="tb-pc">בלי תשלום</span>' : '<b>' + tbmMoney(p.pay) + '</b>') + '</div>').join('') : '<div class="tb-pc">אין משתתפים</div>') + '</div>';
+  if(!ed) return h;
+  if(TB.edit === comp){
+    const cur = {}; a.forEach(p => { cur[p.profile_id || p.member_id] = 1; });
+    const ppl = ((TB.set && TB.set.people) || []).filter(p => p.active !== false || cur[p.profile_id || p.member_id]);
+    h += '<div class="tb-pick" id="tb-pick">' + ppl.map(p => { const k = p.profile_id || p.member_id;
+        return '<label><input type="checkbox" data-k="' + esc(k) + '" data-t="' + (p.profile_id ? 'p' : 'm') + '"' + (cur[k] ? ' checked' : '') + '>' + esc(p.label)
+          + (p.mode === 'paid' ? '' : ' <span class="tb-pm">' + esc(TB_MODE_HE[p.mode] || 'לא מוגדר') + '</span>') + '</label>'; }).join('') + '</div>'
+      + '<div class="tb-act tbx-pa"><button type="button" class="btn" onclick="tbPartsSave(\'' + comp + '\')">שמירה</button><button type="button" class="ghost" onclick="tbPartsEdit(null)">ביטול</button></div>';
+  }else{
+    h += '<div class="tb-act tbx-pa"><button type="button" class="ghost" onclick="tbPartsEdit(\'' + comp + '\')">עריכת משתתפים</button>'
+      + (j.parts_manual ? '<button type="button" class="ghost" onclick="tbPartsReset()">חזרה לשיבוץ</button>' : '') + '</div>';
+  }
+  return h;
+}
+function tbAuditHtml(j){
+  const a = j.audit || []; if(!a.length) return '';
+  const what = x => { const n = x.new || {}, o = x.old || {};
+    if(x.entity === 'tb_parts') return (x.action === 'INSERT' ? 'נוסף ' : x.action === 'DELETE' ? 'הוסר ' : 'עודכן ') + esc((n.label || o.label || '')) + ' (' + esc(TB_COMP_HE[n.component || o.component] || '') + ')';
+    if(x.action === 'INSERT') return 'נוצרה';
+    const ch = []; ['status','haul_bonus','inst_bonus','haul_override','inst_override'].forEach(k => { if(JSON.stringify(n[k]) !== JSON.stringify(o[k])) ch.push(k === 'status' ? 'סטטוס: ' + esc(n[k] || '') : esc(k) + ': ' + esc(n[k] == null ? '—' : n[k])); });
+    return ch.join(' · ') || 'עודכנה'; };
+  return '<div class="tbx-sec"><h3>יומן</h3></div><div class="tbx-card tb-log tbx-log">' + a.slice(0, 60).map(x => '<div><b>' + tbDate(x.at) + ' ' + esc(String(x.at || '').slice(11, 16)) + '</b> · '
+    + esc(x.who || 'מערכת') + ' · ' + what(x) + (x.reason ? ' · <i>' + esc(x.reason) + '</i>' : '') + '</div>').join('') + '</div>';
+}
+async function tbAct(fn, args, okMsg){
+  if(TB.busy) return false; TB.busy = true;
+  try{ const r = await tbRpc(fn, args); if(r && r.id) TB.job = r; toast(okMsg || 'נשמר ✓'); return true; }
+  catch(e){ toast(tbErr(e), 'err'); return false; }
+  finally{ TB.busy = false; const b = $('#tb-body'); if(b && TB.open != null) b.innerHTML = tbCardHtml(); }
+}
+async function tbReason(msg){ const r = await sysPrompt(msg, ''); return r == null ? null : String(r).trim(); }
+window.tbPartsEdit = comp => { TB.edit = comp; const b = $('#tb-body'); if(b) b.innerHTML = tbCardHtml(); };
+window.tbPartsSave = async comp => {
+  const people = [...document.querySelectorAll('#tb-pick input:checked')].map(el => el.dataset.t === 'p' ? { profile_id: el.dataset.k } : { member_id: el.dataset.k });
+  const why = await tbReason('סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  TB.edit = null;
+  await tbAct('tb_set_parts', { p_job: TB.open, p_component: comp, p_people: people, p_reason: why }, 'המשתתפים נשמרו ✓');
+};
+window.tbPartsReset = async () => {
+  const why = await tbReason('חזרה לשיבוץ — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbAct('tb_reset_parts', { p_job: TB.open, p_reason: why }, 'הוחזר לשיבוץ ✓');
+};
+window.tbAdjust = async () => {
+  const rd = s => { const el = $(s); const v = el ? String(el.value).trim() : ''; return v === '' ? null : Number(v); };
+  const hv = rd('#tb-ov-haul'), iv = rd('#tb-ov-inst');
+  if((hv != null && !(hv >= 0)) || (iv != null && !(iv >= 0))){ toast('סכום לא תקין', 'err'); return; }
+  const why = await tbReason('סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbAct('tb_adjust', { p_job: TB.open, p_haul: hv, p_inst: iv, p_reason: why }, 'התיקון נשמר ✓');
+};
+window.tbApproveOne = async exc => {
+  let why = null;
+  if(exc){ why = await tbReason('אישור חריג — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; } }
+  else if(!(await sysConfirm('לאשר?'))) return;
+  if(TB.busy) return; TB.busy = true;
+  try{ const r = await tbRpc('tb_approve', { p_ids: [TB.open], p_reason: why });
+    if(r.approved) toast('אושר ✓'); else toast(exc ? 'לא אושר — חסר בסיס ידני' : 'לא אושר — העבודה השתנתה', 'err');
+    TB.job = await tbRpc('tb_job_get', { p_id: TB.open });
+  }catch(e){ toast(tbErr(e), 'err'); }
+  TB.busy = false; const b = $('#tb-body'); if(b) b.innerHTML = tbCardHtml();
+};
+window.tbWaiveJob = async () => {
+  const why = await tbReason('בלי עמלה — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  if(TB.busy) return; TB.busy = true;
+  try{
+    await tbRpc('tb_adjust', { p_job: TB.open, p_haul: 0, p_inst: 0, p_reason: why });
+    const r = await tbRpc('tb_approve', { p_ids: [TB.open], p_reason: why });
+    toast(r && r.approved ? 'נשמר — בלי עמלה' : 'הבסיס אופס, אך האישור לא עבר', r && r.approved ? '' : 'err');
+    TB.job = await tbRpc('tb_job_get', { p_id: TB.open });
+  }catch(e){ toast(tbErr(e), 'err'); }
+  TB.busy = false; const b = $('#tb-body'); if(b && TB.open != null) b.innerHTML = tbCardHtml();
+};
+window.tbUnapprove = async () => {
+  const why = await tbReason('ביטול אישור — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbAct('tb_unapprove', { p_id: TB.open, p_reason: why }, 'האישור בוטל');
+};
+window.tbResolve = async act => {
+  const why = await tbReason('סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbAct('tb_resolve', { p_id: TB.open, p_action: act, p_reason: why }, act === 'keep' ? 'נשאר המאושר ✓' : 'חושב מחדש ✓');
+};
+
+/* ── הגדרות ── */
+/* 7.127.2 — ההגדרות במסך ההגדרות (SET_VIEW 'tbset', רומן בלבד): רשמים ל-#tbs-wrap */
+async function tbSetLoad(){
+  tbInjectCss();
+  if(!$('#tbs-wrap')) return;
+  try{ TB.set = await tbRpc('tb_settings'); TB.setErr = ''; }catch(e){ TB.setErr = tbErr(e); }
+  const w = $('#tbs-wrap'); if(w) w.innerHTML = tbSetHtml();
+}
+function tbSetHtml(){
+  if(TB.setErr) return '<div class="tb-warn">שגיאה בטעינה: ' + esc(TB.setErr) + '</div>';
+  const s = TB.set || {}, ad = !!s.can_admin;
+  const ro = ad ? '' : '<div class="tb-info">צפייה בלבד</div>';
+  let h = '<div class="tb-set"><div class="st-top"><h2 class="sec">עמלות התקנה וסבלות</h2></div>' + ro;
+  h += '<h3 class="tb-h">שיעורים</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>בתוקף מ־</th><th class="num">סבלות</th><th class="num">התקנה</th><th>הנחה כללית</th></tr></thead><tbody>'
+    + (s.rates || []).map(r => '<tr><td>' + tbDate(r.eff_from) + '</td><td class="num">' + Number(r.haul_pct) + '%</td><td class="num">' + Number(r.inst_pct) + '%</td><td>' + (r.apply_hdr_disc ? 'מנוכה' : 'לא מנוכה') + '</td></tr>').join('')
+    + '</tbody></table></div>';
+  if(ad) h += '<div class="tb-row2"><label>בתוקף מ־<input type="date" id="tbs-r-from"></label><label>סבלות %<input type="number" step="0.01" id="tbs-r-haul" value="100"></label>'
+    + '<label>התקנה %<input type="number" step="0.01" id="tbs-r-inst" value="7.5"></label><label>הנחה כללית<select id="tbs-r-hdr"><option value="1">מנוכה</option><option value="0">לא מנוכה</option></select></label>'
+    + '<button type="button" class="btn" onclick="tbRateSave()">שמירה</button></div>';
+  h += '<h3 class="tb-h">מק״טים</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>מק״ט</th><th>שם</th><th>רכיב</th><th>פעיל</th>' + (ad ? '<th></th>' : '') + '</tr></thead><tbody>'
+    + (s.skus || []).map(k => '<tr><td dir="ltr">' + esc(k.partname) + '</td><td>' + esc(k.label || '') + '</td><td>' + esc(TB_COMP_HE[k.component] || k.component) + '</td><td>' + (k.active ? 'כן' : 'לא') + '</td>'
+      + (ad ? '<td><button type="button" class="ghost" onclick="tbSkuToggle(\'' + jsq(k.partname) + '\',\'' + jsq(k.component) + '\',' + (k.active ? 'false' : 'true') + ')">' + (k.active ? 'השבתה' : 'הפעלה') + '</button></td>' : '') + '</tr>').join('')
+    + '</tbody></table></div>';
+  if(ad) h += '<div class="tb-row2"><label>מק״ט<input type="text" id="tbs-s-pn" dir="ltr" autocomplete="off"></label><label>רכיב<select id="tbs-s-comp"><option value="inst">התקנה</option><option value="haul">סבלות</option></select></label>'
+    + '<button type="button" class="btn" onclick="tbSkuAdd()">הוספה</button></div>';
+  /* 7.127.1 — רומן: "תאפשר לי לבחור מי מהעובדים". מסומן = משתתף (paid), לא מסומן = לא משתתף (none) ואינו נספר בחלוקה.
+     השינוי חל מתחילת החודש הנוכחי (חודש נעול ⇒ השרת דוחה). share_only מוצג כלא מסומן עם התווית. */
+  const ppl = (s.people || []).slice().sort((a, b) => (a.mode === 'paid' ? 0 : 1) - (b.mode === 'paid' ? 0 : 1) || String(a.label).localeCompare(String(b.label), 'he'));
+  h += '<h3 class="tb-h">משתתפים</h3>' + (ad
+    ? '<div class="tb-elig">' + ppl.map(p => { const i = (s.people || []).indexOf(p);
+        return '<label><input type="checkbox"' + (p.mode === 'paid' ? ' checked' : '') + ' onchange="tbEligToggle(' + i + ', this)">' + esc(p.label)
+          + (p.mode === 'share_only' ? ' <span class="tb-pm">' + esc(TB_MODE_HE.share_only) + '</span>' : '') + '</label>'; }).join('') + '</div>'
+    : '<div class="tb-info">' + (ppl.filter(p => p.mode === 'paid').map(p => esc(p.label)).join(' · ') || 'אין') + '</div>');
+  h += '<h3 class="tb-h">חודשים</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>חודש</th><th>מצב</th>' + (ad ? '<th></th>' : '') + '</tr></thead><tbody>'
+    + (s.months || []).map(m => '<tr><td>' + esc(tbMonthHe(m.month)) + '</td><td>' + (m.status === 'locked' ? '<span class="tb-st lock">נעול</span>' : m.status === 'history' ? '<span class="tb-st hist">היסטוריה</span>' : '<span class="tb-st pend">פתוח</span>') + '</td>'
+      + (ad ? '<td>' + (m.status === 'open' ? '<button type="button" class="ghost" onclick="tbMonthLock(\'' + esc(m.month) + '\')">נעילה</button>' : m.status === 'locked' ? '<button type="button" class="ghost" onclick="tbMonthReopen(\'' + esc(m.month) + '\')">פתיחה</button>' : '') + '</td>' : '') + '</tr>').join('')
+    + '</tbody></table></div>';
+  const lg = s.log || [];
+  if(lg.length) h += '<h3 class="tb-h">יומן</h3><div class="tb-log">' + lg.slice(0, 100).map(x => '<div><b>' + tbDate(x.at) + '</b> · ' + esc(x.who || 'מערכת') + ' · '
+      + esc({ tb_rates:'שיעור', tb_skus:'מק״ט', tb_eligibility:'משתתף', tb_months:'חודש' }[x.entity] || x.entity) + ' · ' + esc(x.action) + (x.reason ? ' · <i>' + esc(x.reason) + '</i>' : '') + '</div>').join('') + '</div>';
+  return h + '</div>';
+}
+async function tbSetAct(fn, args, okMsg){
+  if(TB.busy) return; TB.busy = true;
+  try{ const r = await tbRpc(fn, args); if(r && r.people) TB.set = r; else TB.set = await tbRpc('tb_settings'); toast(okMsg || 'נשמר ✓'); TB.data = null; }
+  catch(e){ toast(tbErr(e), 'err'); }
+  TB.busy = false; const w = $('#tbs-wrap'); if(w) w.innerHTML = tbSetHtml();
+}
+window.tbRateSave = async () => {
+  const d = ($('#tbs-r-from') || {}).value, hp = Number(($('#tbs-r-haul') || {}).value), ip = Number(($('#tbs-r-inst') || {}).value), hd = ($('#tbs-r-hdr') || {}).value === '1';
+  if(!d || !(hp >= 0) || !(ip >= 0)){ toast('חסר תאריך או שיעור לא תקין', 'err'); return; }
+  const why = await tbReason('סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbSetAct('tb_rate_set', { p_eff_from: d, p_haul: hp, p_inst: ip, p_apply_hdr: hd, p_reason: why });
+};
+window.tbSkuToggle = async (pn, comp, on) => {
+  const why = await tbReason((on ? 'הפעלת ' : 'השבתת ') + pn + ' — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbSetAct('tb_sku_set', { p_partname: pn, p_component: comp, p_active: !!on, p_reason: why });
+};
+window.tbSkuAdd = async () => {
+  const pn = String(($('#tbs-s-pn') || {}).value || '').trim(), comp = ($('#tbs-s-comp') || {}).value;
+  if(!pn){ toast('חסר מק״ט', 'err'); return; }
+  const why = await tbReason('הוספת ' + pn + ' — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbSetAct('tb_sku_set', { p_partname: pn, p_component: comp, p_active: true, p_reason: why });
+};
+window.tbEligToggle = async (i, el) => {
+  const p = ((TB.set && TB.set.people) || [])[i]; if(!p){ return; }
+  const on = !!el.checked, t = new Date(), d = isoD(new Date(t.getFullYear(), t.getMonth(), 1));
+  if(TB.busy){ el.checked = !on; return; }
+  await tbSetAct('tb_elig_set', { p_profile: p.profile_id || null, p_member: p.member_id || null, p_mode: on ? 'paid' : 'none', p_eff_from: d,
+    p_reason: (on ? 'נבחר' : 'הוסר') + ' — משתתפים' }, on ? p.label + ' משתתף ✓' : p.label + ' הוסר');
+};
+window.tbMonthLock = async m => {
+  if(!(await sysConfirm('לנעול את ' + tbMonthHe(m) + '? אחרי הנעילה אין שינויים.'))) return;
+  await tbSetAct('tb_month_lock', { p_month: m }, 'החודש ננעל ✓');
+};
+window.tbMonthReopen = async m => {
+  const why = await tbReason('פתיחת ' + tbMonthHe(m) + ' — סיבה:'); if(!why){ if(why === '') toast('נדרשת סיבה'); return; }
+  await tbSetAct('tb_month_reopen', { p_month: m, p_reason: why }, 'החודש נפתח מחדש');
+};
+
+/* ── ייצוא והדפסה (tbonus.export): המאושרים וההיסטוריה של החודש — ord.tb_export ── */
+async function tbExportData(){
+  const m = tbYm(TB.from);
+  if(tbYm(TB.to) !== m) toast('ייצוא ל' + tbMonthHe(m));
+  return await tbRpc('tb_export', { p_month: m + '-01' });
+}
+function tbExportRows(d){
+  const rows = (d.rows || []).slice();
+  const by = {}; rows.forEach(r => { (by[r.label] = by[r.label] || []).push(r); });
+  return Object.keys(by).sort((a, b) => a.localeCompare(b, 'he')).map(k => ({ label: k, rows: by[k], total: by[k].reduce((s, r) => s + Number(r.pay || 0), 0),
+    haul: by[k].filter(r => r.component === 'haul').reduce((s, r) => s + Number(r.pay || 0), 0), inst: by[k].filter(r => r.component === 'inst').reduce((s, r) => s + Number(r.pay || 0), 0),
+    share_only: by[k].every(r => r.mode === 'share_only') }));
+}
+window.tbXlsx = async () => {
+  let d; try{ d = await tbExportData(); }catch(e){ toast('הייצוא נכשל: ' + tbErr(e), 'err'); return; }
+  const g = tbExportRows(d), r2 = v => Math.round(Number(v || 0) * 100) / 100;
+  const head = ['עובד', 'מצב', 'תאריך', 'הזמנה', 'לקוח', 'רכיב', 'בסיס', 'חלק', 'לתשלום', 'סטטוס'];
+  const rows = [];
+  g.forEach(w => { w.rows.forEach(r => rows.push([w.label, TB_MODE_HE[r.mode] || r.mode, r.work_date || '', r.order_number || '', r.customer || '', TB_COMP_HE[r.component] || r.component,
+      r.base == null ? '' : r2(r.base), r2(r.share), r2(r.pay), r.status || '']));
+    rows.push(['סה״כ ' + w.label, '', '', '', '', 'סבלות ' + r2(w.haul) + ' · התקנה ' + r2(w.inst), '', '', r2(w.total), '']); });
+  if(d.not_approved) rows.push([d.not_approved + ' עבודות טרם אושרו ואינן בקובץ', '', '', '', '', '', '', '', '', '']);
+  const url = URL.createObjectURL(_skuXlsx(head, rows));
+  const a = document.createElement('a'); a.href = url; a.download = 'עמלות-התקנה-וסבלות-' + tbYm(TB.from) + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+};
+window.tbPrint = async () => {
+  let d; try{ d = await tbExportData(); }catch(e){ toast('ההדפסה נכשלה: ' + tbErr(e), 'err'); return; }
+  const g = tbExportRows(d);
+  const html = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>עמלות התקנה וסבלות ' + esc(tbYm(TB.from)) + '</title><style>'
+    + 'body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:16px}h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:16px 0 4px}'
+    + 'table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:3px 6px;text-align:right}td.n{text-align:left;direction:ltr}tfoot td{font-weight:bold}.s{color:#555}'
+    + '</style></head><body><h1>עמלות התקנה וסבלות — ' + esc(tbMonthHe(tbYm(TB.from))) + '</h1><div class="s">מאושרים בלבד · ' + esc(new Date().toLocaleString('he-IL'))
+    + (d.not_approved ? ' · ' + d.not_approved + ' עבודות טרם אושרו' : '') + '</div>'
+    + '<h2>סיכום</h2><table><thead><tr><th>עובד</th><th>סבלות</th><th>התקנה</th><th>לתשלום</th></tr></thead><tbody>'
+    + g.map(w => '<tr><td>' + esc(w.label) + (w.share_only ? ' (בלי תשלום)' : '') + '</td><td class="n">' + tbMoney(w.haul) + '</td><td class="n">' + tbMoney(w.inst) + '</td><td class="n"><b>' + tbMoney(w.total) + '</b></td></tr>').join('')
+    + '</tbody><tfoot><tr><td>סה״כ</td><td class="n">' + tbMoney(g.reduce((s, w) => s + w.haul, 0)) + '</td><td class="n">' + tbMoney(g.reduce((s, w) => s + w.inst, 0)) + '</td><td class="n">' + tbMoney(g.reduce((s, w) => s + w.total, 0)) + '</td></tr></tfoot></table>'
+    + g.map(w => '<h2>' + esc(w.label) + '</h2><table><thead><tr><th>תאריך</th><th>הזמנה</th><th>לקוח</th><th>רכיב</th><th>לתשלום</th></tr></thead><tbody>'
+      + w.rows.map(r => '<tr><td>' + tbDate(r.work_date) + '</td><td>' + esc(r.order_number || '') + '</td><td>' + esc(r.customer || '') + '</td><td>' + esc(TB_COMP_HE[r.component] || '') + '</td><td class="n">' + tbMoney(r.pay) + '</td></tr>').join('')
+      + '</tbody></table>').join('') + '</body></html>';
+  const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.className = 'hidden';
+  document.body.appendChild(fr);
+  const w = fr.contentWindow; w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(() => { try{ w.focus(); w.print(); }catch(_e){} setTimeout(() => fr.remove(), 60000); }, 300);
+};
+
+/* ── עמלות שלי (tbonus.mine): ord.tb_my — רק השורות של המשתמש עצמו ──
+   7.127.3 — tbmyux (רומן, 21/12/2026): סיכום בשלושה אזורים (סה"כ · ממתין לאישור · אושר), חיפוש ומיון בכל עבודות החודש,
+   שורה נפתחת עם הפירוט. הנתונים כמו שהם מ-tb_my: החלק של העובד בסבלות ובהתקנה, הסטטוס ו"בלי עמלה". סכום ההזמנה,
+   האחוז ומספר המשתתפים אינם מגיעים למסך הזה בכוונה (מחירים מסחריים; רומן: "אל תציג לעובדים את האחוזים") —
+   ולכן הפירוט אינו משחזר אותם מתוך העמלה. "אושר" = מאושר או היסטוריה מיובאת; אין במערכת סטטוס "שולם", ואין תצוגה כזו. */
+let TBM = { data:null, err:'', month:'', seq:0, q:'', sort:'new', all:false, open:null, how:false };
+const TBM_IC = {
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bag:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/>',
+  box:'<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  sort:'<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/>'
+};
+function tbmIc(k, cls){ return '<svg class="tbm-ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TBM_IC[k] || '') + '</svg>'; }
+const TBM_ST = { pend:['ממתין לאישור','clock'], ok:['אושר','ok'], void:['בלי עמלה','ban'] };
+const TBM_SORT = [['new','החדשות תחילה'],['hi','עמלה מהגבוהה לנמוכה'],['lo','עמלה מהנמוכה לגבוהה'],['name','שם הלקוח']];
+function tbmNum(v){ const n = Number(v); return isFinite(n) ? n : 0; }
+function tbmAmt(r){ return tbmNum(r.haul) + tbmNum(r.inst); }
+function tbmSt(r){ return r.waived ? 'void' : ['מאושר','היסטוריה מיובאת'].includes(r.status) ? 'ok' : 'pend'; }
+function tbmType(r){ const h = tbmNum(r.haul) !== 0, i = tbmNum(r.inst) !== 0;
+  return h && i ? ['both','סבלות והתקנה', tbmIc('box') + tbmIc('wrench')] : i ? ['inst','התקנה', tbmIc('wrench')] : h ? ['haul','סבלות', tbmIc('box')] : null; }
+function tbmDM(d){ const p = String(d || '').slice(0, 10).split('-'); return p.length === 3 && p[2] ? p[2] + '/' + p[1] : '—'; }
+function tbmJobs(n){ return n === 1 ? 'עבודה אחת' : n + ' עבודות'; }
+function tbmMoney(v){ return '<bdi>' + tbMoney(tbmNum(v)) + '</bdi>'; }
+function tbmStTag(s){ return '<span class="tbm-st ' + s + '">' + tbmIc(TBM_ST[s][1]) + TBM_ST[s][0] + '</span>'; }
+function tbmMonthRows(){ return ((TBM.data && TBM.data.rows) || []).filter(r => String(r.month || '').slice(0, 7) === TBM.month); }
+function tbmSkel(){
+  return '<div class="tbm-wrap" aria-busy="true" aria-label="טוען"><div class="tbm-hd"><span class="tbm-sk sk-t"></span><span class="tbm-sk sk-m"></span></div>'
+    + '<div class="tbm-sk sk-sum"></div><div class="tbm-list">'
+    + [0, 1, 2, 3].map(() => '<div class="tbm-skr"><span class="tbm-sk sk-a"></span><span class="tbm-sk sk-b"></span><span class="tbm-sk sk-c"></span></div>').join('')
+    + '</div></div>';
+}
+window.tbMyRender = async function(){
+  tbInjectCss();
+  const b = $('#tbm-body'); if(!b) return;
+  if(!TBM.data) b.innerHTML = tbmSkel();
+  const t = new Date(), from = isoD(new Date(t.getFullYear(), t.getMonth() - 11, 1)), to = isoD(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+  const seq = ++TBM.seq;
+  try{ const d = await tbRpc('tb_my', { p_from: from, p_to: to }); if(seq !== TBM.seq) return; TBM.data = d || {}; TBM.err = ''; }
+  catch(e){ if(seq !== TBM.seq) return; TBM.err = tbErr(e); }
+  tbMyPaint();
+};
+window.tbMyMonth = m => { TBM.month = m; TBM.q = ''; TBM.all = false; TBM.open = null; tbMyPaint(); };
+window.tbMyHow = () => { TBM.how = !TBM.how; const p = $('#tbm-how'), bt = $('#tbm-howbtn');
+  if(p) p.hidden = !TBM.how; if(bt) bt.setAttribute('aria-expanded', String(TBM.how)); };
+window.tbMyQ = (v, clear) => { TBM.q = String(v || ''); if(clear){ const i = $('#tbm-q'); if(i){ i.value = ''; i.focus(); } } tbMyList(); };
+window.tbMySort = v => { TBM.sort = v; const l = $('#tbm-sortl'), o = TBM_SORT.find(x => x[0] === v); if(l && o) l.textContent = o[1]; tbMyList(); };
+window.tbMyAll = () => { TBM.all = !TBM.all; tbMyList(); };
+/* פתיחה בלי ציור מחדש — כך האנימציה רצה ומיקום הגלילה נשמר. עבודה אחת פתוחה בכל פעם. */
+window.tbMyOpen = id => {
+  TBM.open = TBM.open === id ? null : id;
+  document.querySelectorAll('#tbm-list .tbm-item').forEach(el => {
+    const on = Number(el.dataset.job) === TBM.open; el.classList.toggle('open', on);
+    const bt = el.querySelector('.tbm-row'), dt = el.querySelector('.tbm-det');
+    if(bt) bt.setAttribute('aria-expanded', String(on)); if(dt) dt.setAttribute('aria-hidden', String(!on));
+  });
+};
+function tbMyPaint(){
+  const b = $('#tbm-body'); if(!b) return;
+  if(TBM.err){ b.innerHTML = '<div class="tbm-wrap"><div class="tbm-hd"><h2>העמלות שלי</h2></div><div class="tb-warn">שגיאה בטעינה: ' + esc(TBM.err) + '</div></div>'; return; }
+  const d = TBM.data || {}, months = d.months || [];
+  const cur = isoD(new Date()).slice(0, 7);
+  if(!TBM.month) TBM.month = String((months.find(m => String(m.month).slice(0, 7) === cur) || months[0] || { month: cur }).month).slice(0, 7);
+  const ms = (months.length ? months : [{ month: cur }]).map(m => String(m.month).slice(0, 7));
+  if(!ms.includes(TBM.month)) ms.unshift(TBM.month);
+  const mr = tbmMonthRows();
+  const sum = a => a.reduce((s, r) => s + tbmAmt(r), 0);
+  const pend = mr.filter(r => tbmSt(r) === 'pend'), ok = mr.filter(r => tbmSt(r) === 'ok'), vd = mr.filter(r => tbmSt(r) === 'void');
+  let h = '<div class="tbm-wrap"><div class="tbm-hd"><h2>העמלות שלי</h2>'
+    + '<label class="tbm-pick tbm-month">' + tbmIc('cal') + '<span class="l">' + esc(tbMonthHe(TBM.month)) + '</span>' + tbmIc('chev', 'sm')
+    + '<select aria-label="בחירת חודש" onchange="tbMyMonth(this.value)">'
+    + ms.map(k => '<option value="' + esc(k) + '"' + (k === TBM.month ? ' selected' : '') + '>' + esc(tbMonthHe(k)) + '</option>').join('') + '</select></label></div>';
+  if(d.mode && d.mode !== 'paid') h += '<div class="tbm-note">אינך משתתף בעמלות כרגע.</div>';
+  else if(mr.some(r => r.month_status === 'locked')) h += '<div class="tbm-note">החודש נסגר לשינויים.</div>';
+  h += '<div class="tbm-sum" role="group" aria-label="סיכום החודש">'
+    + '<div class="tbm-z main"><div class="k">סך העמלות החודש</div><div class="r"><div class="v">' + tbmMoney(sum(mr)) + '</div>'
+    + '<div class="s">' + tbmIc('bag', 'sm') + tbmJobs(mr.length) + '</div></div></div>'
+    + '<div class="tbm-z pend"><div class="k">' + tbmIc('clock', 'org') + 'ממתין לאישור</div><div class="v">' + tbmMoney(sum(pend)) + '</div><div class="s">' + tbmJobs(pend.length) + '</div></div>'
+    + '<div class="tbm-z ok"><div class="k">' + tbmIc('ok', 'teal') + 'אושר</div><div class="v">' + tbmMoney(sum(ok)) + '</div><div class="s">' + tbmJobs(ok.length)
+    + (vd.length ? ' · ' + vd.length + ' בלי עמלה' : '') + '</div></div></div>';
+  /* 7.127.2 — רומן: "אל תציג לעובדים את האחוזים" — ההסבר במילים */
+  h += '<div class="tbm-sec"><h3>פירוט העבודות</h3><button type="button" class="tbm-help" id="tbm-howbtn" aria-expanded="' + TBM.how + '" aria-controls="tbm-how" onclick="tbMyHow()">'
+    + tbmIc('help') + 'איך מחושבת העמלה?</button></div>'
+    + '<div class="tbm-how" id="tbm-how"' + (TBM.how ? '' : ' hidden') + '>'
+    + '<div><b>סבלות</b> — על עבודות הסבלות שהיו לך החודש.</div>'
+    + '<div><b>התקנה</b> — מסכום ההזמנות שבהן היו לך התקנות החודש, לפני מע״מ.</div>'
+    + '<div>העמלה של כל עבודה מתחלקת שווה בין מי ששובץ אליה. הסכום ברשימה הוא החלק שלך.</div>'
+    + '<div>העמלה היא בונוס על עבודה מקצועית ולקוח מרוצה, ומאושרת בידי מנהל הלוגיסטיקה.</div></div>';
+  if(mr.length){
+    const so = TBM_SORT.find(x => x[0] === TBM.sort) || TBM_SORT[0];
+    h += '<div class="tbm-tools"><label class="tbm-search">' + tbmIc('search')
+      + '<input type="search" id="tbm-q" placeholder="חיפוש לקוח או מספר הזמנה" aria-label="חיפוש לקוח או מספר הזמנה" autocomplete="off" value="' + esc(TBM.q) + '" oninput="tbMyQ(this.value)"></label>'
+      + '<label class="tbm-pick tbm-sort" title="מיון">' + tbmIc('sort') + '<span class="l" id="tbm-sortl">' + esc(so[1]) + '</span>' + tbmIc('chev', 'sm')
+      + '<select aria-label="מיון" onchange="tbMySort(this.value)">' + TBM_SORT.map(o => '<option value="' + o[0] + '"' + (o[0] === TBM.sort ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label></div>';
+  }
+  h += '<div id="tbm-list"></div></div>';
+  b.innerHTML = h;
+  tbMyList();
+}
+function tbmSorted(rs){
+  const a = rs.slice(), byNew = (x, y) => String(y.work_date || '').localeCompare(String(x.work_date || '')) || tbmNum(y.job_id) - tbmNum(x.job_id);
+  if(TBM.sort === 'hi') a.sort((x, y) => tbmAmt(y) - tbmAmt(x) || byNew(x, y));
+  else if(TBM.sort === 'lo') a.sort((x, y) => tbmAmt(x) - tbmAmt(y) || byNew(x, y));
+  else if(TBM.sort === 'name') a.sort((x, y) => String(x.customer || '').localeCompare(String(y.customer || ''), 'he') || byNew(x, y));
+  else a.sort(byNew);
+  return a;
+}
+function tbMyList(){
+  const el = $('#tbm-list'); if(!el) return;
+  const mr = tbmMonthRows();
+  if(!mr.length){ el.innerHTML = '<div class="tbm-list"><div class="tbm-empty">' + tbmIc('bag', 'lg') + '<div>עדיין אין עבודות בחודש הנבחר</div></div></div>'; return; }
+  const q = TBM.q.trim().toLowerCase();
+  const rs = tbmSorted(q ? mr.filter(r => (String(r.customer || '') + ' ' + String(r.order_number || '')).toLowerCase().includes(q)) : mr);
+  let h = '';
+  if(q) h += '<div class="tbm-found" role="status">' + (rs.length ? 'נמצאו <b>' + tbmJobs(rs.length) + '</b> · <b>' + tbmMoney(rs.reduce((s, r) => s + tbmAmt(r), 0)) + '</b>' : '') + '</div>';
+  if(q && !rs.length){
+    el.innerHTML = h + '<div class="tbm-list"><div class="tbm-empty">' + tbmIc('search', 'lg') + '<div>לא נמצאו עבודות מתאימות</div>'
+      + '<button type="button" class="tbm-btn" onclick="tbMyQ(\'\', true)">ניקוי חיפוש</button></div></div>';
+    return;
+  }
+  /* תגית סטטוס בשורה רק כשבחודש יש יותר מסטטוס אחד — אחרת הסיכום העליון אומר את זה */
+  const mixed = new Set(mr.map(tbmSt)).size > 1;
+  const lim = (!q && !TBM.all && rs.length > 6) ? 6 : rs.length;
+  h += '<div class="tbm-list" role="list"><div class="tbm-head" aria-hidden="true"><span>תאריך</span><span>לקוח והזמנה</span><span>סוג העבודה</span><span class="num">העמלה שלי</span><span></span></div>'
+    + rs.slice(0, lim).map(r => tbmItem(r, mixed)).join('') + '</div>';
+  if(!q && rs.length > 6) h += '<div class="tbm-more"><button type="button" class="tbm-btn" onclick="tbMyAll()">' + (TBM.all ? 'הצגת פחות' : 'הצגת כל ' + rs.length + ' העבודות') + '</button></div>';
+  el.innerHTML = h;
+}
+function tbmItem(r, mixed){
+  const jid = tbmNum(r.job_id), id = 'tbm-d' + jid, open = TBM.open === jid, t = tbmType(r), s = tbmSt(r);
+  const ord = r.order_number ? '<bdi dir="ltr">' + esc(r.order_number) + '</bdi>' : (r.source === 'excel' ? 'מטבלת המעקב' : '');
+  return '<div class="tbm-item' + (open ? ' open' : '') + '" role="listitem" data-job="' + jid + '">'
+    + '<button type="button" class="tbm-row tb-mrow" aria-expanded="' + open + '" aria-controls="' + id + '" onclick="tbMyOpen(' + jid + ')">'
+    + '<span class="tbm-date">' + tbmDM(r.work_date) + '</span>'
+    + '<span class="tbm-cust"><span class="tbm-cn"><bdi>' + esc(r.customer || '—') + '</bdi></span>' + (ord ? '<span class="tbm-co">' + ord + '</span>' : '')
+    + '<span class="tbm-meta">' + [tbmDM(r.work_date), t ? t[1] : '', ord].filter(Boolean).map(x => '<span class="tbm-mseg">' + x + '</span>').join(' · ') + '</span></span>'
+    + '<span class="tbm-tcell">' + (t ? '<span class="tbm-type ' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></span>' : '<span class="tbm-type">—</span>') + '</span>'
+    + '<span class="tbm-amtw"><span class="tbm-amt">' + tbmMoney(tbmAmt(r)) + '</span>' + (mixed ? tbmStTag(s) : '') + '</span>'
+    + tbmIc('chev', 'tbm-chev') + '</button>'
+    + '<div class="tbm-det" id="' + id + '" role="region" aria-label="פירוט העבודה" aria-hidden="' + !open + '"><div><div class="tbm-dg">' + tbmDet(r, s) + '</div></div></div></div>';
+}
+/* הפירוט = מה שיש בפועל ב-tb_my. אין בסיס, אחוז או מספר משתתפים — ואין שחזור שלהם מהעמלה. */
+function tbmDet(r, s){
+  const it = (k, v, cls) => '<div class="tbm-dv' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+  let h = it('סטטוס', tbmStTag(s));
+  if(r.haul != null) h += it('סבלות', tbmMoney(r.haul));
+  if(r.inst != null) h += it('התקנה', tbmMoney(r.inst));
+  h += it('העמלה שלך', tbmMoney(tbmAmt(r)), 'fin');
+  h += '<div class="tbm-dn">' + (r.waived ? 'העבודה אושרה בלי עמלה. לפרטים — מנהל הלוגיסטיקה.'
+         : 'העמלה של העבודה מתחלקת שווה בין מי ששובץ אליה.') + (r.source === 'excel' ? ' העבודה הועברה מטבלת המעקב הקודמת.' : '') + '</div>';
+  return h;
+}
+
+/* ── 7.127.2 — "היום שלי": כרטיס "העמלות שלי החודש" (tbonus.mine, לא admin). לחיצה ⇒ "עמלות שלי". מטמון 5 דקות. ── */
+let TBD = { at:0, d:null, seq:0 };
+async function tbDashMine(){
+  const el = $('#db-tbmine'); if(!el) return;
+  if(!canView('tbonus.mine') || (typeof ME !== 'undefined' && ME && ME.role === 'admin')){ el.hidden = true; el.innerHTML = ''; return; }
+  tbInjectCss();
+  if(!TBD.d || Date.now() - TBD.at > 300000){
+    const t = new Date(), from = isoD(new Date(t.getFullYear(), t.getMonth(), 1)), to = isoD(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+    const seq = ++TBD.seq;
+    try{ const d = await tbRpc('tb_my', { p_from: from, p_to: to }); if(seq !== TBD.seq) return; TBD.d = d; TBD.at = Date.now(); }
+    catch(_e){ if(seq === TBD.seq){ el.hidden = true; el.innerHTML = ''; } return; }
+  }
+  const cur = isoD(new Date()).slice(0, 7), rows = ((TBD.d && TBD.d.rows) || []).filter(r => String(r.month || '').slice(0, 7) === cur);
+  /* 7.127.4 — אותו סיכום כמו במסך (tbmSt): סה״כ · ממתין לאישור · אושר */
+  const sum = a => a.reduce((s, r) => s + tbmAmt(r), 0);
+  const pend = rows.filter(r => tbmSt(r) === 'pend'), ok = rows.filter(r => tbmSt(r) === 'ok');
+  el.hidden = false;
+  el.innerHTML = '<button type="button" class="tb-dash" onclick="gotoTab(\'tbmy\')" aria-label="העמלות שלי החודש — לפירוט">'
+    + '<span class="tbd-z main"><span class="k">העמלות שלי החודש</span><span class="v">' + tbmMoney(sum(rows)) + '</span>'
+    + '<span class="s">' + tbmIc('bag') + tbmJobs(rows.length) + '</span><span class="s sal">נכלל במשכורת של החודש</span></span>'
+    + '<span class="tbd-z pend"><span class="k">' + tbmIc('clock') + 'ממתין לאישור</span><span class="v">' + tbmMoney(sum(pend)) + '</span><span class="s">' + tbmJobs(pend.length) + '</span></span>'
+    + '<span class="tbd-z ok"><span class="k">' + tbmIc('ok') + 'אושר</span><span class="v">' + tbmMoney(sum(ok)) + '</span><span class="s">' + tbmJobs(ok.length) + '</span></span>'
+    + '<span class="tbd-go">לפירוט העבודות' + tbmIc('chev') + '</span></button>';
+}
+
+/* ── כרטיס ההזמנה: בלוק הבונוס (tbonus) ── */
+async function tbOrdBlock(id){
+  if(!canView('tbonus')) return;
+  const o = (typeof ORDS !== 'undefined' && ORDS || []).find(x => x.id === id); if(!o || !o.order_number) return;
+  let j; try{ j = await tbRpc('tb_order_bonus', { p_order: o.order_number }); }catch(_e){ return; }
+  const sheet = document.querySelector('#ordSheet'); if(!sheet) return;
+  const old = sheet.querySelector('#tbblk'); if(old) old.remove();
+  if(!j || !(sheet.textContent || '').includes(o.order_number)) return;   // אין בונוס, או שנפתח בינתיים כרטיס אחר
+  tbInjectCss();
+  const d = document.createElement('div'); d.id = 'tbblk'; d.className = 'tb-ordblk';
+  d.innerHTML = '<div class="tb-oh">עמלות התקנה וסבלות ' + tbStOf(j)
+      + '<button type="button" class="ghost" onclick="tbFromOrd(' + Number(j.id) + ')">פתיחה</button></div>'
+    + '<div class="tb-grid"><div>סבלות: ' + tbAmt(j, 'haul') + '</div><div>התקנה: ' + tbAmt(j, 'inst') + '</div></div>'
+    + tbPpHtml(j) + tbExcHtml(j.exceptions);
+  sheet.appendChild(d);
+}
+window.tbFromOrd = id => { try{ closeCards(); }catch(_e){} TB.view = 'report'; gotoTab('tbon'); tbOpen(id); };
+window.onCard('ord', function(id){ tbOrdBlock(id).catch(e => console.error('tbonus ord', e)); });
+
 const CHK_CSS = `
 #tab-checks .chk-bar{ display:flex; gap:var(--sp-2h); align-items:center; flex-wrap:wrap; margin:0 0 var(--sp-3); }
 #tab-checks .chk-q{ flex:0 1 280px; min-width:160px; padding:var(--sp-2) var(--sp-3); border:1px solid var(--field-bd);

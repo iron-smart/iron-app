@@ -30,15 +30,15 @@ li{margin-bottom:4px}
 label{font-size:.8rem;font-weight:700;color:#4c5560;display:block;margin-bottom:4px}
 input[type=text]{width:100%;border:1px solid #c0c5c9;border-radius:9px;padding:10px 12px;font-size:1rem;font-family:inherit;direction:rtl}
 textarea{width:100%;border:1px solid #c0c5c9;border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit;direction:rtl}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;padding:7px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;padding:10px 9px;min-height:44px;border-radius:9px;cursor:pointer;border:1px solid transparent}
 .chk:hover{background:#f4f8f6}
 .chk input{width:20px;height:20px;margin-top:2px;flex:none}
 .chk.on{background:#e8f2ed;border-color:#bcd9cb}
 .sig-box{border:2px dashed #c0c5c9;border-radius:12px;background:#fff;position:relative;touch-action:none}
 .sig-box canvas{display:block;width:100%;height:170px;border-radius:12px}
 .sig-hint{position:absolute;inset:0;display:grid;place-items:center;color:#b8bdc2;font-size:.9rem;pointer-events:none}
-.btn-clear{background:none;border:none;color:#a92f2f;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;margin-top:6px}
-.agree{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;font-weight:600;margin:14px 0}
+.btn-clear{background:none;border:none;color:#a92f2f;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;min-height:44px;padding:0 12px;margin-inline-start:-12px}
+.agree{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;font-weight:600;margin:4px 0;padding:10px 0;min-height:44px;color:inherit;cursor:pointer}
 .agree input{width:20px;height:20px;margin-top:2px;flex:none}
 .btn-send{width:100%;background:#002d48;color:#fff;border:none;border-radius:11px;padding:14px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer}
 .btn-send:disabled{background:#b8bdc2}
@@ -234,6 +234,13 @@ const DEF_AGREE="קראתי את הנחיות ההכנה, הבנתי אותן, �
 /* נפילה אחורה להצהרת מורשה החתימה. זהה ל-AUTH_FALLBACK בשרת. */
 const DEF_AUTH="אני מצהיר שאני מורשה/ת לחתום בשם הלקוח.";
 
+/* 22/12/2026 (uxfix2, F-07) — נפילת רשת הגיעה ללקוח כ-"Failed to fetch". שגיאה של השרת (עברית) עוברת כמו שהיא. */
+function netErr(e){ return e instanceof TypeError || /fetch|network|load failed/i.test(String((e&&e.message)||'')); }
+function errTxt(e){ return netErr(e) ? 'אין חיבור לשרת. בדקו את האינטרנט בטלפון' : e.message; }
+/* שם לכל שדה: התווית שמעליו; ללוח החתימה — אותה תווית */
+function nameFields(){ document.querySelectorAll('#app input[type=text],#app textarea,#app canvas').forEach(function(f){ if(f.getAttribute('aria-label')) return;
+  let p=f.closest('.sig-box')||f; while((p=p.previousElementSibling) && p.tagName!=='LABEL' && !/^H[23]$/.test(p.tagName));
+  const t=(p&&p.textContent.trim())||f.placeholder; if(t) f.setAttribute('aria-label',t); if(f.tagName==='CANVAS') f.setAttribute('role','img'); }); }
 function show(html){ document.getElementById('app').innerHTML='<div class="ok-wrap"><div class="ok-card">'+html+'</div></div>'; }
 /* sign v26 — תשלום המקדמה בדף (רומן, 18/10/2026: "גם בדף החתימה תוסיף את ה-iframe של טרנזילה אחרי החתימה").
    השרת מחזיר pay רק כשהתשלום הראשון בתמונה הוא באשראי ויש מסוף; בלי pay הדף נראה כמו קודם. ה-iframe טוען את pay-go
@@ -320,8 +327,11 @@ async function init(){
     if(d.kind==='quote') renderProtocol(d);
     else if(d.doc_type==='דוח קריאת שירות') renderService(d);
     else if(d.doc_type&&d.doc_type!=='פרוטוקול הכנה להתקנה') renderReport(d); else renderProtocol(d);
+    nameFields();
   }catch(e){
-    show('אירעה שגיאה: '+esc(e.message)+'<br><br>אנא פנו לצוות איירון פיטנס: 074-7779988');
+    if(netErr(e)) show('<h2 style="margin:10px 0 6px">המסמך לא נטען</h2><p style="font-size:.95rem;color:#4c5560">'+errTxt(e)+' ונסו שוב.</p>'
+      +'<button type="button" class="btn-send" style="margin-top:16px" onclick="location.reload()">ניסיון נוסף</button><p style="font-size:.85rem;color:#5d656d;margin-top:14px">לא עוזר? <a href="tel:0747779988">074-7779988</a></p>');
+    else show('אירעה שגיאה: '+esc(e.message)+'<br><br>אנא פנו לצוות איירון פיטנס: 074-7779988');
   }
 }
 
@@ -399,9 +409,9 @@ function renderProtocol(d){
     <label style="margin-top:14px">חתימה (עם האצבע או העכבר)</label>
     <div class="sig-box"><canvas id="pad1"></canvas><div class="sig-hint" id="hint1">✍️ חתמו כאן</div></div>
     <button type="button" class="btn-clear" id="clear1">ניקוי חתימה</button>
-    <div class="agree"><input type="checkbox" id="auth"><span id="auth-txt">${esc(d.authorized||DEF_AUTH)}</span></div>
-    <div class="agree"><input type="checkbox" id="agree"><span id="agree-txt">${esc(d.agree||DEF_AGREE)}</span></div>
-    ${d.payterms_agree?`<div class="agree"><input type="checkbox" id="payt"><span id="payt-txt">${esc(d.payterms_agree)}</span></div>`:''}
+    <label class="agree"><input type="checkbox" id="auth"><span id="auth-txt">${esc(d.authorized||DEF_AUTH)}</span></label>
+    <label class="agree"><input type="checkbox" id="agree"><span id="agree-txt">${esc(d.agree||DEF_AGREE)}</span></label>
+    ${d.payterms_agree?`<label class="agree"><input type="checkbox" id="payt"><span id="payt-txt">${esc(d.payterms_agree)}</span></label>`:''}
     <button class="btn-send" id="sendBtn" disabled>${esc(btnTxt)}</button>
     <div class="need" id="need"></div>
     <div id="err" style="color:#a92f2f;font-weight:700;font-size:.85rem;margin-top:8px"></div>
@@ -447,7 +457,7 @@ function renderProtocol(d){
       show(isQ
         ? '<h2 style="margin:10px 0 6px">ההצעה אושרה ונחתמה!</h2><p style="font-size:.9rem;color:#4c5560">קיבלנו את אישורכם. נציג מטעמינו יצור קשר להמשך התהליך.<br><br>תודה רבה,<br>צוות איירון פיטנס</p>'+payBlock(dd.pay)
         : '<h2 style="margin:10px 0 6px">הפרוטוקול נחתם בהצלחה!</h2><p style="font-size:.9rem;color:#4c5560">נציג מטעמינו יצור קשר לתיאום מועד ההתקנה לאחר שישובץ בלוח השיבוצים שלנו.<br><br>תודה רבה,<br>צוות איירון פיטנס</p>');
-    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+e.message+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent=btnTxt; }
+    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+errTxt(e)+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent=btnTxt; }
   };
 }
 
@@ -488,7 +498,7 @@ function renderService(d){
 
   <div class="card"><h2>✍️ אישור הלקוח</h2>
     <div class="statement">${esc(d.customer_statement||'')}</div>
-    <div class="agree"><input type="checkbox" id="agree"><span>קראתי את ההצהרה שלעיל ואני מאשר/ת אותה</span></div>
+    <label class="agree"><input type="checkbox" id="agree"><span>קראתי את ההצהרה שלעיל ואני מאשר/ת אותה</span></label>
     <label>שם הלקוח</label>
     <input type="text" id="custName" value="${esc(d.customer_name)}">
     <label style="margin-top:12px">חתימת הלקוח</label>
@@ -561,7 +571,7 @@ function renderService(d){
       const dd=await r.json();
       if(!r.ok||!dd.ok) throw new Error(dd.error||'שגיאה');
       show('<div class="v">✅</div><h2 style="margin:10px 0 6px">דוח קריאת השירות נחתם בהצלחה!</h2><p style="font-size:.9rem;color:#4c5560">הדוח תויק אוטומטית במערכת.<br><br>תודה, צוות איירון פיטנס 💪</p>');
-    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+e.message+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent='שליחת הדוח החתום ✓'; }
+    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+errTxt(e)+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent='שליחת הדוח החתום ✓'; }
   };
 }
 
@@ -612,7 +622,7 @@ function renderReport(d){
 
   <div class="card"><h2>✍️ אישור הלקוח</h2>
     <div class="statement">${esc(d.customer_statement||'')}</div>
-    <div class="agree"><input type="checkbox" id="agree"><span>קראתי את ההצהרה שלעיל ואני מאשר/ת אותה</span></div>
+    <label class="agree"><input type="checkbox" id="agree"><span>קראתי את ההצהרה שלעיל ואני מאשר/ת אותה</span></label>
     <label>שם הלקוח</label>
     <input type="text" id="custName" value="${esc(d.customer_name)}">
     <label style="margin-top:12px">חתימת הלקוח</label>
@@ -672,7 +682,7 @@ function renderReport(d){
       const dd=await r.json();
       if(!r.ok||!dd.ok) throw new Error(dd.error||'שגיאה');
       show('<div class="v">✅</div><h2 style="margin:10px 0 6px">דוח התקינות נחתם בהצלחה!</h2><p style="font-size:.9rem;color:#4c5560">הדוח תויק אוטומטית במערכת.<br><br>תודה, צוות איירון פיטנס 💪</p>');
-    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+e.message+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent='שליחת הדוח החתום ✓'; }
+    }catch(e){ document.getElementById('err').textContent='השליחה נכשלה: '+errTxt(e)+' — נסו שוב'; sendBtn.disabled=false; sendBtn.textContent='שליחת הדוח החתום ✓'; }
   };
 }
 </script></body></html>

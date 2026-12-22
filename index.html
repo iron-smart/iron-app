@@ -129,6 +129,9 @@
   button:disabled, .btn:disabled, .ghost:disabled, .chip:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
   .btn.green{ background:var(--green); }
   .err{ color:var(--red); font-size:var(--fs-md); text-align:center; margin-top:var(--sp-2h); min-height:18px; }
+  /* uxfix — שגיאה בתוך שורת הפעולות הדביקה: נראית בכל מצב גלילה; ריקה — בלי מקום. */
+  .modal-actions > .err-in{ flex:1 0 100%; margin-top:0; text-align:start; }
+  .modal-actions > .err-in:empty{ display:none; }
 
   /* אפליקציה */
   header{ background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
@@ -2278,6 +2281,7 @@
      הפעימות) שאסור להדביק. הגיליון הוא מיכל הגלילה (overflow:auto) גם ב-.tabbed,
      ולכן sticky עובד בשניהם. "✓ בוצע" שומר על הירוק הכהה שלו — inline גובר. */
   .modal .sheet > .modal-actions{ position:sticky; bottom:0; z-index:5; background:#fff; border-top:1px solid var(--line); padding:var(--sp-3) 0; margin-top:var(--sp-4); gap:var(--sp-2); }
+  .modal .sheet > .modal-actions:has(> .err-in){ flex-wrap:wrap; }
   .modal .sheet > .modal-actions > .btn{ border-radius:var(--r-md); font-size:var(--fs-lg); background:var(--green); }
   /* 6.206.0 — צ'יפ בשורת הפעולות ("בוצע ✓" במשימה) בגובה השורה (lg), לא בגובה צ'יפ הסרגל (30) */
   .modal .sheet > .modal-actions > .chip{ min-height:var(--ctl-h-lg); font-size:var(--fs-md); padding:0 16px; }
@@ -2616,7 +2620,6 @@
   .ppm-tbl td:first-child b{ display:block; color:var(--ink-1); }
   .ppm-tbl td:first-child small{ display:block; font-size:var(--fs-xs); color:var(--ink-3); }
   .ppm-tbl select{ min-width:6rem; }
-  .ppm-na{ color:var(--ink-3); }
   .plc-l{ display:flex; align-items:center; gap:var(--sp-3); }
   .plc-img{ width:var(--ctl-h-lg); height:var(--ctl-h-lg); flex:none; object-fit:contain; background:#fff; border:1px solid var(--line-soft); border-radius:var(--r-md); }
   .plc-t{ min-width:0; }
@@ -2821,7 +2824,7 @@
   #usersBox .usr-sw:checked::before{ transform:translateX(-14px); }
   #usersBox .usr-sw:disabled{ opacity:.5; cursor:default; }
   .usr-acts{ display:flex; align-items:center; gap:var(--sp-1); justify-content:flex-end; }
-  #usersBox .usr-save{ height:32px; min-height:0; padding:0 12px; border:1px solid var(--line); background:#fff; color:var(--ink-3); border-radius:var(--r-md); font-size:var(--fs-sm); font-weight:600; white-space:nowrap; }
+  #usersBox .usr-save{ flex:none; height:32px; min-height:0; padding:0 12px; border:1px solid var(--line); background:#fff; color:var(--ink-3); border-radius:var(--r-md); font-size:var(--fs-sm); font-weight:600; white-space:nowrap; }
   #usersBox .usr-save:hover{ color:var(--navy); border-color:var(--navy); }
   #usersBox .usr-row.usr-dirty .usr-save{ background:var(--navy); border-color:var(--navy); color:#fff; }
   #usersBox .usr-row.usr-dirty{ box-shadow:inset -3px 0 0 var(--amber); }
@@ -4415,7 +4418,9 @@ a.mt-go:hover, a.mt-go:focus-visible{ text-decoration:underline; }
   #dl-deal .dd-pr > .dd-pr-when{ padding-inline-start:0; }
   #dl-deal .dd-pay-f{ display:flex; flex-wrap:wrap; }
   #dl-deal .dd-total{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-1) var(--sp-3); }
-  #dl-deal .dd-bar, #dl-deal .dd-bar:not(:has(.dd-sst)){ grid-template-columns:1fr; grid-template-areas:"st" "meta" "a" "b"; max-width:none; }
+  #dl-deal .dd-bar, #dl-deal .dd-bar:not(:has(.dd-sst)){ grid-template-columns:minmax(0,1fr); grid-template-areas:"st" "meta" "a" "b"; max-width:none; }
+  /* uxfix — הכרטיס נגלל הצידה (78px ב-390): שורת המועד והתאריכים יורדות שורה */
+  #dl-deal .dd-dates, #dealModal .lb-tmw, #dealModal .lb-tmi .v{ flex-wrap:wrap; }
   #dl-deal .dd-pr-act{ justify-content:flex-start; }
 }
 /* ---- דחיסת כרטיס הליד (6.108.0, רומן: "יותר דחוס וקומפקטי") ---- */
@@ -4679,7 +4684,10 @@ tr.lb-on td{ background-color:#eef5fd !important; }
 #tab-set .lsd-tbl td.lsd-none{ color:var(--ink-3); font-weight:700; }
 .mkt-tip{ position:fixed; z-index:120; background:#0b3552; color:#fff; font-size:var(--fs-sm); line-height:1.5; padding:var(--sp-1h) var(--sp-2h); border-radius:var(--r-md); pointer-events:none; white-space:nowrap; box-shadow:var(--sh-pop); display:none; }
 #tab-mkt .fun-row b{ width:auto; min-width:34px; }
-#tab-mkt .fun-a{ width:auto; min-width:120px; }
+/* uxfix — flex:none מהבסיס + min-width: הטקסט יצא מהכרטיס. אותו בסיס לכל השורות ⇒ מסילות שוות ⇒ אורכי הפסים בני השוואה. */
+#tab-mkt .fun-a{ flex:0 1 190px; width:auto; min-width:0; }
+#tab-mkt td .fun-a{ flex:none; }
+#tab-mkt .fun-bar{ min-width:40px; }   /* ב-1025 עם תפריט פתוח הפסים היו ברוחב 0 */
 #tab-mkt table.tbl td.num, #tab-mkt table.tbl th.num{ text-align:left; direction:ltr; white-space:nowrap; }
 #tab-mkt table.tbl td, #tab-mkt table.tbl th{ font-size:var(--fs-sm); padding:7px 9px; }
 #tab-mkt table.tbl tfoot td{ font-weight:800; background:var(--bg-subtle); }
@@ -5035,7 +5043,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.128.4</div>
+      <div class="ver">גרסה 7.128.7</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5195,7 +5203,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="closedfresh-2026-12-22a">גרסה 7.128.4</div>
+    <div class="side-foot" title="buildretail-2026-12-22a">גרסה 7.128.7</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -5653,9 +5661,9 @@ tr.lb-on td{ background-color:#eef5fd !important; }
          את פריסת ארבע העמודות. -->
     <div id="a-qwrap"></div>
     <div class="modal-actions">
+      <div class="err err-in" id="a-err" role="alert"></div>
       <button class="btn green" id="a-save">שמירה</button>
     </div>
-    <div class="err" id="a-err"></div>
   </div>
 </div>
 
@@ -7815,7 +7823,8 @@ document.querySelectorAll('#side .nav-wrap').forEach(w=>{
 });
 /* ריחוף על פריט תפריט ללא תתי-קטגוריות סוגר מיד תפריט צף פתוח */
 document.querySelectorAll('#side nav > .nav-item').forEach(b=>
-  b.addEventListener('mouseenter', ()=>{ _subCancel(); closeSubmenus(null); }));
+  /* uxfix — במגע ה-mouseenter המדומה יורה לפני ה-click: הקבוצה נסגרה, הרשימה קפצה והנגיעה נחתה על פריט אחר. */
+  b.addEventListener('mouseenter', ()=>{ if(navTouchMode()) return; _subCancel(); closeSubmenus(null); }));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ try{ calPlusEsc(); }catch(_e){} _subCancel(); closeSubmenus(null); } });
 document.addEventListener('click',   e=>{ const t=e.target; if(!(t && t.closest && t.closest('.nav-wrap, #sideToggle, #sideOpenTab'))){ _subCancel(); closeSubmenus(null); } });
 const _posSubmenus = ()=>document.querySelectorAll('.nav-wrap.open').forEach(w=>placeSubmenu(w));
@@ -18267,7 +18276,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'closedfresh-2026-12-22a';
+const BUILD_ID = 'buildretail-2026-12-22a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18664,7 +18673,7 @@ const PV_CSS = `
 #tab-prc details.pv-warn > summary::before{ content:'▾ '; display:inline-block; transition:transform .12s }
 #tab-prc details.pv-warn[open] > summary::before{ transform:rotate(180deg) }
 #tab-prc details.pv-warn > div{ padding:0 var(--sp-3) var(--sp-2h) }
-#tab-prc .pv-panelgrid{ display:grid; grid-template-columns:340px 1fr; gap:var(--sp-4); align-items:start }
+#tab-prc .pv-panelgrid{ display:grid; grid-template-columns:340px minmax(0,1fr); gap:var(--sp-4); align-items:start }
 #tab-prc .pv-panel{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:var(--sp-4) }
 #tab-prc .pv-panel h3{ font-size:var(--fs-lg); font-weight:800; color:var(--navy); margin-bottom:var(--sp-3); padding-bottom:var(--sp-2); border-bottom:1px solid var(--line) }
 #tab-prc .pv-frow{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2h); margin-bottom:var(--sp-2) }
@@ -18918,7 +18927,8 @@ body.pv-print #tab-prc .pv-plrow .pv-sh-miss{ color:var(--pv-pl-gray) }
 #tab-prc .pv-floorbox .pv-hint{ margin-top:var(--sp-1) }
 #tab-prc .pv-chk{ width:15px; height:15px; cursor:pointer; accent-color:var(--navy) }
 #tab-prc .pv-missbar{ display:flex; gap:var(--sp-2h); align-items:center; flex-wrap:wrap; margin-bottom:var(--sp-3) }
-@media (max-width:1024px){ #tab-prc .pv-panelgrid{ grid-template-columns:1fr } #tab-prc .pv-pricelist{ padding:var(--sp-4) } }
+#tab-prc .pv-panelgrid > .pv-panel{ min-width:0; overflow-x:auto }
+@media (max-width:1024px){ #tab-prc .pv-panelgrid{ grid-template-columns:minmax(0,1fr) } #tab-prc .pv-panelgrid .pv-frow{ flex-wrap:wrap } #tab-prc .pv-pricelist{ padding:var(--sp-4) } }
 /* שוליים של 10.5mm = בדיוק 5% מרוחב A4 (210mm), ובנוסף 4.2mm ריפוד פנימי
    (עוד ~2% מכל צד) — רומן ביקש "טיפה רווח" כי התוכן ישב צמוד לשוליים.
    סך הכניסה ~7% מכל צד.
@@ -22329,6 +22339,8 @@ async function missDo(list){
 
 /* ---------- תצוגת הגדרות ומקדמים ---------- */
 function renderSettings(m){
+  /* uxfix — הלשונית נלחצה לפני סוף prcLoad: loadFactors עוד לא קיים. prcLoad מצייר שוב כשהוא מסיים. */
+  if(!S || !S.loadFactors){ m.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)">טוען נתוני תמחור…</div>'; return; }
   const ed = prcEdit();
   const dis = ed? '' : ' disabled';
   const gRows = DATA.groups.map((g,i)=>
@@ -24933,7 +24945,7 @@ const ST_GROUPS = {
   planprice:['קובץ הסל לאנשי מכירות','"אקסל להצעה" בסל של BUILD (כניסת צוות בלבד): מק״ט, תיאור וכמות לכל שורה. מחיר מופיע רק במק״טים שכאן — מוצרים שאין להם מחיר אוטומטי בהצעה בפריוריטי, כמו צביעה'],
   planhelp:['כרטיס עזרה לגולש','כרטיס קטן בפינה של BUILD שמציע ייעוץ תכנון בחינם. מופיע פעם אחת בביקור, רק לגולש שלא מחובר ועוד לא הוסיף לסל — לא לצוות ולא ללקוח עם כניסה. כותרת, טקסט או כפתור ריקים = נוסח ברירת המחדל'],
   planinst:['שרטוט התקנה','"להורדה" ← "שרטוט התקנה" ב-BUILD: קובץ PDF עם החלקים, מיקום המדפים בחורים וסדר עבודה — למתקין. כרגע לפתרונות אחסנה'],
-  planperm:['הרשאות לפי סוג משתמש','מה כל סוג משתמש יכול לעשות ב-BUILD. ריטייל = לקוח שנכנס עם מחירון ריטייל · עסקיים = כל לקוח מחובר אחר · גולשים = בלי כניסה. ההדמיה המציאותית נאכפת גם בשרת'],
+  planperm:['הרשאות לפי סוג משתמש','מה כל סוג משתמש יכול לעשות ב-BUILD. פנימיים = העובדים שלנו · ריטייל = לקוח שנכנס עם מספר לקוח וסיסמה. בלי כניסה אין גישה ל-BUILD. ההדמיה המציאותית נאכפת גם בשרת'],
   planhall:['תכנון אולם — מי רואה','מי שמסומן רואה ב-BUILD את "תכנון אולם" ואת פרויקטי האולם — בתנאי שהוא נכנס ל-BUILD עם מחירים (הרשאת עריכה ב"BUILD" במסך ההרשאות). מי שנכנס במצב "מול לקוח" אינו רואה תכנון אולם גם כשהוא מסומן. מי שלא מסומן — גם השרת חוסם'],
   planrender:['הדמיה מציאותית — עלות וחיבור','ההדמיות ב-BUILD רצות בענן (RunPod) ונספרות מול תקציב חודשי. ערך שאינו מספר היה מפיל כל הדמיה — לכן השדות נבדקים לפני שמירה'],
   plancat:['מוצרים ואביזרים במודל','קטגוריה או דגם שאינם מאושרים אינם מופיעים בתפריט של המודל. אביזר שאינו מאושר אינו מוצע, אינו מצויר ואינו נכנס למחיר'],
@@ -25961,17 +25973,18 @@ function plannerSetHtml(){
 /* ═══ 7.121.0 — buildperm: הרשאות BUILD לפי סוג משתמש (רומן, 12/12/2026) ═══════════════════════════════════════════════════
    "כרגע תרשה רק לעובדים ולריטייל והיתר שנכנסים רק hd, וכמובן תבנה לי אפשרות לפתוח הרשאות אם ארצה לשנות" ·
    "תפיק הרשאות לכל מה שנדרש במסך הגדרות ל: משתמשים פנימיים שלנו, ריטייל ועסקיים".
-   ord.settings.planner_perms = {יכולת: {staff, retail, business, guest}}. render: none|hd|4k (guest תמיד none); השאר true/false.
+   7.128.7 (רומן, 22/12/2026): "עסקיים" ו"גולשים" ירדו — נכנסים ל-BUILD רק צוות וריטייל (planner_retail_only.20261222.sql).
+   ord.settings.planner_perms = {יכולת: {staff, retail}}. render: none|hd|4k; השאר true/false. guest חסר ⇒ השרת משלים none/false.
    🔴 PPM_DEF זהה לברירות המחדל ב-ord.planner_perms (planner_perms_render.20261212.sql): תא חסר/פגום ⇒ אותו ערך בשני הצדדים.
    🔴 שמירה = הטבלה כולה אחרי ניקוי, דרך stSave בלבד (כותב יחיד ל-ord.settings). הערכים נקראים מ-dataset, לא משורשרים ל-onchange. */
-const PPM_KEY = 'planner_perms', PPM_AUD = [['staff','פנימיים'],['retail','ריטייל'],['business','עסקיים'],['guest','גולשים']];
+const PPM_KEY = 'planner_perms', PPM_AUD = [['staff','פנימיים'],['retail','ריטייל']];
 const PPM_ROWS = [['render','הדמיה מציאותית','"להורדה" ← הדמיה בענן. HD = ‏1920 פיקסלים, 4K = ‏3840'],
   ['install','שרטוט התקנה','"להורדה" ← שרטוט התקנה (PDF למתקין)'],
   ['parts_xlsx','אקסל חלקים','רשימת החלקים לקובץ אקסל'],
   ['quote_xlsx','אקסל להצעה עם מחירים','"אקסל להצעה" בסל, עם המחירים של המק״טים שבהגדרה "מק״טים שעוברים עם מחיר"']];
 const PPM_RQ = [['none','ללא'],['hd','HD'],['4k','עד 4K']];
-const PPM_DEF = { render:{staff:'4k',retail:'4k',business:'hd',guest:'none'}, install:{staff:true,retail:false,business:false,guest:false},
-  parts_xlsx:{staff:true,retail:false,business:false,guest:false}, quote_xlsx:{staff:true,retail:false,business:false,guest:false} };
+const PPM_DEF = { render:{staff:'4k',retail:'4k'}, install:{staff:true,retail:false},
+  parts_xlsx:{staff:true,retail:false}, quote_xlsx:{staff:true,retail:false} };
 let PPM_BUSY = false;
 function ppmVal(){
   let s = null; try{ s = JSON.parse(stVal(PPM_KEY) || 'null'); }catch(_e){ s = null; }
@@ -25979,16 +25992,15 @@ function ppmVal(){
   const o = {};
   for(const [f] of PPM_ROWS){ o[f] = {};
     for(const [a] of PPM_AUD){ const v = s[f] && typeof s[f] === 'object' ? s[f][a] : undefined;
-      o[f][a] = f === 'render' ? (a !== 'guest' && PPM_RQ.some(q => q[0] === v) ? v : PPM_DEF[f][a]) : (typeof v === 'boolean' ? v : PPM_DEF[f][a]); } }
+      o[f][a] = f === 'render' ? (PPM_RQ.some(q => q[0] === v) ? v : PPM_DEF[f][a]) : (typeof v === 'boolean' ? v : PPM_DEF[f][a]); } }
   return o;
 }
 function ppmPaint(){ const b = document.getElementById('ppm-body'); if(b) b.innerHTML = ppmBodyHtml(plnHall()); }
 function ppmBodyHtml(ed){
-  if(stIdx(PPM_KEY) < 0) return `<div class="st-row st-miss"><div class="st-l"><b>לא מוגדר</b><small>BUILD משתמש בברירות המחדל: הדמיה לעובדים ולריטייל עד 4K ולעסקיים HD, והשאר לעובדים בלבד.</small></div></div>`;
+  if(stIdx(PPM_KEY) < 0) return `<div class="st-row st-miss"><div class="st-l"><b>לא מוגדר</b><small>BUILD משתמש בברירות המחדל: הדמיה לעובדים ולריטייל עד 4K, והשאר לעובדים בלבד.</small></div></div>`;
   const v = ppmVal(), dis = ed && !PPM_BUSY ? '' : 'disabled';
   const cell = (f, a, lbl) => {
     if(f === 'render'){
-      if(a === 'guest') return `<td class="ppm-na" title="גולש בלי כניסה אינו מקבל הדמיה מציאותית">—</td>`;
       return `<td><select class="ctl" data-ppm-f="${f}" data-ppm-a="${a}" ${dis} aria-label="${esc(lbl)}" onchange="ppmSet(this.dataset.ppmF, this.dataset.ppmA, this.value)">${PPM_RQ.map(([k, t]) => `<option value="${k}" ${v[f][a] === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`;
     }
     return `<td><input type="checkbox" class="st-sw" data-ppm-f="${f}" data-ppm-a="${a}" ${v[f][a] ? 'checked' : ''} ${dis} aria-label="${esc(lbl)}" onchange="ppmSet(this.dataset.ppmF, this.dataset.ppmA, this.checked)"></td>`;
@@ -26000,7 +26012,7 @@ function ppmBodyHtml(ed){
 window.ppmSet = async (f, a, val) => {
   const el = document.getElementById('stv-' + PPM_KEY);
   if(PPM_BUSY || !el || !plnHall() || !PPM_ROWS.some(r => r[0] === f) || !PPM_AUD.some(x => x[0] === a)){ ppmPaint(); return; }
-  if(f === 'render' && (a === 'guest' || !PPM_RQ.some(q => q[0] === val))){ ppmPaint(); return; }
+  if(f === 'render' && !PPM_RQ.some(q => q[0] === val)){ ppmPaint(); return; }
   PPM_BUSY = true; document.querySelectorAll('#ppm-body select, #ppm-body .st-sw').forEach(i => { i.disabled = true; });
   try{
     if(!(await stFresh(PPM_KEY))){ toast(ST_FRESH_ERR, 'err'); return; }   /* סקירה #90 */
@@ -35442,9 +35454,9 @@ window.openNewScall = ()=>{
       <div><label>משבצת זמן</label>${selHtml('ne-slot',TIME_SLOTS,'',true,'','slot')}</div>
     </div>
     <div class="modal-actions">
+      <div class="err err-in" id="ne-err" role="alert"></div>
       <button class="btn btnw" onclick="saveNewScall()">פתיחת קריאה</button>
-    </div>
-    <div class="err" id="ne-err"></div>`;
+    </div>`;
   SC_PRODS = []; scProdRender('ne'); window.neFillNextNum();
   mountCard('ordModal', ()=>openNewScall());
 };
@@ -37669,24 +37681,29 @@ const DL_PP = {};                     /* id ⇒ { term, beats:[{pct,anchor,offse
 const DL_PL = {};
 let PAYL = [];                        /* 7.25.0 — crm.deal_pay_links: נטען ב-loadLeads (סוף המערך) וברענון האוטומטי; לכרטיס ולמסך «קישורי תשלום» */
 /* 7.25.0 — פירוט תשלומי האשראי (רומן: "100 ש״ח ב-2 תשלומים ⇒ 50 ש״ח תשלום 1 ותשלום 2 עוד 50"). סכום שווה לכל תשלום,
-   האחרון סופג את העיגול — אותה חלוקה בדף החתימה (sign v26) ובדף התשלום (pay-go v4): מה שהלקוח רואה הוא מה שאיש המכירות רואה. */
+   הראשון סופג את העיגול — מה שהלקוח רואה הוא מה שאיש המכירות רואה.
+   instfirst (רומן, 22/12/2026: "תיישר. לא ספציפית בעסקה הזאת אלא בכללי במערכת"): עד כאן האחרון ספג את העיגול, בעוד
+   טרנזילה מחייבת את השארית בתשלום הראשון (fpay) וכל השאר שווים (spay) — נמדד PQ26001532: ₪4,487.50 ב-4 ⇒
+   1,121.89 + 3 × 1,121.87. אותה נוסחה, באגורות שלמות, כמו splitInst (pay-go), splitRows (pay.html), sign v39
+   ו-signed-copy (signedpdf v10). שינוי כאן = שינוי בארבעתם. */
 function dlInstRows(amount, n){
-  n = Math.max(1, Math.floor(Number(n)||1)); const a = Math.round(Number(amount)*100)/100;
-  if(n===1) return [a];
-  const each = Math.floor((a/n)*100)/100; const rows = Array.from({length:n}, ()=>each);
-  rows[n-1] = Math.round((a - each*(n-1))*100)/100; return rows;
+  n = Math.max(1, Math.floor(Number(n)||1)); const a = Math.round(Number(amount)*100);
+  if(n===1) return [a/100];
+  const sp = Math.floor(a/n); const rows = Array.from({length:n}, ()=>sp/100);
+  rows[0] = (a - sp*(n-1))/100; return rows;
 }
 function dlInstLine(amount, b){
   const n = +((b||{}).installments) || 0;
   if((b||{}).method!=='אשראי' || n < 2 || !(Number(amount) > 0)) return '';
   const f = x => '₪' + Number(x).toLocaleString('he-IL', { minimumFractionDigits: Number.isInteger(Number(x)) ? 0 : 2, maximumFractionDigits:2 });
   const rows = dlInstRows(amount, n);
-  /* 7.28.0 — קומפקטי (רומן: "3 תשלומים · ₪20,795.66 × 2 + ₪20,795.68"). אותם סכומים בדיוק — dlInstRows, האחרון
-     סופג את העיגול — רק ההצגה השתנתה. יחידות שאינן נשברות, כך שהשבירה נופלת רק בין חלקים. */
+  /* 7.28.0 — קומפקטי (רומן: "3 תשלומים · ₪20,795.66 × 2 + ₪20,795.68"). אותם סכומים בדיוק — dlInstRows — רק ההצגה
+     השתנתה. יחידות שאינן נשברות, כך שהשבירה נופלת רק בין חלקים.
+     instfirst — הראשון (a0) הוא זה שנושא את השארית, ולכן הוא מוצג ראשון: "3 תשלומים · ₪20,795.68 + ₪20,795.66 × 2". */
   const a0 = rows[0], z = rows[n-1];
   const html = '<span class="dl-pp-i">' + esc(n + ' תשלומים') + '</span> · ' + (z === a0
       ? '<span class="dl-pp-i">' + esc(f(a0) + ' × ' + n) + '</span>'
-      : '<span class="dl-pp-i">' + esc(f(a0) + ' × ' + (n-1)) + '</span> + <span class="dl-pp-i">' + esc(f(z)) + '</span>');
+      : '<span class="dl-pp-i">' + esc(f(a0)) + '</span> + <span class="dl-pp-i">' + esc(f(z) + ' × ' + (n-1)) + '</span>');
   return `<div class="dl-pp-inst" title="פירוט התשלומים באשראי">${html}</div>`;
 }                     /* `${id}:${seq}` ⇒ { url, amount, installments, ready } — קישור תשלום שהופק */
 let DL_NTID = {};                     /* 7.22.1 — deal_id ⇒ task_id של המשימה הבאה (dlTable), לעורך המועד בטבלה */
@@ -43121,6 +43138,8 @@ const CHAT_CSS = `
 .chat-fl{ position:fixed; left:var(--sp-4); bottom:var(--sp-4); z-index:45; display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2h);
   direction:ltr; }   /* ltr כאן בלבד: הכפתור נשאר בפינה השמאלית גם כשהחלונית (הרחבה ממנו) פתוחה מעליו; התוכן עצמו rtl */
 .chat-fl.hidden{ display:none; }
+/* uxfix — השורה האחרונה נגללת מעל הכפתור הצף (52px) ולא נשארת מתחתיו */
+@media(max-width:1024px){ body.chat-fl-btn-on main{ padding-bottom:calc(var(--sp-4) + 52px + var(--sp-4) + env(safe-area-inset-bottom)); } }
 .chat-fl-btn{ position:relative; width:52px; height:52px; min-height:0; padding:0; border:0; border-radius:var(--r-pill); background-color:var(--navy); color:#fff;
   cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:var(--sh-pop); }
 .chat-fl-btn:hover{ background-color:var(--dark); }
@@ -45471,8 +45490,8 @@ function tbBarInit(){
     + '<label class="tbx-pick tbx-month" title="חודש">' + tbxIc('cal') + '<span class="l" id="tb-mlab"></span>' + tbxIc('chev', 'sm')
     +   '<input type="month" id="tb-month" aria-label="חודש" onclick="try{this.showPicker()}catch(_e){}"></label>'
     + '<button type="button" class="tbx-btn tb-ed" id="tb-sync" onclick="tbSync()">' + tbxIc('sync', 'sm') + '<span class="t">עדכון מפריוריטי</span></button>'
-    + '<button type="button" class="tbx-btn tb-ex" onclick="tbXlsx()">' + tbxIc('xls', 'sm') + '<span class="t">ייצוא לאקסל</span></button>'
-    + '<button type="button" class="tbx-btn tb-ex" onclick="tbPrint()">' + tbxIc('print', 'sm') + '<span class="t">הדפסה</span></button>'
+    + '<button type="button" class="tbx-btn tb-ex" aria-label="ייצוא לאקסל" onclick="tbXlsx()">' + tbxIc('xls', 'sm') + '<span class="t">ייצוא לאקסל</span></button>'
+    + '<button type="button" class="tbx-btn tb-ex" aria-label="הדפסה" onclick="tbPrint()">' + tbxIc('print', 'sm') + '<span class="t">הדפסה</span></button>'
     + '</div></div>';
   $('#tb-month').addEventListener('change', e => { if(!e.target.value) return; const r = tbMonthRange(e.target.value); TB.from = r[0]; TB.to = r[1]; tbBarSync(); tbReload(); });
 }

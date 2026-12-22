@@ -29,7 +29,7 @@
   --fs-xs:11.5px; --fs-sm:12.5px; --fs-md:13.5px; --fs-lg:15px; --fs-xl:18px; --fs-h:22px;
   /* 6.201.0 — --ink-3 היה #94a3b8: 2.9:1 על לבן (AA נכשל) ב-49 כללים + 15 סגנונות inline, לצד #64748b
      (4.8:1) ב-113. מעכשיו טקסט משני = ערך אחד. #94a3b8 נשאר לגבולות/רקעים בלבד. */
-  --ink-1:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --ink-1:#0f172a; --ink-2:#475569; --ink-3:#5f6e85;   /* uxfix2 — היה #64748b: 4.39 על רקע העמוד, 4.16 על שורה באיחור; עכשיו 4.53 ומעלה */
   --sh-card:0 1px 3px rgba(6,24,39,.06); --sh-focus:0 0 0 3px rgba(0,45,72,.10);
   /* ריפוד שדה — טוקן רכיב. משרת את שלושת סוגי הפקדים באותו ערך בדיוק,
      וזה כל העניין: input, select ו-textarea חייבים לצאת באותו גובה. */
@@ -39,6 +39,7 @@
      ראשיים, touch-sm לצ'יפים · מסננים · לשוניות. הגובה ניתן ב-min-height עם box-sizing:border-box, כך שהריפוד
      קובע רוחב בלבד. נמדד לפני: חיפוש 41 · יצירה 46 · מסנן 30 · צ'יפ 33 באותו סרגל; שדה 33 לצד קריאה-בלבד 27. */
   --ctl-h-sm:30px; --ctl-h-md:36px; --ctl-h-lg:40px; --ctl-h-touch:44px; --ctl-h-touch-sm:40px;
+  --ro-bg:#eef1f4; --th-h:38px;   /* uxfix2 — רקע ערך שנמשך (כמו input.ro) · גובה שורת כותרת אחד לכל הטבלאות */
   /* 7.19.0 — polish. רמה שביעית לסולם הגופן (מיקרו: תגיות, מונים, חיצי מיון) — 10/10.5px גולמיים ×53 התאחדו לכאן. */
   --fs-2xs:10.5px;
   /* 7.19.0 — תווית שדה: טוקן תפקיד, כדי ששינוי עתידי אחד יזיז את כל התוויות בכל הכרטיסים. */
@@ -52,7 +53,7 @@
      נמדדו 37 ערכי px שונים ב-1,289 הצהרות ריווח; ערך מחוץ לסולם נצמד לקרוב (תיקו — למטה). */
   --sp-0h:2px; --sp-1h:6px; --sp-2h:10px; --sp-4h:20px; --sp-6:32px;
   /* 7.20.0 — צבע טקסט עם משמעות: הצלחה · אזהרה (שגיאה = --red הקיים). ושני משטחים ניטרליים (ערכים זהים לקיימים). */
-  --ok:#15803d; --warn-ink:#b45309; --bg-subtle:#f8fafc; --bg-muted:#f1f5f9;
+  --ok:#147a3a; --warn-ink:#b45309; --bg-subtle:#f8fafc; --bg-muted:#f1f5f9;
   /* (רומן, 13/12/2026 — סקירה #91) ‎--surface נצרך מ-7.109.3 (plccompact) ו-7.111.1 (plaretail) ולא הוגדר: "רק לא מאושרים" הלחוץ
      יצא אפור על כהה (2.36:1) והאריחים שקופים. משטח לבן — אותו ערך של כרטיס. */
   --surface:#fff; }
@@ -991,6 +992,7 @@
   .submenu{ display:none; position:fixed; background:#0b3552; background-image:linear-gradient(180deg,#0e3d5f,#0a3050); border:1px solid rgba(255,255,255,.18); border-radius:var(--r-md); min-width:186px; padding:6px 0; box-shadow:0 14px 40px rgba(0,0,0,.55); z-index:60; isolation:isolate; }
   /* 6.2.0 — הפתיחה מנוהלת ב-JS עם השהיית סגירה; ה-hover נשאר כגיבוי ללא JS */
   .nav-wrap:hover .submenu, .nav-wrap.open .submenu{ display:block; }
+  .nav-wrap.nav-hold .submenu{ display:none; }
   /* 7.117.3 — תת-תפריט בלי אף כפתור גלוי אינו נפתח. תומר (prc.print בלבד) ראה פס כחול ריק מעל המחירון:
      שני הכפתורים של "תמחור ומחירונים" מוסתרים לו, והמסגרת נפתחה בריחוף בכל זאת. */
   .nav-wrap:hover .submenu:not(:has(button:not([hidden]))), .nav-wrap.open .submenu:not(:has(button:not([hidden]))){ display:none; }
@@ -1020,7 +1022,7 @@
      לקצה ההפוך של שכניהם. */
   table.tbl{ width:100%; border-collapse:collapse; font-size:var(--fs-md); background:#fff; font-variant-numeric:tabular-nums; }
   .tbl thead, .tbl thead tr{ background:var(--navy); }
-  .tbl th{ text-align:right; vertical-align:middle; color:#fff; background:var(--navy); background-image:none; font-weight:700; font-size:var(--fs-sm); padding:9px 7px; white-space:nowrap; position:sticky; top:0; z-index:3; box-shadow:inset 0 -1px 0 rgba(255,255,255,.14); }
+  .tbl th{ text-align:right; vertical-align:middle; color:#fff; background:var(--navy); background-image:none; font-weight:700; font-size:var(--fs-sm); height:var(--th-h); padding:var(--sp-1) 7px; white-space:nowrap; position:sticky; top:0; z-index:3; box-shadow:inset 0 -1px 0 rgba(255,255,255,.14); }
   .tbl th + th{ border-inline-start:1px solid rgba(255,255,255,.08); }
   .tbl td{ text-align:right; vertical-align:middle; padding:8px 7px; border-bottom:1px solid var(--line-soft); white-space:nowrap; line-height:1.35; }
   .tbl th.num, .tbl td.num{ text-align:left; }
@@ -1371,6 +1373,14 @@
   #tab-comm .cm-dim{ color:var(--ink-3) }
   #tab-comm .cm-pay{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); margin-top:var(--sp-3); font-size:var(--fs-md) }
   #tab-comm .cm-pay .ghost{ width:auto; margin-inline-start:auto }
+  /* uxfix2 — גובה אחד לכפתור ראשי ולשדה בסרגל במחשב: 36px. שדה בתוך תא טבלה או כרטיס — --ctl-h-sm. חריג: "עמלות התקנה וסבלות" (מוקאפ שרומן אישר) */
+  @media(min-width:1025px){
+    main .btn{ min-height:var(--ctl-h-md); padding-block:0; font-size:var(--fs-md); font-weight:700; }
+    #tab-set .set-body select:not(td *), #tab-set .set-body input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]):not(td *):not(.am-p *),
+    #tab-checks .chk-bar input:not([type=file]):not([type=checkbox]), #tab-revreq .rr-bar input, #tab-sup .si-bar input{ height:var(--ctl-h-md); min-height:var(--ctl-h-md); padding-block:0; border-radius:var(--r-md); box-sizing:border-box; }
+  }
+  /* uxfix2 — הדפסה מהדפדפן: התוכן בלבד, בלי מעטפת המערכת */
+  @media print{ #side, #verBar, .topnav, .chat-fl, #toast, .nf-pop-wrap{ display:none !important } main{ padding:0 !important; margin:0 !important; max-width:none !important } }
   @media print{
     body.cm-print *{ visibility:hidden }
     body.cm-print #tab-comm, body.cm-print #tab-comm *{ visibility:visible }
@@ -1605,7 +1615,7 @@
   #db-reps .dtm-bar input[type=date]{ width:auto; font-size:var(--fs-sm); font-family:inherit; padding:0 var(--sp-1h); border:1px solid var(--field-bd); border-radius:var(--r-md); min-height:var(--ctl-h-sm); box-sizing:border-box }
   /* 6.233.0 — לוח השבוע בלובי הלוגיסטיקה: אותה שפה של יומן הפגישות (dmc-*), הצבע = צבע הצוות */
   .dmc-ev.lg{ background:#fff; border:1px solid var(--line); border-inline-start:3px solid var(--tc,#64748b); color:var(--ink-1) }
-  .dmc-ev.lg .tg{ margin-inline-start:auto; flex:none; font-size:var(--fs-xs); font-weight:700; border-radius:var(--r-sm); padding:0 var(--sp-1); color:#fff; background:var(--tc,#64748b); max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .dmc-ev.lg .tg{ margin-inline-start:auto; flex:none; font-size:var(--fs-xs); font-weight:700; border-radius:var(--r-sm); padding:0 var(--sp-1); color:var(--tci,#fff); background:var(--tc,#64748b); max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .dmc-ev.lg.fup{ background:#fdf4ff; border-color:#f0abfc; border-inline-start-color:#a21caf }
   .dmc-ev.lg.svc{ background:#fef2f2; border-color:#fecaca; border-inline-start-color:#dc2626 }
   .dmc-ev.lg .k{ font-size:var(--fs-2xs); font-weight:800; color:#a21caf }
@@ -1788,37 +1798,33 @@
   /* סבב 9 סעיף 1 — כל נתון זיהוי הוא כרטיסון נפרד: תווית קטנה מעל וערך מודגש מתחת.
      קודם השורות היו תווית-מימין/ערך-משמאל בתוך רשת רחבה, והעין לא ידעה איזה ערך שייך לאיזו תווית. */
   .sku-hero .pi{ flex:1; min-width:220px; display:grid; grid-template-columns:repeat(auto-fit,minmax(124px,1fr)); gap:var(--sp-1h); }
-  .sku-hero .pi .f{ background:#fff; border:1px solid var(--line); border-radius:var(--r-md); padding:var(--sp-1) var(--sp-2) var(--sp-1); min-width:0; }
-  .sku-hero .pi .f .k{ display:block; font-size:var(--fs-2xs); color:#8496aa; font-weight:700; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sku-hero .pi .f{ background:var(--ro-bg); border:1px solid transparent; border-radius:var(--r-md); padding:var(--sp-1) var(--sp-2) var(--sp-1); min-width:0; }
+  .sku-hero .pi .f .k{ display:block; font-size:var(--fs-label); color:var(--ink-2); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sku-hero .pi .f .v{ display:block; font-size:var(--fs-md); font-weight:800; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.35; }
   .sku-hero .pi .f.pr{ background:#f2f9f5; border-color:#c9e2d5; }
-  .sku-hero .pi .f.pr .k{ color:#5d8a73; }
   .sku-hero .pi .f.pr .v{ font-size:var(--fs-lg); color:#1c6e49; }
   .sku-hero .pi .f.wide{ grid-column:span 2; }
   @media (max-width:559.98px){ .sku-hero .pi .f.wide{ grid-column:span 1; } }
   .sku-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:var(--sp-1h); }
-  .sku-kpi{ background:#fff; border:1px solid var(--line); border-radius:var(--r-md); padding:var(--sp-1h) var(--sp-2); text-align:center; }
-  .sku-kpi .kl{ font-size:var(--fs-2xs); color:var(--ink-3); font-weight:600; display:block; margin-bottom:1px; }
+  .sku-kpi{ background:var(--ro-bg); border:1px solid transparent; border-radius:var(--r-md); padding:var(--sp-1h) var(--sp-2h); }
+  .sku-kpi .kl{ font-size:var(--fs-label); color:var(--ink-2); font-weight:600; display:block; margin-bottom:1px; }
   .sku-kpi .kv{ font-size:var(--fs-lg); font-weight:800; color:var(--navy); }
   .sku-kpi.neg .kv{ color:var(--red); }
-  .sku-kpi.ok .kv{ color:#1faa53; }
-  .sku-box{ border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--sp-2h); margin-top:var(--sp-2); background:#fff; }
-  .sku-box.install{ border:1px dashed #b58a2b; background:#fffdf5; }
-  .sku-box .bx-t{ font-size:var(--fs-sm); font-weight:800; color:var(--navy); margin:0 0 var(--sp-1h); }
-  .sku-box.install .bx-t{ color:#8a6410; }
+  .sku-kpi.ok .kv{ color:var(--ok); }
+  .sku-box{ margin-top:var(--sp-5); background:#fff; }   /* uxfix2 — סקשן עם קו תחתון, כמו .form-sep; היה קופסה בתוך כרטיס */
+  .sku-box .bx-t, #invSheet .inv-sec-h{ font-size:var(--fs-lg); font-weight:800; letter-spacing:.015em; color:var(--navy); border-bottom:1px solid var(--line); padding-bottom:var(--sp-2); margin:0 0 var(--sp-2h); }
+  #invSheet .inv-sec-h{ margin-top:var(--sp-5); }
   /* סבב 4 — שדות ההתקנה, השילוח והמשטחים · הודקו בסבב 5 */
-  .sku-box.install{ padding:var(--sp-2) var(--sp-2h) var(--sp-2); }
-  .sku-box.install .bx-t{ margin-bottom:var(--sp-1); }
   .sku-box.install .ig{ display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:var(--sp-1h) var(--sp-1h); }
   .sku-box.sku-zone .ig{ display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:var(--sp-1h); }
   .sku-box.sku-agr .agr-r{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,9rem); gap:var(--sp-1h); align-items:end; margin-bottom:var(--sp-1h); }
   .sku-box.install .field{ margin-bottom:0; }
   .sku-box.install .field label{ font-size:var(--fs-label); font-weight:600; color:var(--ink-2); line-height:1.25; margin-bottom:var(--sp-1); }
-  .sku-box.install .field input, .sku-box.install .field select{ width:100%; box-sizing:border-box; padding:5px 8px; font-size:var(--fs-sm); border-radius:var(--r-sm); border:1px solid var(--field-bd); font-family:inherit; }
+  .sku-box.install .field input, .sku-box.install .field select{ width:100%; box-sizing:border-box; padding:5px 8px; font-size:var(--fs-md); border-radius:var(--r-md); min-height:var(--ctl-h-sm); border:1px solid var(--field-bd); font-family:inherit; }
   .sku-box.install .need-sel{ font-weight:800; background:#fff; }
   .sku-box.install .need-sel.yes{ color:#166534; border-color:#8fcfa8; background:#f1fbf5; }
   .sku-box.install .need-sel.no{ color:#991b1b; border-color:#e8aca4; background:#fdf4f3; }
-  .sku-box.install .auto-hint{ font-size:var(--fs-2xs); color:#8a6410; line-height:1.2; margin-top:var(--sp-0h); }
+  .sku-box.install .auto-hint{ font-size:var(--fs-2xs); color:var(--ink-3); line-height:1.2; margin-top:var(--sp-0h); }
   .sku-box.install .btn{ width:auto; padding:6px 18px; font-size:var(--fs-sm); font-weight:700; border-radius:var(--r-md); margin-top:var(--sp-2); min-height:var(--ctl-h-sm); }
   /* 6.206.0 — כלל ה-sm שמעליו (1ב) תפס גם את שמירת הכרטיס שיושבת בתוך הקופסה; השמירה היא הפעולה הראשית — lg כמו בכל כרטיס */
   .sku-box.install .modal-actions .btn{ min-height:var(--ctl-h-lg); font-size:var(--fs-lg); padding:9px 20px; }
@@ -1826,7 +1832,7 @@
   .sku-box.install .field.dim3{ grid-column:span 2; }
   .sku-box.install .d3{ display:flex; align-items:center; gap:var(--sp-1); }
   .sku-box.install .d3 input{ flex:1 1 0; min-width:0; text-align:center; padding:5px 3px; }
-  .sku-box.install .d3 b{ color:#b58a2b; font-size:var(--fs-sm); font-weight:700; }
+  .sku-box.install .d3 b{ color:var(--ink-3); font-size:var(--fs-sm); font-weight:700; }
   @media (max-width:559.98px){ .sku-box.install .field.dim3{ grid-column:span 1; } }
   .sku-box .note{ font-size:var(--fs-xs); margin-top:var(--sp-1h); }
   /* סבב 9 סעיף 6 — פירוט הזמנות רכש פתוחות עם מועדי אספקה */
@@ -1871,7 +1877,7 @@
     .skb-tbl td.td-desc{ min-width:96px; }
   }
   /* סבב 9 סעיף 4 — מציין המקום היחיד שנשאר (אורך/רוחב/גובה) מובחן ויזואלית כדי שלא ייראה כערך אמיתי */
-  .sku-box.install .field input::placeholder{ color:#c9bb96; font-style:italic; }
+  .sku-box.install .field input::placeholder{ color:var(--ink-3); }
   /* כללי המיון אוחדו בסבב 4 לבלוק אחד — ראו "מיון בלחיצה על כותרת עמודה" בהמשך. */
   .sku-adv{ background:#fff; border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--sp-3); margin-bottom:var(--sp-3); }
   .sku-adv .fx{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:var(--sp-2); margin-bottom:var(--sp-2h); }
@@ -1907,7 +1913,7 @@
   .nav-item .nav-arrow{ font-size:var(--fs-sm); opacity:.45; }
   .side-user{ display:flex; align-items:center; gap:10px; padding:10px 16px; border-top:1px solid rgba(255,255,255,.1); color:#cfd8e3; font-size:var(--fs-md); cursor:pointer; }
   .side-user:hover{ color:#fff; background:rgba(255,255,255,.05); }
-  .side-user .init{ width:34px; height:34px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:var(--fs-md); flex:none; }
+  .side-user .init{ width:34px; height:34px; border-radius:50%; background:var(--green); color:var(--dark); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:var(--fs-md); flex:none; }
   .side-user small{ display:block; opacity:.65; font-size:var(--fs-xs); }
   .side-collapse{ background:none; border:none; color:#8fa3b5; font-size:var(--fs-lg); padding:6px; width:100%; text-align:center; }
   .side-collapse:hover{ color:#fff; }
@@ -2282,6 +2288,8 @@
      ולכן sticky עובד בשניהם. "✓ בוצע" שומר על הירוק הכהה שלו — inline גובר. */
   .modal .sheet > .modal-actions{ position:sticky; bottom:0; z-index:5; background:#fff; border-top:1px solid var(--line); padding:var(--sp-3) 0; margin-top:var(--sp-4); gap:var(--sp-2); }
   .modal .sheet > .modal-actions:has(> .err-in){ flex-wrap:wrap; }
+  #skuSheet .sk-acts{ position:sticky; bottom:0; z-index:5; display:flex; align-items:center; background:#fff; border-top:1px solid var(--line); padding:var(--sp-3) 0; margin-top:var(--sp-4); gap:var(--sp-2); }
+  #skuSheet .sk-acts > .btn{ width:auto; padding-inline:var(--sp-6); }
   .modal .sheet > .modal-actions > .btn{ border-radius:var(--r-md); font-size:var(--fs-lg); background:var(--green); }
   /* 6.206.0 — צ'יפ בשורת הפעולות ("בוצע ✓" במשימה) בגובה השורה (lg), לא בגובה צ'יפ הסרגל (30) */
   .modal .sheet > .modal-actions > .chip{ min-height:var(--ctl-h-lg); font-size:var(--fs-md); padding:0 16px; }
@@ -2981,7 +2989,7 @@
 .inv-dq .q b{ color:var(--navy); font-weight:800; }
 .inv-dq .q.bad{ border-right-color:var(--red); }
 .inv-ck{ display:inline-flex; align-items:center; gap:var(--sp-1); cursor:pointer; font-size:var(--fs-sm); color:var(--ink-2); }
-.inv-btn{ background:var(--navy); color:#fff; border:0; border-radius:var(--r-md); padding:8px 13px; font-size:var(--fs-sm); font-weight:700; cursor:pointer; }
+.inv-btn{ background:var(--navy); color:#fff; border:0; border-radius:var(--r-md); min-height:var(--ctl-h-md); padding:0 var(--sp-3); font-size:var(--fs-md); font-weight:700; cursor:pointer; }
 .inv-btn.ghost{ background:#fff; color:var(--ink-2); border:1px solid var(--line); }
 .inv-btn:disabled{ opacity:.5; cursor:default; }
 .inv-mx{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; }
@@ -2992,8 +3000,8 @@
 .inv-mx td.a1{ background:#fdf6ec; } .inv-mx td.a2{ background:#f7fbf8; }
 #inv-views:not(:empty){ margin-top:var(--sp-2); padding-top:var(--sp-2); border-top:1px solid var(--line); }
 .inv-kv{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--sp-2); margin:var(--sp-2h) 0; }
-.inv-kv .r{ background:var(--bg-subtle); border-radius:var(--r-md); padding:var(--sp-1h) var(--sp-2h); }
-.inv-kv .r .k{ font-size:var(--fs-xs); color:var(--ink-3); display:block; }
+.inv-kv .r{ background:var(--ro-bg); border-radius:var(--r-md); padding:var(--sp-1h) var(--sp-2h); }
+.inv-kv .r .k{ font-size:var(--fs-label); font-weight:600; color:var(--ink-2); display:block; }
 .inv-kv .r .v{ font-size:var(--fs-md); font-weight:700; color:var(--navy); }
 .inv-why{ background:var(--bg-subtle); border-radius:var(--r-md); padding:var(--sp-2h) var(--sp-3); font-size:var(--fs-sm); color:var(--ink-2); line-height:1.75; }
 .inv-why b{ color:var(--navy); }
@@ -3155,7 +3163,7 @@ span.po-est{ cursor:default; }
 #poSheet .po-hd{ display:flex; flex-direction:column; gap:var(--sp-2h); padding-bottom:var(--sp-4); margin-bottom:var(--sp-3); border-bottom:1px solid var(--line); }
 #poSheet .po-hd-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; }
 #poSheet .po-hd-id{ display:flex; align-items:center; gap:var(--sp-2h); flex-wrap:wrap; min-width:0; }
-#poSheet h3.po-hd-ttl{ margin:0; font-size:var(--fs-xl); font-weight:800; color:var(--ink-1); }
+#poSheet h3.po-hd-ttl{ margin:0; font-size:var(--fs-xl); font-weight:700; color:var(--ink-1); }
 #poSheet .po-hd-amt{ display:flex; flex-direction:column; align-items:flex-end; gap:var(--sp-0h); }
 #poSheet .po-hd-amt b{ font-size:var(--fs-xl); font-weight:800; color:var(--ink-1); }
 #poSheet .po-hd-amt span{ font-size:var(--fs-xs); color:var(--ink-3); }
@@ -3301,10 +3309,10 @@ span.po-est{ cursor:default; }
 .inv-ac .c.zero{ opacity:.45; }
 .inv-ac .c b{ font-weight:800; }
 .inv-ac .dot{ width:8px; height:8px; border-radius:50%; flex:0 0 8px; }
-.ad-a1{ background:var(--red); } .ad-a2{ background:#b45309; } .ad-a3{ background:var(--amber); }
+.ad-a1{ background:var(--red); } .ad-a2{ background:#b45309; } .ad-a3{ background:var(--amber); color:var(--ink-1); }
 .ad-a4{ background:#7c3aed; } .ad-a5{ background:#0284c7; } .ad-a6{ background:var(--ink-3); }
 .inv-ab{ display:inline-block; border-radius:var(--r-sm); padding:2px 9px; font-size:var(--fs-sm); font-weight:800; color:#fff; margin-left:var(--sp-2); }
-.inv-ab.a1{ background:var(--red); } .inv-ab.a2{ background:#b45309; } .inv-ab.a3{ background:var(--amber); }
+.inv-ab.a1{ background:var(--red); } .inv-ab.a2{ background:#b45309; } .inv-ab.a3{ background:var(--amber); color:var(--ink-1); }
 .inv-ab.a4{ background:#7c3aed; } .inv-ab.a5{ background:#0284c7; } .inv-ab.a6{ background:var(--ink-3); }
 .inv-row{ display:flex; align-items:flex-start; gap:var(--sp-3); padding:var(--sp-2h) var(--sp-3); border-bottom:1px solid var(--line); cursor:pointer; }
 .inv-row:last-child{ border-bottom:0; }
@@ -3672,7 +3680,17 @@ td.lb-today .lb-dt{ background-color:transparent; }
 /* ⚠️ יעד מגע. נמדד ב-390px שהכפתור יצא 34px, בעוד ש-.chip מקבל
    min-height:38px מתחת ל-900px — המוסכמה הקיימת בפרויקט. מיישרים אליה
    במקום להמציא מספר. */
-@media(max-width:1024px){ .ctab{ min-height:var(--ctl-h-touch-sm); } }
+@media(max-width:1024px){ .ctab{ min-height:var(--ctl-h-touch-sm); }
+  /* uxfix2 — יעדי מגע של 40px: פקד שיש לו מקום גדל; קישור בתוך טקסט מקבל אזור נגיעה שקוף */
+  #tab-calc .cc-seg button, #tab-calc .cc-step button, #tab-calc .cc-step input{ height:var(--ctl-h-touch-sm); }
+  #tab-calc .cc-step button{ width:var(--ctl-h-touch-sm); }
+  #tab-checks #chk-bar .ghost, #tab-revreq #rr-bar .ghost, .po-kt, #po-menu > summary, button.tb-btn, #tab-sana .sa-clb, #tab-set .nfm .nfm-mb, button.usr-nm{ min-height:var(--ctl-h-touch-sm); }
+  #tab-set .form-grid button.chip{ min-width:var(--ctl-h-touch-sm); }
+  .pay-legend > summary{ min-height:var(--ctl-h-touch-sm); box-sizing:border-box; }
+  .ev-ph{ gap:var(--sp-4); }
+  .ev-ph a, #tab-pays .lead .nm a, .po-ships > summary, .po-cnt-chip, #tab-set .tbl-wrap > a{ position:relative; }
+  .ev-ph a::after, #tab-pays .lead .nm a::after, .po-ships > summary::after, .po-cnt-chip::after, #tab-set .tbl-wrap > a::after{ content:''; position:absolute; inset:calc(-1 * var(--sp-3)) calc(-1 * var(--sp-1)); }
+  .ev-ph .wa-ico::after{ inset:calc(-1 * var(--sp-3)); } }
 @media(max-width:559.98px){ .ctab{ padding:8px 11px; font-size:var(--fs-md); } }
 .tk-done{ text-decoration:line-through; color:var(--ink-3); }
 /* 🔴 6.172.0 — הקו-חוצה על שדה המועד (רומן: "רק מועד").
@@ -3923,6 +3941,8 @@ a.mt-go:hover, a.mt-go:focus-visible{ text-decoration:underline; }
 /* ⚠️ אותו resize:vertical של תיבת העדכון — הרחבה אופקית בתוך גריד
    דוחסת את שאר התאים. */
 .lbq textarea{ resize:vertical; min-height:44px; }
+#rr-bad .load-fail{ text-align:start; }
+.load-fail-d{ display:block; margin-top:var(--sp-1); font-size:var(--fs-xs); color:var(--ink-3); }
 .lbu-add{ display:flex; gap:var(--sp-2); align-items:flex-start; }
 /* 🔴 6.148.0 — רומן: "מה זה הפונט הזה". <textarea> יורש **monospace**
    מהדפדפן, ו-font-family:inherit הגלובלי חל על .form-grid בלבד —
@@ -3930,7 +3950,7 @@ a.mt-go:hover, a.mt-go:focus-visible{ text-decoration:underline; }
    ⚠️ resize:vertical ולא both: התיבה יושבת ב-flex row, והרחבה אופקית
       דוחסת את כפתור "הוספה". */
 .lbu-add textarea{ flex:1; font-family:inherit; font-size:var(--fs-md); line-height:1.45;
-  resize:vertical; min-height:52px; }
+  resize:vertical; min-height:52px; border:1px solid var(--field-bd); border-radius:var(--r-md); padding:var(--field-py) var(--field-px); background-color:#fff; color:var(--ink-1); }
 .lbu-list{ margin-top:var(--sp-2h); border-top:1px solid var(--line-soft); }
      /* 7.35.0 — השיחה בוואטסאפ בכרטיס הליד. 7.37.0 — בסגנון וואטסאפ: רקע שיחה, בועות שלנו ירוקות משמאל (RTL)
         והלקוח לבנות מימין, זנב בבועה הראשונה ברצף. צבעי וואטסאפ גולמיים בכוונה — הם הזיהוי, לא טוקן של המערכת. */
@@ -4489,7 +4509,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
 .cal-pick-btn:hover{ background:var(--bg-muted); }
 .cal-pick-btn.lbl{ font-size:var(--fs-sm); padding:0 10px; }
 /* 6.208.0 — H7: אחרי ההגדרה (22px), אחרת נבלע — המאוחר מנצח. 36 ולא 40: כותרת התא החודשי; 40 היה מגביה כל שורת חודש ב-18px */
-@media(max-width:1024px){ .cal-pick-btn{ min-width:36px; height:36px; } }
+@media(max-width:1024px){ .cal-pick-btn{ min-width:var(--ctl-h-touch-sm); height:var(--ctl-h-touch-sm); } }
 .cal-pick-q{ width:100%; padding:var(--sp-2h) var(--sp-3); border:1px solid var(--field-bd); border-radius:var(--r-md); font-size:var(--fs-lg); }
 .cal-pick-list{ max-height:52vh; overflow:auto; margin-top:var(--sp-2); }
 .cal-pick-row{ padding:var(--sp-2) var(--sp-2h); border-bottom:1px solid var(--line); cursor:pointer; font-size:var(--fs-md); }
@@ -4963,7 +4983,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
     .ph-btn{ position:relative; }
     /* 7.33.1 — A2: לא כלפי מטה — שם יושב שדה הטלפון (2px מתחת), ונגיעה בראשו פתחה חיוג/וואטסאפ */
     .ph-btn::after{ content:''; position:absolute; inset:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-0h)) 0; }
-    .dmc-seg button, .dmc-nav button{ height:var(--ctl-h-md); min-width:var(--ctl-h-md); }
+    .dmc-seg button, .dmc-nav button{ height:var(--ctl-h-touch-sm); min-width:var(--ctl-h-touch-sm); }
     .pchip-x{ min-width:var(--ctl-h-sm); min-height:var(--ctl-h-sm); }
   }
   /* 7.33.1 — A4: ה-padding הנייד של הגיליון (18px+env) חל מתחת ל-560; בין 560 ל-759 הוא --sp-4h כמו בדסקטופ */
@@ -5043,7 +5063,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.128.7</div>
+      <div class="ver">גרסה 7.128.8</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5098,7 +5118,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="nf-badge hidden" id="nfBadge"></span>
     </button>
-    <div class="nf-panel hidden" id="nfPanel">
+    <div class="nf-panel hidden" id="nfPanel" role="dialog" aria-label="התראות">
       <div class="nf-head"><span>התראות</span><button id="nfAllBtn" class="hidden" onclick="nfReadAll()">סמן הכל כנקרא</button></div>
       <div class="nf-list" id="nfList"><div class="nf-empty">אין התראות חדשות</div></div>
       <div class="nf-push hidden" id="nfPush"></div>
@@ -5203,7 +5223,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="buildretail-2026-12-22a">גרסה 7.128.7</div>
+    <div class="side-foot" title="uxfix2-2026-12-22a">גרסה 7.128.8</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6675,6 +6695,13 @@ function onWhite(bg){
 }
 /* 6.24.4 — גוון בהיר של צבע בסיס, לשבב פסטל אחיד בכל המערכת (הנחיית רומן 04/08) */
 function tint(bg, k){ const c=_rgbOf(bg); if(!c) return '#f1f5f9'; const m=x=>Math.round(x+(255-x)*k); return `rgb(${m(c[0])},${m(c[1])},${m(c[2])})`; }
+/* uxfix2 — הטקסט נמדד מול הרקע שהוא באמת יושב עליו (הפסטל), לא מול לבן: תגיות יצאו 3.25–4.3. */
+function onTint(bg, k){
+  const b = _rgbOf(bg); let c = _rgbOf(onWhite(bg)); if(!b || !c) return onWhite(bg);
+  const t = b.map(x=>Math.round(x+(255-x)*k));
+  for(let g=0; g<30 && _contrast(c,t) < 4.5; g++) c = c.map(v=>Math.round(v*.94));
+  return '#' + c.map(v=>('0'+Math.max(0,Math.min(255,v)).toString(16)).slice(-2)).join('');
+}
 /* 6.107.0 — k אופציונלי: עוצמת הגוון. ברירת המחדל .85/.68 היא הפסטל
    של 6.24.4 ואינה זזה. LB_TK מועבר רק מאתרי הקריאה של הלידים. */
 /* 🔴 6.187.0 — selSty היא נקודת החנק היחידה לסגנון בורר/שבב צבוע.
@@ -6685,7 +6712,7 @@ function selSty(val, colors, k, dflt){
   const bg = (colors && colors[val]) || dflt || '';
   if(!bg) return '';
   const kb = (k==null ? .85 : k), kd = (k==null ? .68 : Math.max(0, k-.20));
-  return `background:${tint(bg,kb)};color:${onWhite(bg)};border:1px solid ${tint(bg,kd)}`;
+  return `background:${tint(bg,kb)};color:${onTint(bg,kb)};border:1px solid ${tint(bg,kd)}`;
 }
 function selPal(n){
   switch(n){
@@ -7781,6 +7808,7 @@ function closeSubmenus(except){
 function openSubmenu(w){
   const sm = w.querySelector('.submenu');
   _subCancel();
+  if(w.classList.contains('nav-hold')) return;
   if(!sm || !sm.children.length){ closeSubmenus(null); return; }
   if(w.classList.contains('open')) return;   /* כבר פתוח — די היה בביטול טיימר הסגירה */
   closeSubmenus(w);
@@ -7819,7 +7847,9 @@ document.querySelectorAll('#side .nav-wrap').forEach(w=>{
   w.addEventListener('focusin',    ()=>{ if(!navTouchMode()) openSubmenu(w); });
   w.addEventListener('focusout',   e=>{ if(!navTouchMode() && !w.contains(e.relatedTarget)) scheduleCloseSubmenus(); });
   const sm = w.querySelector('.submenu');
-  if(sm) sm.addEventListener('click', ()=> { _subCancel(); closeSubmenus(null); });
+  /* uxfix2 — :hover לבדו השאיר אותו פתוח מעל המסך החדש עד שהעכבר זז */
+  if(sm) sm.addEventListener('click', ()=> { _subCancel(); closeSubmenus(null); if(!navTouchMode()) w.classList.add('nav-hold'); });
+  w.addEventListener('mouseleave', ()=> w.classList.remove('nav-hold'));
 });
 /* ריחוף על פריט תפריט ללא תתי-קטגוריות סוגר מיד תפריט צף פתוח */
 document.querySelectorAll('#side nav > .nav-item').forEach(b=>
@@ -7993,8 +8023,121 @@ window.sysConfirm = (msg, opts)=> sysDlg('confirm', msg, opts);
 window.sysAlert   = (msg, opts)=> sysDlg('alert', msg, opts);
 window.sysPrompt  = (msg, value, opts)=> sysDlg('prompt', msg, Object.assign({ value }, opts || {}));
 /* אלמנטים שאפשר למקד בהם — לשימוש מלכודת המיקוד של הכרטיס */
-const A11Y_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const A11Y_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 let A11Y_RETURN = null;
+/* ===== שכבת נגישות אחת (7.128.8, uxfix2) =====
+   ביקורת 22/12/2026: בכרטיסי mountCard המיקוד נכנס, Tab נלכד והוא חוזר לפקד הפותח; ב-19 חלונות קטנים — לא. במקום לתקן כל
+   פותח בנפרד, כל .modal נצפה כאן פעם אחת, ולכן גם חלון עתידי מקבל את זה. uxScan נקראת מ-gsScan אחרי כל שינוי ב-DOM. */
+const UX_OPEN = [], UX_SEEN = new WeakSet(), UX_NAMED = new WeakSet(), UX_SORT = new WeakSet(), UX_PRS = new WeakSet(), UX_PBOX = new Set();
+let _uxHd = 0;
+const uxOn = m => document.contains(m) && !m.classList.contains('hidden');
+function uxTop(){
+  for(let i=UX_OPEN.length-1;i>=0;i--){ if(uxOn(UX_OPEN[i])) return UX_OPEN[i]; UX_OPEN.splice(i,1); }
+  return _openModal();
+}
+const uxSheet = m => m.querySelector('.sheet') || m.firstElementChild || m;
+function uxLabel(m){
+  const sh = uxSheet(m);
+  let d = m.getAttribute('role') ? m : m.querySelector('[role=dialog],[role=alertdialog]');
+  if(!d){ d = sh; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); }
+  if(d.getAttribute('aria-label') || d.getAttribute('aria-labelledby') || sh.getAttribute('aria-labelledby')) return;
+  const h = sh.querySelector('h2,h3,h4'); if(!h) return;
+  if(!h.id) h.id = 'uxh-' + (++_uxHd);
+  d.setAttribute('aria-labelledby', h.id);
+}
+function uxOpened(m){
+  if(m.classList.contains('modal-busy')) return;   /* חלון המתנה — המיקוד לא זז */
+  const i = UX_OPEN.indexOf(m); if(i>=0) UX_OPEN.splice(i,1);
+  UX_OPEN.push(m);
+  const a = document.activeElement;
+  if(a && a!==document.body && !m.contains(a)) m._uxRet = a;
+  uxLabel(m);
+  setTimeout(()=>{
+    if(!uxOn(m)) return;
+    uxLabel(m);
+    if(uxTop()!==m || m.contains(document.activeElement)) return;   /* הפותח כבר מיקד שדה */
+    const sh = uxSheet(m); if(!sh.hasAttribute('tabindex')) sh.setAttribute('tabindex','-1');
+    try{ sh.focus({ preventScroll:true }); }catch(e){}
+  }, 40);
+}
+function uxClosed(m){
+  const i = UX_OPEN.indexOf(m); if(i<0) return;
+  UX_OPEN.splice(i,1);
+  const r = m._uxRet, a = document.activeElement; m._uxRet = null;
+  if(m.id==='plb-overlay') m.remove();
+  if(a && a!==document.body && !m.contains(a)) return;   /* מישהו כבר קבע מיקוד (closeCards, כרטיס הבא) */
+  const t = uxTop();
+  if(r && document.contains(r) && !r.closest('#side') && r.checkVisibility && r.checkVisibility() && (!t || t.contains(r))){ try{ r.focus({ preventScroll:true }); }catch(e){} }
+  else if(t){ try{ uxSheet(t).focus({ preventScroll:true }); }catch(e){} }
+}
+function uxWatch(m){
+  if(UX_SEEN.has(m)) return; UX_SEEN.add(m);
+  let on = false;
+  const f = ()=>{ const v = uxOn(m); if(v===on) return; on = v; (v ? uxOpened : uxClosed)(m); };
+  new MutationObserver(f).observe(m, { attributes:true, attributeFilter:['class'] });
+  f();
+}
+const uxTxt = e => e ? (e.textContent||'').replace(/[▲▼⇅▾▸*✕]/g,'').replace(/\s+/g,' ').trim() : '';
+/* שם לשדה: כותרת העמודה · התווית של השורה/התא · placeholder · האפשרות הראשונה של מסנן ("כל הספקים") */
+function uxNameOf(e){
+  const td = e.closest('td'), tb = td && td.closest('table');
+  if(tb && tb.tHead && tb.tHead.rows.length){ const r = tb.tHead.rows[tb.tHead.rows.length-1], n = uxTxt(r.cells[td.cellIndex]); if(n) return n; }
+  const row = e.closest('.st-row'); if(row){ const n = uxTxt(row.querySelector('.st-l b') || row.querySelector('.st-l')); if(n) return n; }
+  const uf = e.closest('.usr-f'); if(uf){ const n = uxTxt(uf.querySelector('.usr-fl')); if(n) return n; }
+  for(let p = e.parentElement, k = 0; p && k < 2; p = p.parentElement, k++){ const n = uxTxt(p.querySelector(':scope > label')); if(n) return n; }
+  if(e.placeholder && /[^\s—\d.,₪%:-]/.test(e.placeholder)) return e.placeholder;
+  if(e.tagName==='SELECT'){
+    const o = uxTxt(e.options[0]); if(/^כל /.test(o)) return o.replace(/^כל /,'סינון: ');
+    if(e.classList.contains('mdc') || e.classList.contains('inline-edit')) return 'סטטוס';
+    return o ? 'בחירה: ' + o : 'בחירה';
+  }
+  const pv = uxTxt(e.previousElementSibling); return pv && pv.length < 40 ? pv : '';
+}
+function uxNames(){
+  document.querySelectorAll('input:not([type=hidden]),select,textarea').forEach(e=>{
+    if(UX_NAMED.has(e)) return;
+    if((e.labels && e.labels.length) || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title){ UX_NAMED.add(e); return; }
+    const n = uxNameOf(e); if(!n) return;
+    UX_NAMED.add(e); e.setAttribute('aria-label', n);
+  });
+}
+/* שבב או מקטע נבחר היה מסומן בצבע בלבד. aria-pressed שהמקור קבע — לא נוגעים בו. */
+function uxPressed(){
+  document.querySelectorAll('main button.active, main button.on, .modal button.chip.active, .modal button.chip.on').forEach(b=>{ if(b.parentElement) UX_PBOX.add(b.parentElement); });
+  UX_PBOX.forEach(p=>{
+    if(!document.contains(p)){ UX_PBOX.delete(p); return; }
+    for(const b of p.children){
+      if(b.tagName!=='BUTTON' || b.hasAttribute('role') || b.hasAttribute('aria-selected') || b.hasAttribute('aria-current') || b.hasAttribute('aria-expanded') || b.hasAttribute('aria-haspopup')) continue;
+      if(b.hasAttribute('aria-pressed') && !UX_PRS.has(b)) continue;
+      UX_PRS.add(b); const v = String(b.classList.contains('active') || b.classList.contains('on'));
+      if(b.getAttribute('aria-pressed')!==v) b.setAttribute('aria-pressed', v);
+    }
+  });
+}
+/* טבלאות עם מיון משלהן (data-gs="own"): הכותרת נגישה ב-Tab ומכריזה כיוון. Enter/רווח — במאזין של gsrt. */
+function uxSort(){
+  document.querySelectorAll('table[data-gs="own"]').forEach(t=>{
+    if(UX_SORT.has(t)) return; UX_SORT.add(t);
+    t.querySelectorAll('thead th.srt').forEach(h=>{
+      if(!h.hasAttribute('tabindex')) h.setAttribute('tabindex','0');
+      const up = (h.getAttribute('data-ar') || h.textContent).indexOf('▲') >= 0;
+      if(!h.hasAttribute('aria-sort')) h.setAttribute('aria-sort', h.classList.contains('on') ? (up ? 'ascending' : 'descending') : 'none');
+    });
+  });
+}
+window.uxScan = ()=>{ document.querySelectorAll('.modal').forEach(uxWatch); uxSort(); uxNames(); uxPressed(); };
+document.addEventListener('click', e=>{
+  setTimeout(uxPressed, 0);
+  const b = e.target && e.target.closest && e.target.closest('#nfBtn, #chatFlBtn'); if(!b) return;
+  setTimeout(()=>{ const p = document.getElementById(b.id==='nfBtn' ? 'nfPanel' : 'chatFlPanel');
+    if(!p || p.classList.contains('hidden') || p.contains(document.activeElement)) return;
+    p.setAttribute('tabindex','-1'); try{ p.focus({ preventScroll:true }); }catch(_e){} }, 60);
+});
+/* טקסט שנחתך בשלוש נקודות: הטקסט המלא ב-title, רק כשהוא באמת חתוך */
+document.addEventListener('mouseover', e=>{
+  const t = e.target; if(!t || t.nodeType!==1 || t.children.length > 3 || (t.title && !t._uxT)) return;
+  if(t.scrollWidth > t.clientWidth + 1 && getComputedStyle(t).textOverflow==='ellipsis'){ t._uxT = true; t.title = uxTxt(t); }
+});
 function _openModal(){ return Array.prototype.slice.call(document.querySelectorAll('.modal')).filter(m=>!m.classList.contains('hidden'))[0] || null; }
 /* 🔴 6.153.0 — לחיצה על הרקע של מודאל-על סוגרת **אותו בלבד**. בלי
    השער הזה closeCards() היה מוחק גם את הכרטיס שמאחור. */
@@ -8053,15 +8196,23 @@ document.addEventListener('keydown', function(e){
     /* 6.152.0 — בורר סינון פתוח נסגר לפני שנוגעים בתפריט הצד. */
     const _lf = document.querySelector('details.lf-multi[open]');
     if(_lf){ e.preventDefault(); _lf.open = false; return; }
+    /* uxfix2 — פעמון וצ׳אט צף: Esc סוגר, המיקוד חוזר לכפתור */
+    const _nf = document.getElementById('nfPanel');
+    if(_nf && !_nf.classList.contains('hidden')){ e.preventDefault(); _nf.classList.add('hidden'); const _nb = document.getElementById('nfBtn'); if(_nb) _nb.focus(); return; }
+    const _cf = document.getElementById('chatFlPanel');
+    if(_cf && !_cf.classList.contains('hidden') && !e.defaultPrevented){ e.preventDefault(); window.chatFloat(false); const _cb = document.getElementById('chatFlBtn'); if(_cb) _cb.focus(); return; }
     if(_navNarrow() && !document.getElementById('side').classList.contains('closed')){ setSide(false); }
     return;
   }
   /* Tab — מלכודת מיקוד בתוך הכרטיס הפתוח */
   if(e.key === 'Tab'){
-    const m = _openModal(); if(!m) return;
-    const f = Array.prototype.slice.call(m.querySelectorAll(A11Y_FOCUSABLE)).filter(el=>el.offsetParent !== null);
+    const m = uxTop(); if(!m) return;   /* uxfix2 — החלון העליון, לא הראשון ב-DOM (חלון מעל כרטיס) */
+    const f = Array.prototype.slice.call(m.querySelectorAll(A11Y_FOCUSABLE)).filter(el=>el.getClientRects().length);
     if(!f.length) return;
-    const first = f[0], last = f[f.length-1];
+    const first = f[0], last = f[f.length-1], _a = document.activeElement;
+    /* המיקוד נשאר בעמוד שמאחור ⇒ נכנס לחלון. בורר צף (#lb-pop) אינו "מאחור". */
+    if(_a === uxSheet(m)){ e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }   /* המיקוד על הגיליון עצמו — Shift+Tab ממנו ברח אחורה */
+    if(!m.contains(_a) && (_a === document.body || (_a.closest && _a.closest('main, #side, .topnav, .modal')))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
     if(e.shiftKey && (document.activeElement === first || !m.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
     return;
@@ -8780,7 +8931,7 @@ function lgcChip(e){
   /* 6.242.0 — גם הצוות הנוסף (6.193.0). היה כאן טרנרי ששני ענפיו זהים, ו-team2 נשמט. */
   const o = e.o, tm = o.team||'', t2 = (o.team2 && o.team2!==tm) ? o.team2 : '';
   const kind = e.kind==='fup' ? 'השלמה' : e.kind==='svc' ? 'קריאה' : (e.dayTotal>1 ? 'יום '+e.dayIdx+'/'+e.dayTotal : '');
-  return '<div class="dmc-ev lg'+(e.kind==='fup'?' fup':e.kind==='svc'?' svc':'')+(evDone(e)?' done':'')+'" style="--tc:'+(tm?teamColor(tm):'#94a3b8')+'" onclick="'+evOpen(e)+'" title="'+
+  return '<div class="dmc-ev lg'+(e.kind==='fup'?' fup':e.kind==='svc'?' svc':'')+(evDone(e)?' done':'')+'" style="--tc:'+(tm?teamColor(tm):'#94a3b8')+';--tci:'+onSolid(tm?teamColor(tm):'#94a3b8')+'" onclick="'+evOpen(e)+'" title="'+
     esc((o.customer_name||'')+' · '+(o.city||'')+(tm?' · '+tm:'')+(t2?' + '+t2:''))+'">'+
     '<span class="r1"><span class="tm">'+esc(slotShort(o.time_slot)||'—')+'</span>'+(kind?'<span class="k">'+esc(kind)+'</span>':'')+
     '<span class="tg">'+esc(tm||'ללא צוות')+(t2?' + '+esc(t2):'')+'</span></span><span class="sj">'+esc(o.customer_name||'')+(o.city?' · '+esc(o.city):'')+'</span></div>';
@@ -9227,7 +9378,7 @@ async function dashLoad(force){
   renderDashData();
 }
 window.dashRetry = ()=>{ _dashAt = 0; dashLoad(true); };
-function _dbErr(el){ el.innerHTML = '<div class="empty">הטעינה נכשלה · <button type="button" class="chip" onclick="dashRetry()">נסה שוב</button></div>'; }
+function _dbErr(el){ el.innerHTML = loadFail('', '', 'dashRetry()'); }
 /* פס התקינות: אדום = לא מתוזמן או שהריצה התקינה האחרונה מעבר לחלון הצפוי.
    היעדר תזמון הוא כשל, לא שקט — העיקרון שהיה תופס את po-sync ואת 5 הימים
    האבודים של ריצת 13:00 (CLAUDE.md §5). */
@@ -10198,7 +10349,7 @@ function soCells(x, hc, ho, nc){   /* 7.94.0 — nc: בלי ערוץ וקמפי�
 function soList(n, o){
   if(!n) return '';
   if(!n.rows.length && n.busy) return crmLoading();
-  if(!n.rows.length && n.err) return n.err==='אין הרשאה' ? '' : '<div class="empty">'+esc('טעינת ההזמנות נכשלה: '+n.err)+'</div>';
+  if(!n.rows.length && n.err) return n.err==='אין הרשאה' ? '' : loadFail('ההזמנות', n.err);
   if(!n.rows.length) return '<div class="empty">אין הזמנות בטווח</div>';
   /* 7.71.0 — עשר ראשונות; "הצג הכול" פותח את מה שנטען, ורק אז "עוד" מהשרת. הספירה בכפתור היא הסה״כ מהשרת. */
   const cap = !SO_OPEN[n.key] && n.rows.length > SO_CAP, rows = cap ? n.rows.slice(0, SO_CAP) : n.rows;
@@ -12182,7 +12333,7 @@ function renderCal(){
             }
             const mts=(e.mates||[]);
             return `<div class="mini-ev" style="border-inline-start-color:${col};${done?'opacity:.5':''}" title="${esc(o.customer_name||'')} · ${esc(o.time_slot||'ללא שעה')} · ${esc(st||'ללא סטטוס')} · ${esc(o.team||'ללא צוות')}${o.team2?' + '+esc(o.team2):''}${o.city?' · '+esc(o.city):''}${mts.length?' · ביקור משותף עם '+esc(mts.map(m=>m.order_number).join(', ')):''}">
-              <div class="me-line1"><span class="me-time">${esc(slotShort(o.time_slot))||'—'}</span><b>${e.kind==='svc'?ico('wrench'):''}${esc(o.customer_name||'')}</b>${mts.length?`<span class="me-time">${ico('link')}+${mts.length}</span>`:''}${ok?`<span class="me-ok" style="color:${col}">✓</span>`:''}</div>
+              <div class="me-line1"><span class="me-time">${esc(slotShort(o.time_slot))||'—'}</span><b>${e.kind==='svc'?ico('wrench'):''}${esc(o.customer_name||'')}</b>${mts.length?`<span class="me-time">${ico('link')}+${mts.length}</span>`:''}${ok?`<span class="me-ok" style="color:${onTint(col,.94)}">✓</span>`:''}</div>
               <div class="me-line2"><span class="me-dot" style="background:${col}"></span>${esc(o.team||'ללא צוות')}${o.team2?' + '+esc(o.team2):''}${(tdNames(d,o.team).length?` · ${ico('crew')} ${esc(tdNames(d,o.team).map(tdShort).join(', '))}`:'')}${(o.team2&&tdNames(d,o.team2).length?` · ${ico('crew')} ${esc(tdNames(d,o.team2).map(tdShort).join(', '))}`:'')}${o.city?` · ${esc(o.city)}`:''}</div>
             </div>`;}).join('')}
           ${evs.length>3?`<div class="mini-more">+${evs.length-3} נוספים…</div>`:''}
@@ -13304,8 +13455,7 @@ ${canView('inv.stock')?`
           <div class="auto-hint" id="sk-vol">${volHint(s.length_cm,s.width_cm,s.height_cm)}</div></div>`
           :roF('מקדם משטחים', s.pallet_load_factor)+roF('משקל (ק"ג)', s.weight_kg)+roF('מידות (ס"מ)', dimStr(s.length_cm,s.width_cm,s.height_cm))}
       </div>
-      <div class="modal-actions"><button class="btn green" onclick="saveSku('${jsq(s.partname)}')">שמירה</button></div>
-      <div class="err" id="sk-err"></div>`
+      `
       :`<div class="sku-grid">
         ${kpi('נדרשת התקנה', s.needs_install===true?'כן':(s.needs_install===false?'לא':'—'), s.needs_install===true?'ok':(s.needs_install===false?'neg':''))}
         ${shipV?`        ${kpi('התקנה איירון (לפני מע"מ)', money(s.install_price_iron))}
@@ -13329,6 +13479,7 @@ ${canView('inv.stock')?`
     </div>
 
     <div class="note">שדות פריוריטי (מחירון לפני וכולל מע"מ, מלאי, זמינות, מכירות, סטטוס פעיל) מסונכרנים אוטומטית כל יום ב-07:00, א׳–ו׳, ואינם ניתנים לעריכה כאן. שני המחירים נמשכים כמות שהם ממחירון הבסיס בפריוריטי — אף אחד מהם אינו מחושב.</div>
+    ${(mgr||shipE)?`<div class="modal-actions sk-acts"><button class="btn green" onclick="saveSku('${jsq(s.partname)}')">שמירה</button><div class="err" id="sk-err"></div></div>`:''}
     ${bomV ? '</div><div id="sk-pn-bom" class="hidden" data-pn="' + esc(s.partname) + '"><div id="sk-bom-box"></div></div>' : ''}`;
   mountCard('skuModal', ()=>openSku(pn));
   /* 7.103.0 — skubom: כל פתיחה מאפסת את מצב הלשונית (אחרת כרטיס שני היה מציג את העץ של הראשון). tab='bom' מגיע
@@ -13999,9 +14150,7 @@ function invBody(){
   const el = $('#inv-body'); if(!el) return;
   if(INV_LOADING){ el.innerHTML = crmLoading('טוען נתוני מלאי ורכש…'); return; }
   if(INV_ERR){
-    el.innerHTML = '<div class="err">' + esc(INV_ERR) + '</div>'
-      + '<div style="text-align:center;margin-top:var(--sp-3)"><button class="inv-btn" id="inv-retry">נסה שוב</button></div>';
-    const b = $('#inv-retry'); if(b) b.onclick = ()=> invLoad(true);
+    el.innerHTML = loadFail('נתוני המלאי', INV_ERR, 'invLoad(true)');
     return;
   }
   if(!INV_LOADED){ el.innerHTML = '<div class="empty">אין נתונים להצגה</div>'; return; }
@@ -15800,9 +15949,7 @@ function poBody(){
   const el = $('#po-body'); if(!el) return;
   if(PO_LOADING){ el.innerHTML = crmLoading('טוען הזמנות רכש…'); return; }
   if(PO_ERR){
-    el.innerHTML = '<div class="err">'+esc(PO_ERR)+'</div>'
-      + '<div style="text-align:center;margin-top:var(--sp-3)"><button class="inv-btn" id="po-retry">נסה שוב</button></div>';
-    const b = $('#po-retry'); if(b) b.onclick = ()=> poLoad(true);
+    el.innerHTML = loadFail('הזמנות הרכש', PO_ERR, 'poLoad(true)');
     return;
   }
   if(!PO_LOADED){ el.innerHTML = '<div class="empty">אין נתונים להצגה</div>'; return; }
@@ -18276,7 +18423,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'buildretail-2026-12-22a';
+const BUILD_ID = 'uxfix2-2026-12-22a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -18581,6 +18728,7 @@ const PV_CSS = `
 #tab-prc .pv-bnempty{ padding:var(--sp-2) var(--sp-3); color:var(--ink-3); font-size:var(--fs-sm) }
 #tab-prc .pv-menu{ position:relative; display:inline-block }
 /* מספור שורות, מיון בכותרות, סימון סקירה ומווסת מקדם ההעמסה — 6.35.0 */
+#tab-prc .pv-tblwrap th.pv-rn{ color:#fff !important }
 #tab-prc .pv-tblwrap th.pv-rn, #tab-prc .pv-tblwrap td.pv-rn{ width:34px; min-width:34px; text-align:center; color:var(--ink-3); font-size:var(--fs-xs); font-weight:600; padding-inline:4px }
 #tab-prc .pv-tblwrap th.pv-so{ cursor:pointer; user-select:none; white-space:nowrap }
 /* כותרת הטבלה כהה, ולכן צביעת העמודה הממוינת בצבע המותג הפכה אותה לבלתי
@@ -18700,7 +18848,7 @@ const PV_CSS = `
 #tab-prc .pv-clientbar input{ width:150px }
 #tab-prc .pv-clientbar .pv-plopt input{ width:auto; flex:none; margin:0 }
 #tab-prc .pv-clientbar input:focus, #tab-prc .pv-clientbar select:focus{ border-color:var(--navy); outline:none; box-shadow:var(--sh-focus) }
-#tab-prc .pv-btn{ background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:10px; padding:8px 16px; cursor:pointer; font-size:var(--fs-sm); font-weight:800; white-space:nowrap; min-height:var(--ctl-h-md); box-sizing:border-box }
+#tab-prc .pv-btn{ background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:var(--r-md); padding:0 16px; cursor:pointer; font-size:var(--fs-md); font-weight:700; white-space:nowrap; min-height:var(--ctl-h-md); box-sizing:border-box }
 #tab-prc .pv-btn:hover{ background:var(--pv-brand2); border-color:var(--pv-brand2) }
 #tab-prc .pv-btn.ghost{ background:#fff; color:var(--ink-2); border:1px solid var(--line); font-weight:600 }
 #tab-prc .pv-btn.ghost:hover{ background:var(--bg-muted) }
@@ -18904,7 +19052,7 @@ body.pv-print #tab-prc .pv-plrow .pv-sh-miss{ color:var(--pv-pl-gray) }
 #tab-prc .pv-aferr{ color:var(--red); font-size:var(--fs-sm); font-weight:600 }
 #tab-prc .pv-rowbtn{ border:1px solid var(--line); background:#fff; border-radius:8px; padding:3px 9px; cursor:pointer; font-size:var(--fs-xs); font-weight:600; color:var(--ink-2) }
 #tab-prc .pv-rowbtn:hover{ background:var(--bg-muted); border-color:#c2ccd6 }
-#tab-prc .pv-rowbtn.danger{ color:var(--red); border-color:#f0bcbc; background:#fbe0e0 }
+#tab-prc .pv-rowbtn.danger{ color:#ad3226; border-color:#f0bcbc; background:#fbe0e0 }
 #tab-prc .pv-rowbtn.danger.arm{ background:var(--red); color:#fff; border-color:var(--red) }
 #tab-prc .pv-rowbtn.primary{ background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700 }
 #tab-prc td .pv-edin{ border:1px solid var(--navy); border-radius:8px; padding:5px 7px; width:110px; font-size:var(--fs-sm) }
@@ -19071,7 +19219,8 @@ body.pv-print #tab-prc .pv-plcat.pv-plcat-allhid{ display:none !important }
 }
 body.pv-print #tab-prc #prc-body{ display:block }
 /* 6.208.0 — H7: יעדי מגע בתמחור. כאן ולא בגיליון הראשי — PV_CSS מוזרק ל-<style id="pv-css"> אחריו, ובאותה ספציפיות המאוחר מנצח (נמדד: 36 נשאר 36) */
-@media (max-width:1024px){ #tab-prc .pv-vbtn, #tab-prc .pv-btn, #tab-prc input[type=search].pv-q{ min-height:var(--ctl-h-touch) } #tab-prc .pv-chip{ min-height:var(--ctl-h-touch-sm) } #tab-prc input[type=checkbox]{ width:22px; height:22px } }
+@media (max-width:1024px){ #tab-prc .pv-segb, #tab-prc .pv-menu > summary.pv-colsum, #tab-prc .pv-alert, #tab-prc .pv-plcats > summary{ min-height:var(--ctl-h-touch-sm) } #tab-prc .pv-skulink{ position:relative } #tab-prc .pv-skulink::after{ content:''; position:absolute; inset:calc(-1 * var(--sp-3)) calc(-1 * var(--sp-1)) }
+#tab-prc .pv-vbtn, #tab-prc .pv-btn, #tab-prc input[type=search].pv-q{ min-height:var(--ctl-h-touch) } #tab-prc .pv-chip{ min-height:var(--ctl-h-touch-sm) } #tab-prc input[type=checkbox]{ width:22px; height:22px } }
 /* 7.125.0 costgate — חלון "לשמור מחיר או לדרוס". יושב ב-body ולא ב-#tab-prc, ולכן הכול תחת #cgModal. */
 #cgModal .sheet{ max-width:min(860px, calc(100vw - 48px)) }
 #cgModal h3{ margin:0 0 var(--sp-1) }
@@ -20924,7 +21073,7 @@ function plHead(g, ttl, extra){
         '<div>תאריך הדפסה: '+today+'</div>'+(extra||'')+
       '</div>'+
     '</div>'+
-    '<div class="pv-lh-title" id="pv-pl-title">'+esc(ttl || ('מחירון '+g))+'</div>'+
+    '<div class="pv-lh-title" id="pv-pl-title">'+esc(ttl || (g ? 'מחירון '+g : 'אין מחירון להצגה'))+'</div>'+
   '</div>';
 }
 
@@ -22224,7 +22373,7 @@ function renderMiss(m){
   if(!MISS){
     m.innerHTML = '<div class="pv-hint" style="padding:var(--sp-4h)">טוען מק״טים…</div>';
     missLoad().then(()=>renderBody()).catch(e=>{
-      m.innerHTML='<div class="pv-hint" style="padding:var(--sp-4h);color:var(--red)">שגיאה בטעינה: '+esc(e.message||e)+'</div>';
+      m.innerHTML=loadFail('המק״טים', String(e.message||e));
       /* MISS נשאר null, ולכן missBar היה חוזר ל"טוען…" — כותבים את השגיאה ישירות. */
       const c=document.getElementById('prc-ctx2');
       if(c) c.innerHTML='<span class="pv-hint" style="margin:0;color:var(--red)">שגיאה בטעינת הרשימה — נסה ↻ רענון</span>';
@@ -23936,7 +24085,7 @@ window.syncLogMore = function(){ SYNCLOG_LIM+=50; paintSyncLog(); };
 window.syncLogToggle = function(id){ SYNCLOG_OPEN[id]=!SYNCLOG_OPEN[id]; paintSyncLog(); };
 function paintSyncLog(){
   const box=$('#synclogBox'); if(!box) return;
-  if(SYNCLOG_ERR){ box.innerHTML='<div class="empty">לא ניתן לטעון את יומן הסנכרון: '+esc(SYNCLOG_ERR)+'</div>'; return; }
+  if(SYNCLOG_ERR){ box.innerHTML=loadFail('יומן הסנכרון', SYNCLOG_ERR, 'loadSyncLog(true)'); return; }
   if(!SYNCLOG){ box.innerHTML=crmLoading('טוען את יומן הסנכרון…'); return; }
   const rows=SYNCLOG;
   /* כרטיסי מצב — שורה אחרונה לכל סנכרון */
@@ -24122,7 +24271,7 @@ function hkItemHtml(r){
 function paintHooksLog(){
   const box=$('#hkBox'); if(!box) return;
   const cards=$('#hkCards');
-  if(HK_ERR){ box.innerHTML='<div class="empty">לא ניתן לטעון את יומן הוובהוקים: '+esc(HK_ERR)+'</div>'; if(cards) cards.innerHTML=''; return; }
+  if(HK_ERR){ box.innerHTML=loadFail('יומן הוובהוקים', HK_ERR, 'loadHooksLog()'); if(cards) cards.innerHTML=''; return; }
   if(!HK){ box.innerHTML=crmLoading('טוען את יומן הוובהוקים…'); return; }
   if(cards) cards.innerHTML=hkCardsHtml(HK);
   const items=HK.items||[], shown=items.slice(0,HK_LIM);
@@ -24238,7 +24387,7 @@ function errDetHtml(e){
 function paintErrLog(){
   const box=$('#errBox'); if(!box) return;
   const cards=$('#errCards');
-  if(ERRL_ERR){ box.innerHTML='<div class="empty">לא ניתן לטעון את יומן השגיאות: '+esc(ERRL_ERR)+'</div>'; if(cards) cards.innerHTML=''; return; }
+  if(ERRL_ERR){ box.innerHTML=loadFail('יומן השגיאות', ERRL_ERR, 'loadErrLog()'); if(cards) cards.innerHTML=''; return; }
   if(!ERRL){ box.innerHTML=crmLoading('טוען את יומן השגיאות…'); return; }
   if(cards) cards.innerHTML=errCardsHtml(ERRL);
   const items=ERRL.items||[], shown=items.slice(0,ERRL_LIM);
@@ -24567,9 +24716,7 @@ async function loadIntegrations(force){
 function renderIntegs(){
   const box = $('#integBox'); if(!box) return;
   if(INT_ERR){
-    box.innerHTML = '<div class="int-err-box"><div class="t">לא ניתן לטעון את החיבורים</div>'
-      + '<div class="d">' + esc(INT_ERR) + '</div>'
-      + '<button class="chip" onclick="loadIntegrations(true)">ניסיון חוזר</button></div>';
+    box.innerHTML = loadFail('החיבורים', INT_ERR, 'loadIntegrations(true)');
     return;
   }
   if(!INTEGS.length){ box.innerHTML = '<div class="empty">לא הוגדרו חיבורים</div>'; return; }
@@ -25700,7 +25847,7 @@ function bookInner(){
         <div style="grid-column:1/-1;display:flex;flex-direction:row;gap:var(--sp-1h);flex-wrap:wrap;align-items:center">${blk || '<span style="color:var(--ink-3)">אין ימים חסומים</span>'}
           <span class="chip" style="background:var(--bg-muted)">חגי ישראל נחסמים אוטומטית</span></div>
         ${ed?`<div style="grid-column:1/-1;display:flex;flex-direction:row;gap:var(--sp-1h);flex-wrap:wrap;align-items:center">
-          <input id="bk-bd" type="date" style="${fld};width:auto"><input id="bk-bw" type="text" placeholder="סיבה (לא חובה)" style="${fld};width:220px">
+          <input id="bk-bd" type="date" aria-label="תאריך החסימה" style="${fld};width:auto"><input id="bk-bw" type="text" placeholder="סיבה (לא חובה)" style="${fld};width:220px">
           <button type="button" class="chip" onclick="bookBlkAdd()">חסימת יום</button></div>`:''}
       </div>
     </div>
@@ -26512,7 +26659,7 @@ async function renderUsers(){
   const { data, error } = await sb.schema('core').from('profiles')
     .select('id,full_name,email,role,dashboard,job_title,department,active,perm_group_id,priority_login,phone,avatar_url')
     .order('full_name',{ascending:true});
-  if(error){ box.innerHTML='<div class="empty">שגיאה בטעינת המשתמשים: '+esc(error.message)+'</div>'; return; }
+  if(error){ box.innerHTML=loadFail('המשתמשים', error.message, 'renderUsers()'); return; }
   SET_USERS=data||[];
   await pmLoad(true);
   const gs=(PM_STATE&&PM_STATE.groups)||[];
@@ -26524,8 +26671,8 @@ async function renderUsers(){
      לא זזו — saveUser ו-pmApplyGroup קוראים אותם. ⚠️ style="display:…" ולא [hidden] לבדו: display ישיר גובר על [hidden]. */
   const uRow = u=>`<div class="usr-row${u.active===false?' usr-off':''}" data-uid="${u.id}">
       <span class="usr-who"><span class="usr-ava">${u.avatar_url && LB_AVA_OK.test(u.avatar_url) ? `<img src="${esc(u.avatar_url)}" alt="">` : esc(initOf(u))}</span><span class="usr-txt">${uEdit
-        ? `<button type="button" class="usr-nm" onclick="userEdit('${u.id}')" title="עריכת פרטים — שם, דוא&quot;ל, טלפון, תמונה"><b>${esc(u.full_name||'—')}</b></button>`
-        : `<span class="usr-nm"><b>${esc(u.full_name||'—')}</b></span>`}${u.active===false?'<small class="usr-offtag">לא פעיל</small>':''}<small class="usr-em" dir="ltr">${esc(u.email)}</small></span></span>
+        ? `<button type="button" class="usr-nm" onclick="userEdit('${u.id}')" title="${esc(u.full_name||'')} · עריכת פרטים — שם, דוא&quot;ל, טלפון, תמונה"><b>${esc(u.full_name||'—')}</b></button>`
+        : `<span class="usr-nm" title="${esc(u.full_name||'')}"><b>${esc(u.full_name||'—')}</b></span>`}${u.active===false?'<small class="usr-offtag">לא פעיל</small>':''}<small class="usr-em" dir="ltr">${esc(u.email)}</small></span></span>
       <label class="usr-f f-role"><span class="usr-fl">הרשאה</span><select id="ur-${u.id}" ${uEdit?'':'disabled'}>${ROLE_OPTS.map(([v,l])=>`<option value="${v}" ${v===u.role?'selected':''}>${l}</option>`).join('')}</select></label>
       <label class="usr-f f-job"><span class="usr-fl">תפקיד</span><select id="uj-${u.id}" ${uEdit?'':'disabled'}>${selOptsKeep(JOB_TITLES, u.job_title)}</select></label>
       <label class="usr-f f-dept"><span class="usr-fl">מחלקה</span><select id="ud-${u.id}" ${uEdit?'':'disabled'}>${selOptsKeep(DEPARTMENTS, u.department)}</select></label>
@@ -28742,7 +28889,7 @@ window.renderSana = function(){
   vnApply();
   saLoad();
   if(!hit){ body.innerHTML = crmLoading(); return; }   /* רכיב הטעינה המשותף (dstest: "טוען…" ידני רק בדשבורד השיווק) */
-  if(hit.err){ body.innerHTML = '<div class="empty">הטעינה נכשלה · <button type="button" class="chip" onclick="saRefresh()">נסה שוב</button></div>'; return; }
+  if(hit.err){ body.innerHTML = loadFail('', hit.err === true ? '' : hit.err, 'saRefresh()'); return; }
   if(!D){ body.innerHTML = '<div class="empty">אין לך הרשאה לניתוח המכירות</div>'; return; }
   const _fk = saFocusGrab(body);   /* סקירה #50 */
   body.innerHTML = saHero() + saMonthly() + saOrders() + saPref(D) + saWeekly(D) + saHealth(D) + saOffers(D) + saTime(D) + saReps(D) + saTypes(D) + saLost(D); vsApply('sana'); saFocusPut(body, _fk);   /* 7.68.0 — סך המכירות = פריוריטי, בראש */   /* 7.47.0 — מועדפות במקום התחזית; "דיוק התחזית" ירד · 7.54.0 — הרשימה האוטומטית "מתנדנדות" ירדה */
@@ -28789,6 +28936,8 @@ function cmLoad(){
     if(cmMonth() !== m) return;          /* תשובה של חודש קודם אינה דורסת את החודש שנבחר אחריה */
     /* 7.53.1 — data:null בלי error ⇒ שגיאה גלויה. בלעדיה CM.d=null ו-CM.err='' ⇒ renderComm ⇒ cmLoad מחדש ⇒ לולאה שתוקעת את הדף
        (ממצא של סשן "סכומי תהליכים", נמדד ב-CDP). השגיאה עוצרת את הטעינה לדקה, כמו כל כשל אחר. */
+    /* uxfix2 — דוח של חודש אחר מהמבוקש היה מבקש את עצמו שוב ושוב; כמו דוח ריק: שגיאה גלויה ועצירה */
+    if(d && d.month && d.month !== m){ err = 'השרת החזיר חודש אחר (' + d.month + ')'; d = null; }
     CM.d = d; CM.err = err || (d ? '' : 'הדוח חזר ריק מהשרת'); CM.at = Date.now();
     if(CUR_TAB === 'comm') renderComm();
   };
@@ -29044,14 +29193,14 @@ window.renderComm = function(){
     cmRangeLoad();
     const R = CM.rd && CM.rd.key === CM.rf+'|'+CM.rt ? CM.rd : null;
     if(!R && !CM.rerr){ body.innerHTML = crmLoading(); return; }
-    if(!R){ body.innerHTML = '<div class="err">הטעינה נכשלה — '+esc(CM.rerr)+' · <button type="button" class="chip" onclick="cmRefresh()">נסה שוב</button></div>'; return; }
+    if(!R){ body.innerHTML = loadFail('', CM.rerr, 'cmRefresh()'); return; }
     body.innerHTML = cmRangeHtml(R);
     return;
   }
   cmLoad();
   const D = CM.d && CM.d.month === m ? CM.d : null;
   if(!D && !CM.err){ body.innerHTML = crmLoading(); return; }
-  if(!D){ body.innerHTML = '<div class="err">הטעינה נכשלה — '+esc(CM.err)+' · <button type="button" class="chip" onclick="cmRefresh()">נסה שוב</button></div>'; return; }
+  if(!D){ body.innerHTML = loadFail('', CM.err, 'cmRefresh()'); return; }
   const own = D.scope === 'own';
   const one = CM.print && CM.print !== '*' ? (D.owners || []).find(o=>cmKey(o)===CM.print) : null;
   body.innerHTML = one
@@ -29258,7 +29407,7 @@ window.cmSplitOpen = async id=>{
     L = (a && a.data) || null; S = (s && s.data) || [];
   }catch(err){
     if(CMS.deal !== id) return;
-    b.innerHTML = '<div class="err">הטעינה נכשלה — '+esc(String((err && err.message) || err || 'שגיאה'))+'</div>'; cmSpAct(CM_SP_CLOSE);
+    b.innerHTML = loadFail('', String((err && err.message) || err || 'שגיאה')); cmSpAct(CM_SP_CLOSE);
     return;
   }
   if(CMS.deal !== id) return;   /* חלונית שנסגרה או נפתחה לעסקה אחרת בינתיים אינה נדרסת */
@@ -29488,7 +29637,7 @@ function ccHtml(R, idle, err){
 const ccsNum = v=>{ const s = String(v == null ? '' : v).replace(/[^\d.]/g, ''); return +s || 0; };
 const ccsFmt = s=>{ if(!s) return ''; const i = s.indexOf('.'), a = i < 0 ? s : s.slice(0, i); return (a ? (+a).toLocaleString('he-IL') : '0') + (i < 0 ? '' : '.'+s.slice(i + 1)); };
 const CC_PAD = [['7'],['8'],['9'],['bk','cc-key-fn','⌫','מחיקת ספרה'],['4'],['5'],['6'],['c','cc-key-fn','C','ניקוי הסכום'],
-  ['1'],['2'],['3'],['000','cc-key-fn cc-key-tall','000','שלושה אפסים'],['0','cc-key-0'],['.']];
+  ['1'],['2'],['3'],['000','cc-key-fn cc-key-tall','000','שלושה אפסים'],['0','cc-key-0'],['.','','.','נקודה עשרונית']];
 function ccsPadHtml(){
   /* onmousedown=preventDefault — המקש אינו לוקח פוקוס: מי שהקליד בצג ממשיך להקליד בו גם אחרי לחיצה במקלדת המסך
      (בלי מאזין keydown נוסף — dlgtest/srcdoctest סופרות אותם, בגלל Esc) */
@@ -29870,6 +30019,7 @@ function mktPaintBar(){
   lfBarInit(); lfWrapSync('mkt-filters');
   if(_open){ const d=bar.querySelector('details.lf-multi[data-dim="'+_open+'"]'); if(d) d.open=true; }
 }
+function mktFail(m){ const b=document.getElementById('mkt-body'); if(b) b.innerHTML=loadFail('דשבורד השיווק', m, 'mktLoad(true)'); }
 function mktStatus(msg){ const b=document.getElementById('mkt-body'); if(b) b.innerHTML='<div class="empty">'+esc(msg)+'</div>'; }
 async function mktLoad(force){
   if(!canView('mkt.dash')) return;
@@ -29878,16 +30028,16 @@ async function mktLoad(force){
   if(MKT_BUSY){ MKT_BUSY='again'; return; }
   MKT_BUSY=true;
   let ok=false;
-  if(!MKT_D) mktStatus('טוען…');
+  if(!MKT_D){ const _b=document.getElementById('mkt-body'); if(_b) _b.innerHTML=crmLoading(); }
   const u=document.getElementById('mkt-upd'); if(u) u.textContent='טוען…';
   try{
     const r = await sb.schema('crm').rpc('mkt_dash', { p });
-    if(r.error){ mktStatus('טעינת הדשבורד נכשלה: '+(r.error.message||'')); return; }
+    if(r.error){ mktFail(r.error.message||''); return; }
     if(r.data==null){ mktStatus('אין הרשאה לדשבורד השיווק'); return; }
     MKT_D=r.data; MKT_AT=Date.now(); MKT_LAST=key; ok=true;
     MKT_PV.key=''; MKT_IN.key=''; MKT_OR.key='';   /* נתונים חדשים מהשרת ⇒ גם הניתוח הדינמי נטען מחדש (ולא ממטמון שנבנה על התשובה הקודמת) */
     mktPaintBar(); mktPaint();
-  }catch(e){ mktStatus('טעינת הדשבורד נכשלה: '+String(e)); }
+  }catch(e){ mktFail(String((e && e.message) || e)); }
   finally{
     /* C7 (6.202.0): המחוון לא נשאר "טוען…" אחרי כשל — מחלקת sync_status */
     const u2=document.getElementById('mkt-upd');
@@ -30232,11 +30382,11 @@ async function mktPaintIntent(){
   const put=h=>{ const e=document.getElementById('mkt-intent'); if(e) e.innerHTML=MKT_IN_HEAD+h; };
   try{
     const r=await sb.schema('crm').rpc('mkt_intent', { p:mktPayload() });
-    if(r.error){ put('<div class="empty">'+esc('טעינת הפילוח נכשלה: '+(r.error.message||''))+'</div>'); return; }
+    if(r.error){ put(loadFail('הפילוח', r.error.message||'', 'mktLoad(true)')); return; }
     if(r.data==null){ put('<div class="empty">אין הרשאה</div>'); return; }
     MKT_IN.key=key; MKT_IN.data=r.data;
     if(JSON.stringify(mktPayload())===key) put(mktIntentHtml(r.data));
-  }catch(e){ put('<div class="empty">'+esc('טעינת הפילוח נכשלה: '+String(e))+'</div>'); }
+  }catch(e){ put(loadFail('הפילוח', String((e && e.message) || e), 'mktLoad(true)')); }
   finally{ MKT_IN.busy=false; if(MKT_IN.again){ MKT_IN.again=false; mktPaintIntent(); } }
 }
 /* ===== 7.68.0 — salestotal: "סך המכירות — כמו בפריוריטי" (רומן, 09/11/2026) =====
@@ -30292,12 +30442,12 @@ async function mktPaintSales(){
   const put = h=>{ const e = document.getElementById('mkt-sales'); if(e) e.innerHTML = MKT_SL_HEAD + h; };
   try{
     const r = await sb.schema('crm').rpc('mkt_sales_summary', { p:mktSalesPayload() });
-    if(r.error){ put('<div class="empty">'+esc('טעינת סך המכירות נכשלה: '+(r.error.message||''))+'</div>'); return; }
+    if(r.error){ put(loadFail('סך המכירות', r.error.message||'', 'mktLoad(true)')); return; }
     if(r.data == null){ put('<div class="empty">אין הרשאה</div>'); return; }
     if(MKT_SL.key !== key) MKT_SL.cls = '';   /* טווח חדש ⇒ בלי סינון סיווג */
     MKT_SL.key = key; MKT_SL.data = r.data;
     if(JSON.stringify(mktSalesPayload()) === key) put(mktSalesHtml(r.data));
-  }catch(e){ put('<div class="empty">'+esc('טעינת סך המכירות נכשלה: '+String(e))+'</div>'); }
+  }catch(e){ put(loadFail('סך המכירות', String((e && e.message) || e), 'mktLoad(true)')); }
   finally{ MKT_SL.busy = false; if(MKT_SL.again){ MKT_SL.again = false; mktPaintSales(); } }
 }
 /* ===== הכנסות בפועל — מההזמנות (7.65.0 mktorders) =====
@@ -30336,11 +30486,11 @@ async function mktPaintOrders(){
   const put = h => { const e = document.getElementById('mkt-orders'); if(e) e.innerHTML = MKT_OR_HEAD + h; };
   try{
     const r = await sb.schema('crm').rpc('mkt_orders_summary', { p:mktPayload() });
-    if(r.error){ put('<div class="empty">'+esc('טעינת ההכנסות מההזמנות נכשלה: '+(r.error.message||''))+'</div>'); return; }
+    if(r.error){ put(loadFail('ההכנסות מההזמנות', r.error.message||'', 'mktLoad(true)')); return; }
     if(r.data == null){ put('<div class="empty">אין הרשאה</div>'); return; }
     MKT_OR.key = key; MKT_OR.data = r.data;
     if(JSON.stringify(mktPayload()) === key) put(mktOrdersHtml(r.data));
-  }catch(e){ put('<div class="empty">'+esc('טעינת ההכנסות מההזמנות נכשלה: '+String(e))+'</div>'); }
+  }catch(e){ put(loadFail('ההכנסות מההזמנות', String((e && e.message) || e), 'mktLoad(true)')); }
   finally{ MKT_OR.busy = false; if(MKT_OR.again){ MKT_OR.again = false; mktPaintOrders(); } }
 }
 /* הרשימה שמאחורי שורת קמפיין — באותה חלונית של ה-drill, במצב נפרד (MKT_OD) כדי לא לגעת ב-MKT_DR */
@@ -30367,7 +30517,7 @@ async function mktOrdLoad(off){
   MKT_OD.busy = false;
   if(r.error || r.data == null){
     const msg = r.error ? (r.error.message||'') : 'אין הרשאה';
-    if(!off){ list.innerHTML = '<div class="empty">הטעינה נכשלה: '+esc(msg)+'</div>'; return; }
+    if(!off){ list.innerHTML = loadFail('', msg); return; }
     MKT_OD.err = 'טעינת ההמשך נכשלה: '+msg+' — אפשר לנסות שוב'; mktOrdDrillRender(); return;
   }
   const d = r.data;
@@ -30422,11 +30572,11 @@ async function mktPaintPivot(){
   try{
     const r=await sb.schema('crm').rpc('mkt_pivot', { p:mktPayload(), p_row:pv.row, p_col:pv.col||null });
     const b=document.getElementById('mkt-pivot-body');
-    if(r.error){ if(b) b.innerHTML='<div class="empty">'+esc('טעינת הניתוח נכשלה: '+(r.error.message||''))+'</div>'; return; }
+    if(r.error){ if(b) b.innerHTML=loadFail('הניתוח', r.error.message||'', 'mktLoad(true)'); return; }
     if(r.data==null){ if(b) b.innerHTML='<div class="empty">אין הרשאה</div>'; return; }
     MKT_PV.key=key; MKT_PV.data=r.data;
     if(mktPivotKey()===key) mktPivotDraw();
-  }catch(e){ const b=document.getElementById('mkt-pivot-body'); if(b) b.innerHTML='<div class="empty">'+esc('טעינת הניתוח נכשלה: '+String(e))+'</div>'; }
+  }catch(e){ const b=document.getElementById('mkt-pivot-body'); if(b) b.innerHTML=loadFail('הניתוח', String((e && e.message) || e), 'mktLoad(true)'); }
   finally{ MKT_PV.busy=false; if(MKT_PV.again){ MKT_PV.again=false; mktPaintPivot(); } }
 }
 function mktPivotDraw(){
@@ -30539,7 +30689,7 @@ async function mktDrill(kind, dim, title, offset){
   catch(e){ r={error:{message:String(e)}}; }
   if(r.error){
     /* C2 (6.202.0): כשל בעמוד השני אינו מוחק את מה שכבר נטען (מחלקת updRun 6.152.0) */
-    if(!off){ list.innerHTML='<div class="empty">הטעינה נכשלה: '+esc(r.error.message||'')+'</div>'; MKT_DR.busy=false; return; }
+    if(!off){ list.innerHTML=loadFail('', r.error.message||''); MKT_DR.busy=false; return; }
     MKT_DR.busy=false; MKT_DR.err='טעינת ההמשך נכשלה: '+(r.error.message||'')+' — אפשר לנסות שוב'; mktDrillRender(); return;
   }
   const d=r.data||{};
@@ -32604,7 +32754,7 @@ function contRow(k){
     ${cust?'<span class="pill st-def">לכרטיס הלקוח ←</span>':''}</div>`;
 }
 function contTable(list){
-  if(!list.length) return '<div class="empty">לא נמצאו אנשי קשר</div>';
+  if(!list.length) return crmEmpty('אנשי קשר');
   const rows=list.slice(0,pgLim('cont')).map((k,i)=>{
     const cust = k.customer_id ? CUSTS.find(c=>c.id===k.customer_id) : null;
     return `<tr onclick="${cust?`openCust('${cust.id}')`:''}">
@@ -33957,7 +34107,7 @@ async function payLoadLedger(on){
     LED = { led: (led && led.data) || null, docs: (docs && docs.data) || [], sug: (sug && sug.data) || [] };
     ledRender();
   }catch(e){
-    if(box.isConnected && LED_ORD === on){ pcLedSum('לא נטענה'); box.innerHTML = '<div class="items-empty">לא ניתן לטעון את הכרטסת: ' + esc(e && e.message ? e.message : String(e)) + '</div>'; }
+    if(box.isConnected && LED_ORD === on){ pcLedSum('לא נטענה'); box.innerHTML = loadFail('הכרטסת', e && e.message ? e.message : String(e)); }
   }
 }
 function ledRender(){
@@ -35694,6 +35844,13 @@ const wideScreen = ()=> window.matchMedia('(min-width:760px)').matches;
 const crmEmpty = noun => `<div class="empty">אין ${noun} בסינון הזה</div>`;
 const crmEmptyMsg = noun => `אין ${noun} בסינון הזה`;
 /* 6.200.0 — מצב טעינה אחד (היו "טוען…" ב-.note בחמישה כרטיסים, ו-.empty במחשבון המשלוח). */
+/* uxfix2 — כשל טעינה: נוסח אחד ו"נסה שוב" (היו חמישה נוסחים, וכפתור רק בחלק). what = מה לא נטען · err = הודעת השרת · retry = קוד onclick */
+function loadFail(what, err, retry){
+  return '<div class="empty load-fail" role="alert">הטעינה נכשלה' + (what ? ' — ' + esc(what) : '')
+    + (retry ? ' · <button type="button" class="chip" onclick="' + esc(retry) + '">נסה שוב</button>' : '')
+    + (err ? '<small class="load-fail-d" dir="auto">' + esc(err) + '</small>' : '') + '</div>';
+}
+window.loadFail = loadFail;
 const crmLoading = msg => `<div class="crm-load"><span class="busy-spin"></span>${esc(msg||'טוען…')}</div>`;
 /* תיקון ממצא 24 — סיבוב מסך או שינוי גודל חוצה את סף 760px (wideScreen; היה 700 עד 6.208.0): מציירים מחדש כדי לעבור טבלה⇄כרטיסים */
 let _wideNow = wideScreen(), _vpTimer = null;
@@ -35804,7 +35961,7 @@ function ordTable(list,opts){
      ordHead נקרא עם אותו SEL, ולכן הכותרת והגוף תמיד מסונכרנים במספר העמודות. */
   const SEL = !!(opts&&opts.sel) && (window.canEdit('logi.orders') || window.canEdit('logi.orders.bulk'));
   const CTX = (opts&&opts.ctx) || null;
-  if(!list.length) return '<div class="empty">לא נמצאו הזמנות מתאימות</div>';
+  if(!list.length) return crmEmpty('הזמנות');
   const rows = list.slice(0,pgLim('orders')).map((o,i)=>{
     const wa = o.phone && o.scheduled_date ? waLink(o.phone, waCoordMsg(o)) : '';
     const _f = (window.LOGI_FOLD||{})[o.order_number];
@@ -39172,7 +39329,7 @@ function meetCal(){
           <div class="mnum"><span>${parseInt(d.slice(8),10)}</span>${evs.length?`<span class="mcount">${evs.length}</span>`:''}</div>
           ${shown.map(m=>{ const col=mColor(m);
             return `<div class="mini-ev" style="border-inline-start-color:${col};${mDone(m)?'opacity:.5':''}" title="${esc(m.subject||'')} · ${esc(mSlot(m)||'ללא שעה')} · ${esc(m.status||'')}${m.organizer_name?' · '+esc(m.organizer_name):''}">
-              <div class="me-line1"><span class="me-time">${esc((mSlot(m)||'').split('-')[0])||'—'}</span><b>${esc(m.subject||'')}</b>${mOk(m)?`<span class="me-ok" style="color:${col}">✓</span>`:''}</div>
+              <div class="me-line1"><span class="me-time">${esc((mSlot(m)||'').split('-')[0])||'—'}</span><b>${esc(m.subject||'')}</b>${mOk(m)?`<span class="me-ok" style="color:${onTint(col,.94)}">✓</span>`:''}</div>
               <div class="me-line2"><span class="me-dot" style="background:${col}"></span>${esc(m.organizer_name||m.meet_type||'פגישה')}${m.location?` · ${esc(String(m.location).slice(0,18))}`:''}</div>
             </div>`;}).join('')}
           ${evs.length>3?`<div class="mini-more">+${evs.length-3} נוספות…</div>`:''}
@@ -43088,7 +43245,7 @@ window.spiPayload = async function(){
 function spiNote(){
   const el=$('#spi-note'); if(!el) return;
   el.innerHTML = SPI_ERR
-    ? '<div class="spi-warn">לא ניתן לטעון: '+esc(SPI_ERR)+'</div>' : '';
+    ? loadFail('החשבוניות', SPI_ERR) : '';
 }
 function spiPaint(){
   const b=$('#spi-body'); if(!b) return;
@@ -43653,7 +43810,7 @@ function chatPaintList(){
     const un = Number(r.unread) || 0;
     return '<button type="button" class="chat-row' + (r.id === CHAT.cur ? ' on' : '') + (r.mine ? '' : ' chat-row-obs') + '" data-room="' + esc(r.id)
       + '" onclick="chatOpenRoom(\'' + jsq(r.id) + '\')">' + chatRoomAva(r)
-      + '<span class="chat-row-tx"><span class="chat-row-nm">' + esc(chatTitle(r)) + (r.muted ? ' <span class="chat-mut">מושתק</span>' : '') + '</span>'
+      + '<span class="chat-row-tx"><span class="chat-row-nm" title="' + esc(chatTitle(r)) + '">' + esc(chatTitle(r)) + (r.muted ? ' <span class="chat-mut">מושתק</span>' : '') + '</span>'
       + '<span class="chat-row-pv">' + esc(who + prev) + '</span></span>'
       + '<span class="chat-row-rt"><span class="chat-row-tm">' + esc(chatWhen(r.last_msg_at)) + '</span>'
       + (un > 0 ? '<span class="chat-un">' + (un > 99 ? '99+' : un) + '</span>' : '') + '</span></button>';
@@ -44587,7 +44744,7 @@ function rrStats(){
 function rrNote(){
   const el = $('#rr-note'); if(!el) return;
   let h = '';
-  if(RR_ERR) h += '<div class="rr-note bad" id="rr-bad">' + (RR ? 'הרענון נכשל — מוצגים הנתונים הקודמים: ' : 'לא ניתן לטעון את בקשות הביקורת: ') + esc(RR_ERR) + '</div>';
+  if(RR_ERR) h += RR ? '<div class="rr-note bad" id="rr-bad">הרענון נכשל — מוצגים הנתונים הקודמים: ' + esc(RR_ERR) + '</div>' : '<div id="rr-bad">' + loadFail('בקשות הביקורת', RR_ERR, 'rrReload()') + '</div>';
   if(RR && !RR.enabled) h += '<div class="rr-note" id="rr-off">' + esc(RR_OFF_NOTE) + '</div>';
   else if(RR && RR_F.st === 'remind' && +RR.v >= 4 && !RR.remind_mapped) h += '<div class="rr-note" id="rr-rmwait">' + esc(RR_RM_WAIT) + '</div>';
   else if(RR && !RR.mapped) h += '<div class="rr-note" id="rr-nomap">אין מיפוי לתבנית בקשת הביקורת (הגדרות ← מתקדם ← וואטסאפ — מיפוי תבניות Heyy). השליחה תיכשל עד שימולא.</div>';
@@ -45347,7 +45504,10 @@ const TB_CSS = `
   #tab-tbon .tbx-ha{ width:100%; }
   #tab-tbon .tbx-ha > *{ flex:1 1 auto; justify-content:center; }
   #tab-tbon .tbx-ha .tb-ex .t{ display:none; }
+  #tab-tbon .tbx-ha{ flex-wrap:nowrap; gap:var(--sp-1h); }
+  #tab-tbon .tbx-ha > .tbx-pick, #tab-tbon .tbx-ha > #tb-sync{ flex:1 1 auto; min-width:0; padding:0 var(--sp-2); font-size:var(--fs-sm); }
   #tab-tbon .tbx-ha .tb-ex{ flex:0 0 44px; padding:0; }
+  #tab-tbon .tbx-wk tr.tb-wrow td{ height:var(--ctl-h-touch-sm); }
   #tab-tbon .tbx-sum{ grid-template-columns:1fr 1fr; margin-bottom:22px; }
   #tab-tbon .tbx-z{ padding:16px; }
   #tab-tbon .tbx-z.main{ grid-column:1 / -1; }
@@ -45564,7 +45724,7 @@ window.tbRender = async function(){
 function tbPaint(){
   const b = $('#tb-body'), note = $('#tb-note'), tiles = $('#tb-tiles'); if(!b) return;
   if(TB.open != null){ if(tiles) tiles.innerHTML = ''; if(note) note.innerHTML = ''; b.innerHTML = tbCardHtml(); tbBarSync(); return; }
-  if(note) note.innerHTML = TB.err ? '<div class="tb-warn">שגיאה בטעינה: ' + esc(TB.err) + '</div>' : '';
+  if(note) note.innerHTML = TB.err ? loadFail('', TB.err, 'tbReload()') : '';
   const d = TB.data; if(!d){ b.innerHTML = ''; if(tiles) tiles.innerHTML = ''; tbBarSync(); return; }
   tbToolsEnsure(); tbBarSync(); tbTiles();
   const mn = $('#tb-mn'); if(mn) mn.innerHTML = tbMonthsNote();
@@ -45856,7 +46016,7 @@ async function tbSetLoad(){
   const w = $('#tbs-wrap'); if(w) w.innerHTML = tbSetHtml();
 }
 function tbSetHtml(){
-  if(TB.setErr) return '<div class="tb-warn">שגיאה בטעינה: ' + esc(TB.setErr) + '</div>';
+  if(TB.setErr) return loadFail('הגדרות העמלות', TB.setErr);
   const s = TB.set || {}, ad = !!s.can_admin;
   const ro = ad ? '' : '<div class="tb-info">צפייה בלבד</div>';
   let h = '<div class="tb-set"><div class="st-top"><h2 class="sec">עמלות התקנה וסבלות</h2></div>' + ro;
@@ -46038,7 +46198,7 @@ window.tbMyOpen = id => {
 };
 function tbMyPaint(){
   const b = $('#tbm-body'); if(!b) return;
-  if(TBM.err){ b.innerHTML = '<div class="tbm-wrap"><div class="tbm-hd"><h2>העמלות שלי</h2></div><div class="tb-warn">שגיאה בטעינה: ' + esc(TBM.err) + '</div></div>'; return; }
+  if(TBM.err){ b.innerHTML = '<div class="tbm-wrap"><div class="tbm-hd"><h2>העמלות שלי</h2></div>' + loadFail('', TBM.err) + '</div>'; return; }
   const d = TBM.data || {}, months = d.months || [];
   const cur = isoD(new Date()).slice(0, 7);
   if(!TBM.month) TBM.month = String((months.find(m => String(m.month).slice(0, 7) === cur) || months[0] || { month: cur }).month).slice(0, 7);
@@ -46383,10 +46543,14 @@ function chkListPaint(){ if(CHK_OPEN != null) return; const b = $('#chk-body'); 
 function chkPaint(){
   const b = $('#chk-body'); if(!b) return;
   const ed = canEdit(CHK_PERM), card = CHK_OPEN != null;
-  const note = $('#chk-note'); if(note) note.innerHTML = CHK_ERR ? '<div class="chk-warn">לא ניתן לטעון את השקים: ' + esc(CHK_ERR) + '</div>' : '';
+  const note = $('#chk-note'); if(note) note.innerHTML = CHK_ERR ? loadFail('השקים', CHK_ERR, 'chkRender()') : '';
   ['#chk-tiles','#chk-bar','#chk-chips'].forEach(s => { const el = $(s); if(el) el.classList.toggle('hidden', card); });
   document.querySelectorAll('#chk-bar .chk-ed').forEach(el => el.classList.toggle('hidden', !ed));
   if(card){ b.innerHTML = CHK_OPEN === 'series' ? chkSeriesHtml() : chkCardHtml(); chkAfterCard(); return; }
+  /* uxfix2 — בכשל בלי נתונים: לא מציגים ₪0.00 ו"אין שקים להצגה" לצד השגיאה */
+  const _bad = !!CHK_ERR && !(CHK_ROWS || []).length;
+  ['#chk-tiles','#chk-chips'].forEach(s => { const el = $(s); if(el) el.classList.toggle('hidden', _bad); });
+  if(_bad){ b.innerHTML = ''; return; }
   chkTiles(); chkChips();
   b.innerHTML = chkTable();
 }
@@ -46998,7 +47162,7 @@ window.siSetFilter = k => { SI_FILTER=k; siPaint(); };
 function siNote(){
   const el=$('#si-note'); if(!el) return;
   if(SI_ERR){
-    el.innerHTML='<div class="si-warn">לא ניתן לטעון את מילון הספקים: '+esc(SI_ERR)+'</div>';
+    el.innerHTML=loadFail('הספקים', SI_ERR);
     return;
   }
   const derived=(SI_SUPS||[]).some(s=>s.source!=='suppliers');
@@ -47016,7 +47180,7 @@ function siRow(s){
     '<div class="meta">'+esc(s.supplier_no)+' · '+kind+' · '+siNum(s.doc_count)+' חשבוניות · '+siMoney(s.total_amount)+(s.last_seen?' · אחרונה '+fmtIso(s.last_seen):'')+'</div></div></div>';
 }
 function siTable(rows){
-  if(!rows.length) return '<div class="empty">אין ספקים תואמים.</div>';
+  if(!rows.length) return crmEmpty('ספקים');
   const head='<thead><tr><th>מספר</th><th>שם</th><th>סוג</th><th>חשבון אופייני</th>'+
     '<th class="num">חשבוניות</th><th class="num">מצטבר</th><th>אחרונה</th></tr></thead>';
   const body=rows.map(s=>{
@@ -47087,7 +47251,7 @@ function siPaint(){
   siNote();
   const ch=$('#si-chips'); if(ch) ch.innerHTML = SI_OPEN ? '' : siChips();
   const q=$('#si-q'); if(q) q.style.display = SI_OPEN ? 'none' : '';
-  b.innerHTML = SI_OPEN ? siCard(SI_OPEN) : (wideScreen() ? siTable(siFiltered()) : capped(siFiltered(), siRow, 'אין ספקים תואמים.'));   /* 6.208.0 — H6 */
+  b.innerHTML = SI_OPEN ? siCard(SI_OPEN) : (wideScreen() ? siTable(siFiltered()) : capped(siFiltered(), siRow, 'אין ספקים בסינון הזה'));   /* 6.208.0 — H6 */
 }
 
 window.siRender = async function(){
@@ -47265,7 +47429,17 @@ window.siRender = async function(){
     if(th){ e.preventDefault(); gsActivate(th); return; }
     /* כותרות עם מיון משלהן — הפעלה במקלדת דרך ה-onclick שכבר מוגדר עליהן */
     var own = e.target.closest('th.srt');
-    if(own){ e.preventDefault(); own.click(); }
+    if(own){
+      e.preventDefault();
+      /* uxfix2 — המיון מצייר את הטבלה מחדש; המיקוד חוזר לאותה כותרת */
+      var host = own.closest('[id]'), hid = host && host.id, ix = own.cellIndex;
+      own.click();
+      setTimeout(function(){
+        if(document.activeElement && document.activeElement !== document.body) return;
+        var h = hid && document.getElementById(hid), tr = h && h.querySelector('table thead tr:last-child'), th2 = tr && tr.cells[ix];
+        if(th2){ th2.setAttribute('tabindex','0'); th2.focus({ preventScroll:true }); }
+      }, 80);
+    }
   });
 
   /* סריקה מושהית — טבלאות נבנות מחדש בכל רינדור, ולכן צריך לעטר אותן שוב */
@@ -47274,6 +47448,7 @@ window.siRender = async function(){
     pending = false;
     var t = document.querySelectorAll('table.tbl:not([data-gs])');
     for(var i=0;i<t.length;i++) gsDecorate(t[i]);
+    try{ window.uxScan(); }catch(e){ console.error('uxScan', e); }   /* uxfix2 */
   }
   function gsQueue(){
     if(pending) return;
@@ -47438,16 +47613,16 @@ boot();
     var old = document.querySelector('#plb-overlay');
     if(old) old.remove();
     var ov = document.createElement('div');
-    ov.id = 'plb-overlay';
+    ov.id = 'plb-overlay'; ov.className = 'modal modal-over';   /* uxfix2 — Esc, מיקוד ורקע מהמנגנון הכללי; uxClosed מסיר מה-DOM */
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(6,24,39,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:2vh 2vw';
     ov.innerHTML =
-      '<div style="background:#fff;border-radius:var(--r-xl);width:min(1000px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden">' +
+      '<div role="dialog" aria-modal="true" aria-label="פריטים במחירון" style="background:#fff;border-radius:var(--r-xl);width:min(1000px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden">' +
         '<div style="background:linear-gradient(135deg,#002D48,#0b3f63);color:#fff;padding:var(--sp-3) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3)">' +
           '<b style="font-size:16px">פריטים במחירון</b>' +
           '<span id="plb-sync" style="font-size:var(--fs-sm);opacity:.85"></span>' +
           '<span style="flex:1"></span>' +
           (window.canEdit('prc.pricing') ? '<button type="button" id="plb-syncbtn" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:var(--r-md);padding:6px 12px;font-size:var(--fs-sm);cursor:pointer;font-family:inherit">↻ סנכרן עכשיו</button>' : '') +
-          '<button type="button" id="plb-x" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>' +
+          '<button type="button" id="plb-x" aria-label="סגירה" title="סגירה" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>' +
         '</div>' +
         '<div style="display:flex;gap:var(--sp-2h);flex-wrap:wrap;align-items:center;padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)">' +
           '<select id="plb-sel" style="padding:8px 10px;border:1px solid var(--field-bd);border-radius:var(--r-md);font-size:var(--fs-md);font-family:inherit;background:#fff;max-width:320px"></select>' +
@@ -47457,8 +47632,7 @@ boot();
         '<div id="plb-body" style="overflow:auto;padding:0 var(--sp-4) var(--sp-4);flex:1">טוען…</div>' +
       '</div>';
     document.body.appendChild(ov);
-    ov.addEventListener('click', function(e){ if(e.target === ov) ov.remove(); });
-    ov.querySelector('#plb-x').addEventListener('click', function(){ ov.remove(); });
+    ov.querySelector('#plb-x').addEventListener('click', function(){ ov.classList.add('hidden'); });
     ov.querySelector('#plb-sel').addEventListener('change', function(){ loadItems(this.value); });
     const _plbq = ov.querySelector('#plb-q');
     debounceSearch(_plbq, ()=>{ PLB.q = _plbq.value.trim(); renderItems(); });

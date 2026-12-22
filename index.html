@@ -5035,7 +5035,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.127.6</div>
+      <div class="ver">גרסה 7.128.4</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5195,7 +5195,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="tbcenter-2026-12-21a">גרסה 7.127.6</div>
+    <div class="side-foot" title="closedfresh-2026-12-22a">גרסה 7.128.4</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -7328,7 +7328,7 @@ async function afterLogin(){
     const land = navLanding();
     if(land){ gotoTab(land); } else { showNoAccess(); }
   }catch(e){ console.error('navApplyPerms', e); }
-  try{ applyDashboard(); await loadLeads(); }
+  try{ tkReset(); applyDashboard(); await loadLeads(); }   /* 7.128.1 (F7) */
   catch(e){ console.error('afterLogin render', e); }
   custPushStart();   /* 7.31.0 */
   dealPushStart();   /* 7.45.0 — dealpush */
@@ -7660,6 +7660,7 @@ window.gotoTab = t=>{
   const nb=document.getElementById('noAccessBox'); if(nb) nb.hidden=true;
   CUR_TAB = t;
   NAV_TABS.forEach(x=>{ const s=$('#tab-'+x); if(s) s.classList.toggle('hidden', x!==t); });
+  rvFlush(t);   /* 7.128.3 — המסך לא צויר כשהיה נסתר; כאן, לפני הקוד שאחרי gotoTab */
   navMark();
   if(t==='logi'){
     if(!canView(LOGI_PERM[LOGI_VIEW]||'')) LOGI_VIEW = LOGI_VIEWS.find(v=>canView(LOGI_PERM[v])) || LOGI_VIEW;
@@ -8755,6 +8756,7 @@ let LGC_V = (()=>{ try{ return localStorage.getItem('iron_dash_lcal_v1')||''; }c
    עד כאן היו שני עותקים (lgcStart/dmcStart) בדיוק בגלל ה-TDZ. */
 function calStartDay(){ const d = new Date(); return d.getDay()===6 ? new Date(d.getFullYear(), d.getMonth(), d.getDate()+1) : d; }
 let LGC_D = calStartDay();
+const LGC_TDQ = new Set();
 const lgcView = ()=> LGC_V || (wideScreen() ? 'week' : 'day');
 window.lgcMode = v=>{ LGC_V = v; try{ localStorage.setItem('iron_dash_lcal_v1', v); }catch(_e){} renderTodayBlock(); };
 window.lgcShift = n=>{
@@ -8791,6 +8793,11 @@ function renderTodayBlock(){
   } else {
     days = [cd];
     title = dayNameHe(cd)+', '+fmtD(cd);
+    /* 7.128.3 — השיבוץ של היום המוצג נטען כאן (היה תוצאה של ציור לוח הלוגיסטיקה הנסתר). TD_HAVE נרשם גם בכשל ⇒ אין לולאה. */
+    if(!TD_HAVE.has(cd) && !LGC_TDQ.has(cd)){
+      LGC_TDQ.add(cd);
+      loadTeamDays(cd, cd).then(()=>{ LGC_TDQ.delete(cd); if(rvShown('today') && lgcView()==='day' && isoD(LGC_D)===cd) renderTodayBlock(); });
+    }
     const evs = lgcOn(cd), by = {};
     /* 6.242.0 — הזמנה עם צוות נוסף נספרת ומוצגת גם תחתיו (כמו 'עומס צוותים') */
     evs.forEach(e=>{ const k = e.o.team||'ללא צוות'; (by[k]=by[k]||[]).push(e);
@@ -12391,9 +12398,13 @@ async function skuFill(pns){
     const { data, error } = await sb.schema('ord').from('inv_items')
       .select('partname,'+SKU_LAZY_KEYS.join(',')).in('partname', chunk);
     if(error){ console.error('skuFill', error); return false; }
+    /* 7.128.2 — גל 2 של הטעינה עלול להחליף את SKUS בזמן השליפה. ממלאים את האובייקט שהקורא מחזיק (הייצוא) וגם את
+       השורה שב-SKUS עכשיו; "מלא" נרשם רק עליה — אחרת הכרטיס נפתח ריק ושמירה כותבת null. */
+    const cur=new Map(SKUS.map(s=>[String(s.partname), s]));
     for(const r of (data||[])){
-      const s=by.get(String(r.partname));
-      if(s){ Object.assign(s, r); SKU_FULL.add(String(r.partname)); }
+      const k=String(r.partname), s=by.get(k), now=cur.get(k);
+      if(s && s!==now) Object.assign(s, r);
+      if(now){ Object.assign(now, r); SKU_FULL.add(k); }
     }
   }
   return true;
@@ -13164,6 +13175,7 @@ function skuTable(list){
   return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${skuHead()}</tr></thead><tbody>${rows}</tbody></table></div>${pgFoot('sku',list.length,'מק"טים')}`;
 }
 function renderSkus(){
+  if(LD2_WAIT && !(SKUS||[]).length){ const b = $('#skus-list'); if(b) b.innerHTML = crmLoading(); return; }   /* 7.128.0 — גל 2 */
   const list=filteredSkus();
   const box=$('#skus-list');
   if(box) box.innerHTML = wideScreen() ? skuTable(list) : capped(list, skuRow, 'אין מק"טים להצגה');
@@ -18255,7 +18267,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'tbcenter-2026-12-21a';
+const BUILD_ID = 'closedfresh-2026-12-22a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -27279,7 +27291,8 @@ function loadErrBanner(names){
 }
 /* חייב להיות באותו אורך ובאותו סדר כמו מערך השאילתות ב-loadLeads —
    אחרת פס השגיאה מציג "undefined" במקום שם השאילתה שנכשלה. */
-const LOAD_NAMES = ['לידים','לקוחות','משימות','עסקאות','פגישות','אנשי קשר','תשלומים','הזמנות','קריאות שירות','צוותים','מק"טים','מסמכים','הגדרות','ספריית בעלים','בעלי לידים','מצב סנכרון','מעקב תשלומים','תנאי תשלום','נותר לספק','תנאי תשלום בהזמנה','החזרות לאיסוף','קיזוזים','הצעות קיזוז','לוח פעימות','בעלי עסקאות','בעלי משימות','בעלי פגישות','קישורי תשלום'];
+/* 7.128.0 smartload — גל 1 בלבד (21 מ-7.128.2). גל 2: LOAD_NAMES2, ליד loadWave2. */
+const LOAD_NAMES = ['לידים','לקוחות','משימות','עסקאות','פגישות','הזמנות','קריאות שירות','צוותים','מסמכים','הגדרות','ספריית בעלים','בעלי לידים','מעקב תשלומים','תנאי תשלום','נותר לספק','תנאי תשלום בהזמנה','החזרות לאיסוף','לוח פעימות','בעלי עסקאות','בעלי משימות','בעלי פגישות'];
 /* ═══ CRM_Q — בוני השאילתות המשותפים (6.151.0) ═════════════════════
    🟢 הגדרה אחת ששני צרכנים קוראים: loadLeads והרענון האוטומטי. בלי זה
    הרענון היה מושך עמודות אחרות מהטעינה הראשונית, וההבדל היה מתגלה רק
@@ -27297,6 +27310,7 @@ const CRM_Q = {
      order(due_at).limit(10000) — 8,524 ב-21/10/2026; מעבר לתקרה היו נחתכות **בשקט** המשימות עם המועד הרחוק,
      כלומר דווקא הפתוחות. ⚠️ מחזיר Promise ולא builder — אין קורא שמשרשר עליו (נבדק: 4 קוראים, כולם await/Promise.all). */
   tasks: () => sb.schema('crm').from('tasks').select('id,name,status,value_tag,category,due_at,closed_at,created_at,linked_type,linked_id,owner_id')
+    .neq('status','הושלם')   /* 7.128.0 smartload — פתוחות בלבד (243 מתוך 10,666). הסגורות: tkDoneEnsure · tkKinFill. ⚠️ status ולא closed_at */
     .order('closed_at',{ascending:false, nullsFirst:true}).order('due_at',{ascending:true}).limit(10000)
     .then(r=>{ if(r && Array.isArray(r.data)) r.data.sort((a,b)=> a.due_at===b.due_at ? 0 : (a.due_at==null ? 1 : (b.due_at==null ? -1 : (a.due_at < b.due_at ? -1 : 1)))); return r; }),
   deals: () => sb.schema('crm').from('deals').select('id,name,stage,amount,amount_incl_vat,quote_doc_path,quote_status,irrelevant_reason,priority_quote_id,customer_id,contact_id,lead_id,ship_site,ship_name,ship_address,ship_address2,ship_address3,ship_city,send_channel,sign_link,priority_quote_status,priority_quote_synced_at,approved_at,closed_at,created_at,monday_id,pay_method,pay_installments,pay_term,pay_plan,is_test,preferred_at,preferred_by,preferred_kind').order('created_at',{ascending:false}).limit(10000),
@@ -27312,6 +27326,14 @@ const CRM_Q = {
      (נמדד: PQ26001194 ב-15:06 — במסד רומן ראשי, במסך עיגול ריק). אותן שאילתות בדיוק של loadLeads. */
   down: () => sb.schema('crm').from('deal_owners').select('deal_id,profile_id,is_primary').limit(10000),
   town: () => sb.schema('crm').from('task_owners').select('task_id,profile_id,is_primary').limit(20000),
+  /* 7.128.0 smartload — הבעלים של המשימות שנטענו בלבד. town נשאר לכל השאר (.in לפי id — גם לסגורות). */
+  townOpen: () => sb.schema('crm').from('task_owners').select('task_id,profile_id,is_primary,tasks!inner(status)').neq('tasks.status','הושלם').limit(20000),
+  /* 7.128.1 — בדפים (ldPages): pgrst.db_max_rows=10000 ויש יותר מ-10,000 סגורות; limit(20000) נחתך בשקט. סדר יציב לדפדוף. */
+  townDone: () => ldPages(()=>sb.schema('crm').from('task_owners').select('task_id,profile_id,is_primary,tasks!inner(status)').eq('tasks.status','הושלם').order('task_id',{ascending:true}).order('profile_id',{ascending:true})),
+  tasksDone: () => ldPages(()=>sb.schema('crm').from('tasks').select(RECP_TASK_COLS).eq('status','הושלם').order('closed_at',{ascending:false, nullsFirst:false}).order('id',{ascending:true})),
+  /* 7.128.0 smartload — צעד 3: הלידים ששונו מאז הרענון האחרון (updated_at נחתם בטריגר בכל עדכון; ברירת מחדל now() ביצירה).
+     בלי סימן מים (LEADS ריק) ⇒ המשיכה המלאה. חלון חפיפה של 10 דקות — טרנזקציה שנחתמה לפני ה-commit. */
+  leadsD: () => { const m = leadsWm(); return m ? CRM_Q.leads().gte('updated_at', new Date(m - 600000).toISOString()) : CRM_Q.leads(); },
   /* 7.25.0 — קישורי התשלום (crm.deal_pay_links). RLS: can_view('crm.deals'). לכרטיס העסקה ולמסך «קישורי תשלום». */
   payl: () => sb.schema('crm').from('deal_pay_links').select('id,deal_id,seq,amount,installments,status,source,created_by,created_at,opened_at,open_count,paid_at,paid_amount,txn_ref,sent_at,sent_via,sent_by,sent_count,cancelled_at,cancelled_by,cancel_reason,override_by,override_at').order('created_at',{ascending:false}).limit(5000),
   payl1: (id) => sb.schema('crm').from('deal_pay_links').select('id,deal_id,seq,amount,installments,status,source,created_by,created_at,opened_at,open_count,paid_at,paid_amount,txn_ref,sent_at,sent_via,sent_by,sent_count,cancelled_at,cancelled_by,cancel_reason,override_by,override_at').eq('id', id).limit(1),
@@ -27319,69 +27341,358 @@ const CRM_Q = {
   payld: (id) => sb.schema('crm').from('deal_pay_links').select('id,deal_id,seq,amount,installments,status,source,created_by,created_at,opened_at,open_count,paid_at,paid_amount,txn_ref,sent_at,sent_via,sent_by,sent_count,cancelled_at,cancelled_by,cancel_reason,override_by,override_at').eq('deal_id', id).order('created_at',{ascending:false}).limit(50),
   mown: () => sb.schema('crm').from('meeting_owners').select('meeting_id,profile_id,is_primary').limit(10000)
 };
+/* ═══ 7.128.0 smartload — טעינה חכמה (רומן, 21/12/2026: "המערכת איטית"; מסמכי איפיון/טעינה-חכמה-תוכנית.md) ═══
+   🔴 TASKS אינו מחזיק עוד את כל המשימות: הטעינה והרענון מביאים פתוחות בלבד, והסגורות נכנסות לפי דרישה.
+      כל השמה ל-TASKS עוברת כאן (tasksPut · tkDoneEnsure) — mk4915 סופר את ההשמות ונופל על השמה חדשה.
+   ⚠️ TK_PART = "נטענו הפתוחות בלבד". רק tasksPut מדליק אותו, ולכן מי שמזריק TASKS ישירות (החבילות) מקבל את
+      ההתנהגות של 7.127 — כולל המונים "הושלמו N" / "ראשי N". */
+let TK_PART = false, TK_DONE_LOADED = false, TK_DONE_BUSY = false, TK_DONE_ERR = false;
+/* 7.128.4 — הסגורות מתחדשות: TK_FRESH_MS = מרווח מזערי בין שליפות חוזרות של אותו דבר; TK_LAZY = הטעינה החכמה פעילה (גם אחרי ש"הושלמו" נטענה) */
+const TK_FRESH_MS = 60000, TK_BACK_MS = 48 * 3600000;
+let TK_DONE_AT = 0, TK_FRESH_AT = 0, TK_FRESH_BUSY = false;
+const TK_KIN_AT = {};
+const TK_LAZY = () => TK_PART || TK_DONE_LOADED;
+/* ═══ 7.128.1 smartfix — תיקוני הסקירה של 7.128.0 (סוקר בלתי תלוי + מדידת ה-API, 21/12/2026) ═══ */
+const LD_IN = 80, LD_PAGE = 5000;
+/* .in() על רשימת מזהים — במנות. in.(…) של מאות uuid הוא ~11KB ב-query string ⇒ 414 (ראו UPD_CHUNK). מנה שנכשלה = כשל. */
+async function inChunks(mk, col, ids){
+  const parts = [];
+  for(let i = 0; i < ids.length; i += LD_IN) parts.push(ids.slice(i, i + LD_IN));
+  if(!parts.length) return { data:[], error:null };
+  const rs = await Promise.all(parts.map(p=>mk().in(col, p)));
+  const bad = rs.find(r=>!r || r.error || !Array.isArray(r.data));
+  if(bad !== undefined) return { data:null, error:(bad && bad.error) || { message:'no response' } };
+  return { data:[].concat.apply([], rs.map(r=>r.data)), error:null };
+}
+/* טבלה שעוברת את תקרת השרת (db_max_rows=10000) — בדפים של LD_PAGE, עם סדר יציב שהקורא מגדיר. */
+async function ldPages(mk){
+  const out = [];
+  for(let from = 0; from < 60000; from += LD_PAGE){
+    const r = await mk().range(from, from + LD_PAGE - 1);
+    if(!r || r.error || !Array.isArray(r.data)) return { data:null, error:(r && r.error) || { message:'no response' } };
+    out.push.apply(out, r.data);
+    if(r.data.length < LD_PAGE) break;
+  }
+  return { data:out, error:null };
+}
+/* גל 1 נכשל כולו (חריגה): הפס נשאר, וגל 2 בכל זאת מתוזמן — אחרת טעינה ראשונה שנכשלה משאירה את נתוני גל 2 בלי טעינה. */
+function ld1Fail(tok){ LD2_WAIT = false; LD_BAD1 = ['החיבור לשרת']; setTimeout(()=>{ loadWave2(tok); }, LD_W2_MS); }
+/* F7 — כניסה (afterLogin): מה שנטען למשתמש הקודם באותה לשונית לא נשאר. */
+function tkReset(){
+  TASKS = []; TK_PART = false; TK_DONE_LOADED = false; TK_DONE_ERR = false; TK_KIN_DONE.clear(); LD_WM = 0;
+  TK_DONE_AT = 0; TK_FRESH_AT = 0; for(const k in TK_KIN_AT) delete TK_KIN_AT[k];
+  try{ for(const k in TOWN_OF) delete TOWN_OF[k]; }catch(_e){}
+}
+/* F8 — ההיסטוריה בכרטיס שפתוח כרגע (ליד · לקוח · עסקה · משימה · פגישה). אלמנט של כרטיס סגור נשאר ב-DOM מוסתר — ציור שלו אינו מזיק. */
+function tkHistRedrawOpen(){
+  try{ const a = document.getElementById('lb-hist-tm'); if(a && a.dataset.lead) lbTkHistRedraw(a.dataset.lead); }catch(_e){}
+  try{ const b = document.getElementById('cu-hist-tm'), k = b && (CUSTS||[]).find(x=>x.id===b.dataset.cust); if(k) cuTkHistRedraw(k.id, custLeads(k)); }catch(_e){}
+  try{ if(DLIVE_ID) dlTmDraw(DLIVE_ID); }catch(_e){}
+  try{ const d = document.getElementById('tk-hist-tm'); if(d && d.dataset.task) tkTkHistRedraw(d.dataset.task); }catch(_e){}
+  try{ const e = document.getElementById('mt-hist-tm'); if(e && e.dataset.meet) mtTkHistRedraw(e.dataset.meet); }catch(_e){}
+}
+/* F2 — אותו חישוב של openTask / openMeet (hsSib·hsMts / hsT·hsM). */
+function tkTkHistRedraw(id){
+  const s = document.getElementById('tk-hist-tm'); if(!s || s.dataset.task !== id) return;
+  const t = (TASKS||[]).find(x=>x.id===id); if(!t || !t.linked_id) return;
+  const a = (TASKS||[]).filter(o=>o.id!==t.id && o.linked_type===t.linked_type && o.linked_id===t.linked_id).filter(tmDone);
+  const b = (MEETS||[]).filter(m=>m.linked_type===t.linked_type && m.linked_id===t.linked_id).filter(mDone);
+  s.innerHTML = '<h2 class="sec">היסטוריה על אותה פנייה ('+(a.length+b.length)+')</h2>'+lbHistBlock(a, b);
+}
+function mtTkHistRedraw(id){
+  const s = document.getElementById('mt-hist-tm'); if(!s || s.dataset.meet !== id) return;
+  const m = (MEETS||[]).find(x=>x.id===id); if(!m || !m.linked_type || !m.linked_id) return;
+  const a = (TASKS||[]).filter(t=>t.linked_type===m.linked_type && t.linked_id===m.linked_id && tmDone(t));
+  const b = (MEETS||[]).filter(x=>x.id!==m.id && x.linked_type===m.linked_type && x.linked_id===m.linked_id && !mFut(x));
+  s.innerHTML = '<h2 class="sec">היסטוריה על אותה פנייה ('+(a.length+b.length)+')</h2>'+lbHistBlock(a, b);
+}
+/* F1 🔴 — chainOf אוסף את משימות השרשרת מ-TASKS; הסגורות אינן שם עוד, והעדכונים שנכתבו עליהן היו נושרים מלשונית
+   "עדכונים" בלי שגיאה. כאן: מזהי המשימות הסגורות של ישויות השרשרת (ליד · עסקה · לקוח) מהשרת, לתוך השרשרת בלבד.
+   7.128.4 — ctx.filled = מתי מולא: מתחדש אחרי TK_FRESH_MS, גם אחרי ש"הושלמו" נטענה. כשל ⇒ ctx.miss (הודעה מעל הרשימה), והריצה הבאה מנסה שוב. */
+async function chainFill(ctx){
+  if(!ctx || !TK_LAZY() || !window.canView('crm.tasks')) return;
+  if(ctx.filled && Date.now() - ctx.filled < TK_FRESH_MS) return;
+  const ch = ctx.chain, ent = ch.nodes.filter(n=>n.type==='lead' || n.type==='deal' || n.type==='customer').map(n=>n.id);
+  if(!ent.length){ ctx.filled = Date.now(); return; }
+  let r; ctx.miss = true;
+  try{ r = await Promise.race([ inChunks(()=>sb.schema('crm').from('tasks').select('id,name,linked_id').eq('status','הושלם').limit(5000), 'linked_id', ent),
+                               new Promise(ok=>setTimeout(()=>ok({ error:{ message:'timeout' } }), UPD_TIMEOUT_MS)) ]); }catch(_e){ return; }
+  if(recBad(r)) return;
+  r.data.forEach(t=>{ if(!t || !t.id || ch.by[t.id]) return; const n = { type:'task', id:t.id, name:t.name||'', xref:false }; ch.nodes.push(n); ch.ids.push(n.id); ch.by[n.id] = n; });
+  ctx.filled = Date.now(); ctx.miss = false;
+}
+const TK_KIN_DONE = new Set();
+/* אותו מיון של CRM_Q.tasks: due_at עולה, ריקים בסוף. sort יציב ⇒ פתוחות לפני סגורות באותו מועד, כמו בשרת */
+const tkCmp = (a,b)=> a.due_at===b.due_at ? 0 : (a.due_at==null ? 1 : (b.due_at==null ? -1 : (a.due_at < b.due_at ? -1 : 1)));
+function tasksPut(open){
+  open = open || [];
+  const ids = new Set(open.map(t=>t.id));
+  const old = TASKS || [];
+  /* סגורה שכבר נטענה נשארת; פתוחה שנעלמה מהשרת — נסגרה (או נמחקה) מאז ⇒ נמשכת לפי id ונכנסת במצבה החדש */
+  const keep = old.filter(t=>t.status==='הושלם' && !ids.has(t.id));
+  const gone = old.filter(t=>t.status!=='הושלם' && !ids.has(t.id)).map(t=>t.id);
+  TASKS = open.concat(keep).sort(tkCmp);
+  if(!TK_DONE_LOADED) TK_PART = true;
+  if(gone.length) tkVanishedPull(gone);
+  tkDoneFresh();
+}
+/* 7.128.4 — אחרי ש"הושלמו" נטענה: מה שנסגר מאז (עמית שפתח וסגר, סגירה בשרת). רק מוסיף שורות שאינן כאן. */
+async function tkDoneFresh(){
+  if(!TK_DONE_LOADED || TK_FRESH_BUSY || Date.now() - TK_FRESH_AT < TK_FRESH_MS || !window.canView('crm.tasks')) return;
+  TK_FRESH_BUSY = true;
+  const at = Date.now(), tok = TK_DONE_AT, since = new Date(Math.min(TK_DONE_AT || at, at) - TK_BACK_MS).toISOString();
+  try{
+    const q = await sb.schema('crm').from('tasks').select(RECP_TASK_COLS).eq('status','הושלם')
+      .or('closed_at.gte.' + since + ',and(closed_at.is.null,updated_at.gte.' + since + ')').limit(5000);
+    if(recBad(q)) return;
+    const rows = q.data.filter(r=>r.status==='הושלם' && !recHas('task', r.id));
+    if(rows.length){
+      const to = await inChunks(()=>CRM_Q.town(), 'task_id', rows.map(r=>r.id));
+      if(recBad(to)) return;
+      if(!TK_DONE_LOADED || tok !== TK_DONE_AT) return;   /* tkReset בזמן השליפה — משתמש אחר */
+      rows.forEach(r=>{ if(recHas('task', r.id)) return; recTaskIn(r); recOwnPut(TOWN_OF, r.id, to.data.filter(o=>o.task_id===r.id)); });
+      tkHistRedrawOpen(); if(!crmAutoHeld()){ try{ crmRepaint(); }catch(_e){} } else RV_DIRTY.add('tasks');
+    }
+    TK_DONE_AT = at;
+  }catch(_e){}
+  finally{ TK_FRESH_AT = Date.now(); TK_FRESH_BUSY = false; }
+}
+/* הבעלים: אינדקס חדש מהשורות, ובעלי הסגורות שכבר נטענו נשמרים (ownReindex מאפס את המפה) */
+function townPut(rows){
+  const keep = {};
+  (TASKS||[]).forEach(t=>{ if(t.status==='הושלם' && TOWN_OF[t.id]) keep[t.id] = TOWN_OF[t.id]; });
+  reIndexTaskOwners(rows);
+  Object.keys(keep).forEach(k=>{ if(!TOWN_OF[k]) TOWN_OF[k] = keep[k]; });
+}
+async function tkVanishedPull(ids){
+  ids = ids.slice(0, 200);
+  try{
+    const [tq, oq] = await Promise.all([ inChunks(()=>sb.schema('crm').from('tasks').select(RECP_TASK_COLS), 'id', ids), inChunks(()=>CRM_Q.town(), 'task_id', ids) ]);
+    if(recBad(tq) || recBad(oq)) return;
+    let n = 0;
+    tq.data.forEach(r=>{ if(recHas('task', r.id)) return; recTaskIn(r); recOwnPut(TOWN_OF, r.id, oq.data.filter(o=>o.task_id===r.id)); n++; });
+    if(n){ tkHistRedrawOpen(); if(!crmAutoHeld()){ try{ crmRepaint(); }catch(_e){} } }
+  }catch(_e){}
+}
+/* מסך המשימות — "הושלמו" ו"ראשי": כל הסגורות, פעם אחת בסשן. כשל ⇒ הודעה אחת, ונסיון נוסף בציור הבא. */
+async function tkDoneEnsure(){
+  if(!TK_PART || TK_DONE_BUSY || TK_DONE_ERR || !window.canView('crm.tasks')) return;
+  TK_DONE_BUSY = true;
+  let ok = false;
+  try{
+    const [tq, oq] = await Promise.all([ CRM_Q.tasksDone(), CRM_Q.townDone() ]);
+    if(!recBad(tq) && !recBad(oq)){
+      const by = {}; oq.data.forEach(o=>{ (by[o.task_id] = by[o.task_id] || []).push(o); });
+      const have = new Set((TASKS||[]).map(t=>t.id));
+      TASKS = (TASKS||[]).concat(tq.data.filter(r=>!have.has(r.id))).sort(tkCmp);
+      /* F10 — בעלים לכל הסגורות, גם לאלה שכבר נכנסו דרך כרטיס (dlLiveRel) בלי שורות בעלות */
+      tq.data.forEach(r=>{ if(by[r.id]) recOwnPut(TOWN_OF, r.id, by[r.id]); });
+      TK_DONE_LOADED = true; TK_PART = false; ok = true; TK_DONE_AT = TK_FRESH_AT = Date.now();
+    }
+  }catch(_e){}
+  TK_DONE_BUSY = false;
+  /* F5 — כשל נשאר על המסך ("נסו שוב") ולא נראה כמו "אין משימות"; TK_DONE_ERR עוצר ניסיון חוזר אוטומטי בכל ציור */
+  if(!ok) TK_DONE_ERR = true;
+  try{ renderTasks(); }catch(_e){}
+}
+window.tkDoneRetry = ()=>{ TK_DONE_ERR = false; try{ renderTasks(); }catch(_e){} };
+/* ההודעה שמעל רשימת המשימות כשהסגורות עוד לא כאן (תצוגות "הושלמו" ו"ראשי") */
+function tkDoneNote(){
+  if(!TK_PART || (TK_VIEW!=='done' && TK_VIEW!=='main')) return '';
+  return TK_DONE_ERR
+    ? '<div class="note" id="tk-done-note">טעינת המשימות שהושלמו נכשלה. <button type="button" class="ghost" onclick="tkDoneRetry()">נסו שוב</button></div>'
+    : '<div id="tk-done-note">'+crmLoading('טוען משימות שהושלמו…')+'</div>';   /* dstest: מצב טעינה = crmLoading, לא .note */
+}
+/* היסטוריית כרטיס: המשימות הסגורות של הישויות (ליד · עסקה · לקוח), פעם אחת לכל ישות, ואז redraw.
+   ⚠️ redraw בודק בעצמו שהכרטיס עדיין של אותה ישות — התשובה מגיעה אחרי await. */
+async function tkKinFill(pairs, redraw){
+  if(!TK_LAZY() || !window.canView('crm.tasks')) return;
+  /* 7.128.4 — לכל היותר פעם בדקה לישות (היה: פעם אחת עד רענון הדף) */
+  const _old = k => TK_KIN_AT[k] && Date.now() - TK_KIN_AT[k] >= TK_FRESH_MS;
+  const need = (pairs||[]).filter(p=>p && p[0] && p[1] && (!TK_KIN_DONE.has(p[0]+':'+p[1]) || _old(p[0]+':'+p[1]))).slice(0, 60);
+  if(!need.length) return;
+  const by = {}; need.forEach(p=>{ (by[p[0]] = by[p[0]] || []).push(p[1]); });
+  try{
+    const qs = await Promise.all(Object.keys(by).map(lt=>sb.schema('crm').from('tasks').select(RECP_TASK_COLS)
+      .eq('status','הושלם').eq('linked_type', lt).in('linked_id', by[lt]).limit(2000)));
+    if(qs.some(recBad)) return;
+    const rows = [].concat.apply([], qs.map(q=>q.data)).filter(r=>!recHas('task', r.id));
+    if(rows.length){
+      const to = await inChunks(()=>CRM_Q.town(), 'task_id', rows.map(r=>r.id));   /* F4 */
+      if(recBad(to)) return;
+      rows.forEach(r=>{ if(!recHas('task', r.id)) recTaskIn(r); recOwnPut(TOWN_OF, r.id, to.data.filter(o=>o.task_id===r.id)); });   /* 7.128.4 — נבדק שוב אחרי ה-await; הבעלים תמיד (dlLiveRel מכניס שורה בלי שורות בעלות) */
+    }
+    need.forEach(p=>{ TK_KIN_DONE.add(p[0]+':'+p[1]); TK_KIN_AT[p[0]+':'+p[1]] = Date.now(); });
+    if(rows.length && redraw){ try{ redraw(); }catch(_e){} }
+  }catch(_e){}
+}
+function lbTkHistRedraw(id){
+  const s = document.getElementById('lb-hist-tm'); if(!s || s.dataset.lead !== id) return;
+  const cid = lbKinCid(id), t = lbKinT(id, cid).filter(tmDone), m = lbKinM(id, cid).filter(mDone);
+  s.innerHTML = '<h2 class="sec">היסטוריה ('+(t.length+m.length)+')</h2>'+lbHistBlock(t, m);
+}
+function cuKinT(id, ld){
+  return (TASKS||[]).filter(t =>
+      (t.linked_type==='customer' && t.linked_id===id) ||
+      (t.linked_type==='lead' && ld.some(l=>l.id===t.linked_id)));
+}
+function cuTkHistRedraw(id, ld){
+  const s = document.getElementById('cu-hist-tm'); if(!s || s.dataset.cust !== id) return;
+  const t = cuKinT(id, ld).filter(tmDone), m = (MEETS||[]).filter(x=>x.linked_type==='customer' && x.linked_id===id).filter(mDone);
+  s.innerHTML = '<h2 class="sec">היסטוריה ('+(t.length+m.length)+')</h2>'+lbHistBlock(t, m);
+}
+/* ═══ צעד 3 — לידים ששונו (CRM_Q.leadsD) ═══ */
+/* 7.128.1 (S4) — סימן המים נקבע רק משורות שהגיעו מהשרת (טעינה · רענון מסך הלידים · מיזוג). שלושה מסלולים מקומיים
+   חותמים updated_at בשעון הדפדפן; שעון שממהר ביותר מ-10 דקות היה מבקש חלון עתידי ומחמיץ שינויים. */
+let LD_WM = 0;
+function leadsWmSet(rows, reset){
+  let m = reset ? 0 : LD_WM;
+  (rows||[]).forEach(l=>{ const t = l && l.updated_at ? Date.parse(l.updated_at) : 0; if(t > m) m = t; });
+  LD_WM = m;
+}
+function leadsWm(){ return LD_WM; }
+function leadsMerge(rows){
+  (rows||[]).forEach(r=>{ if(!r || !r.id) return; const i = LEADS.findIndex(x=>x.id===r.id); if(i >= 0) LEADS[i] = r; else LEADS.unshift(r); });
+  leadsWmSet(rows);
+}
+/* "היום שלי": ההזמנות והקריאות בחלון היום −7…+8 (ביקור רב-יומי שהתחיל לפני שבוע עדיין רץ) */
+function mdScope(os, cs){
+  const t = isoD(new Date()), a = addDaysIso(t, -7), b = addDaysIso(t, 8);
+  const inW = d => !!d && d >= a && d <= b;
+  const ords = (os||[]).filter(o=>inW(o.scheduled_date) || inW(o.followup_date));
+  const calls = (cs||[]).filter(x=>inW(x.scheduled_date));
+  return { ons:[...new Set(ords.map(o=>String(o.order_number||'')).filter(Boolean))].slice(0, 300),
+           oids: ords.map(o=>o.id).filter(Boolean).slice(0, 300), cids: calls.map(x=>x.id).filter(Boolean).slice(0, 200) };
+}
+function mdProtsMerge(rows){
+  (rows||[]).forEach(row=>{ if(!row || !row.id) return; const i = PROTS.findIndex(x=>x.id===row.id); if(i >= 0) PROTS[i] = row; else PROTS.unshift(row); });
+}
+/* ═══ צעד 4 — טעינה לפי הרשאה ובשני גלים ═══
+   🔴 שאילתה מדולגת רק כשה-RLS שלה **בוודאות** מחזיר ריק: המפתחות הם המפתחות של מדיניות ה-RESTRICTIVE ב-pg_policies
+      (21/12/2026): crm.leads · crm.customers · crm.tasks · crm.deals · crm.meets · crm.contacts · acc.pays (payments,
+      pay_offsets_v) · sku.cards|inv.stock|prc.pricing (inv_items) · crm.orders|logi.orders (order_open_items_v,
+      pending_returns_v). כל השאר (order_finance_v · order_beats_v · protocols_v · pay_offset_suggest_v — order_mine
+      או מפתח לפי שורה) נשלחות לכולם, כמו קודם. נדלג = Promise ריק במקומו, כך שהמערך נשאר מקביל ל-LOAD_NAMES. */
+function ldPerm(){
+  const v = k => window.canView(k);
+  return { leads:v('crm.leads'), custs:v('crm.customers'), tasks:v('crm.tasks'), deals:v('crm.deals'), meets:v('crm.meets'),
+           conts:v('crm.contacts'), pays:v('acc.pays'), skus:v('sku.cards') || v('inv.stock') || v('prc.pricing'),
+           ord:v('crm.orders') || v('logi.orders') };
+}
+const ldNo = () => Promise.resolve({ data:[], error:null });
+const ldIf = (ok, q) => ok ? q() : ldNo();
+/* גל 2 — שום כרטיס בלובי אינו קורא את אלה (מפת הצרכנים, 21/12/2026). חייב להיות מקביל למערך ב-loadWave2. */
+const LOAD_NAMES2 = ['אנשי קשר','תשלומים','מק"טים','קיזוזים','הצעות קיזוז','קישורי תשלום','מצב סנכרון'];
+const LD_W2_MS = 600;
+let LD_TOK = 0, LD_BAD1 = [], LD2_WAIT = false;
+/* מצב הסנכרון — מגיע מ-ord.sync_status(), תמצית ללא תוכן היומן. 7.128.2 — נקרא מגל 2; null = השליפה נכשלה ⇒ בלי כיתוב ("טוען נתונים…" לא נשאר). */
+function syncStatusPut(rows){
+  SYNC_STATUS = rows || [];
+  const invRow = SYNC_STATUS.find(r=>r.fn==='inventory-sync');
+  SKU_SYNC_ROW = (invRow && invRow.last_ok_at) ? { ran_at: invRow.last_ok_at, details:{ items_synced: invRow.last_ok_items } } : null;
+  const priRow = SYNC_STATUS.find(r=>r.fn==='priority-sync');
+  $('#lastSync').textContent = (priRow && priRow.last_ok_at) ? 'סנכרון אחרון: ' + new Date(priRow.last_ok_at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+  /* סרגל המק"טים צויר בגל 1, לפני שהשורה הזו הגיעה; ld2Paint עלול לדחות אותו — מעדכנים את הכיתוב עצמו */
+  const el = document.getElementById('skuLastSync'); if(el) el.outerHTML = skuLastSyncHtml();
+}
+async function loadWave2(tok){
+  if(tok !== LD_TOK) return;
+  const LD_ = ldPerm();
+  /* 7.128.3 — עד כאן נטענו רק כתוצאה מציור מסכי התהליכים והלקוחות הנסתרים. כרטיסים שנפתחים מהלובי/חיפוש/פעמון קוראים אותם
+     (התגית "אין הזמנה בפריוריטי", "סוג לקוח" בליד שהומר), ולכן כאן — לפני ה-await, שלא ייפלו עם כשל של גל 2. */
+  if(LD_.deals){ dlPendLoad(); dlChkLoad(); }
+  if(LD_.leads || LD_.custs || LD_.deals) cplEnsure();
+  let _q2;
+  try{
+    _q2 = await Promise.all([
+      ldIf(LD_.conts, ()=>sb.schema('core').from('contacts').select('id,full_name,phone,office_phone,email,role,customer_id,priority_id').order('full_name',{ascending:true}).limit(10000)),
+      ldIf(LD_.pays, ()=>sb.schema('crm').from('payments').select('id,customer_id,deal_id,status,due_date,total_amount,paid_amount,notes').order('due_date',{ascending:false}).limit(10000)),
+      ldIf(LD_.skus, ()=>sb.schema('ord').from('inv_items').select(SKU_LIST_COLS).order('partname',{ascending:true}).limit(10000)),
+      ldIf(LD_.pays, ()=>sb.schema('ord').from('pay_offsets_v').select('*').limit(5000)),
+      sb.schema('ord').from('pay_offset_suggest_v').select('*').limit(5000),
+      ldIf(LD_.deals, ()=>CRM_Q.payl()),
+      /* 7.128.2 — תמצית מצב הסנכרון (זמינה לכל אנשי הצוות). הייתה האיטית ביותר בגל 1, והלובי חיכה לה רק בשביל הכיתוב בראש המסך. */
+      sb.schema('ord').rpc('sync_status')
+    ]);
+  }catch(e){ console.error('טעינת גל 2 נכשלה', e); if(tok === LD_TOK){ LD2_WAIT = false; loadErrBanner(LD_BAD1.concat(LOAD_NAMES2)); syncStatusPut(null); } return; }
+  if(tok !== LD_TOK) return;
+  const [k,p,sk,po,ps,payl,sl] = _q2;
+  const _bad2 = _q2.map((r,i)=>(r&&r.error)?{n:LOAD_NAMES2[i],e:r.error}:null).filter(Boolean);
+  _bad2.forEach(b=>console.error('טעינת נתונים נכשלה —', b.n, b.e));
+  const _all = LD_BAD1.concat(_bad2.map(b=>b.n));
+  loadErrBanner(_all.length ? _all : null);
+  CONTS = (k && k.data) || []; PAYS = (p && p.data) || []; SKUS = (sk && sk.data) || [];
+  SKU_FULL.clear(); _skuHay.clear();   /* 🔴 7.128.2 — צמוד להשמה: השורות החדשות בלי השדות הכבדים. renderSkuTools (שמאפס גם הוא) נדחה כשכרטיס פתוח */
+  POFF = (po && po.data) || []; POFF_SUG = (ps && ps.data) || []; PAYL = (payl && payl.data) || [];
+  syncStatusPut(sl && sl.data);
+  LD2_WAIT = false;
+  /* רק המסכים שקוראים את נתוני גל 2. הרשימות — מיד; סרגלים ומסכים עם שדות — לא בזמן הקלדה ולא מתחת לכרטיס פתוח (ld2Paint). */
+  rvPaint('contacts', RV_FULL.contacts); rvPaint('skus', ()=>renderSkus()); try{ dlOrdSecSync(); }catch(_e){}
+  try{ if(CUR_TAB==='paylinks') renderPayLinks(); }catch(_e){}
+  ld2Paint(tok, 0);
+}
+/* F12 — renderSkuTools בונה מחדש את שדה החיפוש, renderPays את לוח התשלומים, ושלושת מסכי ה-CRM את הטבלאות: בזמן הקלדה או
+   כרטיס פתוח — ניסיון חוזר (עד 4, כל 2.5ש׳); אחר כך מוותרים, והציור הטבעי הבא משלים. */
+function ld2Paint(tok, n){
+  if(tok !== LD_TOK) return;
+  /* 7.128.3 — הנסתרים נרשמים מיד (אין מה לדחות שם); הדחייה בזמן הקלדה/כרטיס פתוח — רק לגלוי, וגם אם ויתרנו הוא נשאר רשום. */
+  const W2 = ['skus','pays','leads','customers','deals']; W2.forEach(t=>RV_DIRTY.add(t));
+  if(!W2.some(rvShown)) return;
+  const ae = document.activeElement;
+  const typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.offsetParent !== null);
+  if(typing || crmAutoHeld()){ if(n < 4) setTimeout(()=>{ ld2Paint(tok, n + 1); }, 2500); return; }
+  W2.forEach(rvFlushShown);
+}
+function rvFlushShown(t){ if(rvShown(t)) rvFlush(t); }
 async function loadLeads(){
   let _q;
   try{ if(!$('#lastSync').textContent) $('#lastSync').textContent = 'טוען נתונים…'; }catch(_){}
   oldBoot(true);   /* טעינה טרייה של נתוני ההזמנות בכל רענון */
+  LD2_WAIT = true;   /* 7.128.0 — עד שגל 2 חוזר, מסכי אנשי הקשר והמק"טים מציגים "טוען" ולא "אין" */
+  const _tok = ++LD_TOK;   /* 7.128.1 — כבר כאן: גל 2 של טעינה קודמת מבוטל ואינו נוגע בפס השגיאה של זו */
+  const LD_ = ldPerm();
   try{
   _q = await Promise.all([
-    CRM_Q.leads(),
-    CRM_Q.custs(),
-    CRM_Q.tasks(),
-    CRM_Q.deals(),
-    CRM_Q.meets(),
-    sb.schema('core').from('contacts').select('id,full_name,phone,office_phone,email,role,customer_id,priority_id').order('full_name',{ascending:true}).limit(10000),
-    sb.schema('crm').from('payments').select('id,customer_id,deal_id,status,due_date,total_amount,paid_amount,notes').order('due_date',{ascending:false}).limit(10000),
+    ldIf(LD_.leads, ()=>CRM_Q.leads()),
+    ldIf(LD_.custs, ()=>CRM_Q.custs()),
+    ldIf(LD_.tasks, ()=>CRM_Q.tasks()),
+    ldIf(LD_.deals, ()=>CRM_Q.deals()),
+    ldIf(LD_.meets, ()=>CRM_Q.meets()),
     oldPart('orders'),          /* סכימת ord בפלטפורמה — מקור האמת */
     oldPart('service_calls'),   /* סכימת ord בפלטפורמה — מקור האמת */
     sb.schema('ord').from('teams').select('id,name,color,active,sort_order').order('sort_order',{ascending:true}),
-    sb.schema('ord').from('inv_items').select(SKU_LIST_COLS).order('partname',{ascending:true}).limit(10000),
     CRM_Q.prots(),
     sb.schema('ord').from('settings').select('key,value').order('key',{ascending:true}),
-    /* ספריית בעלי הלידים — RPC ולא טבלה, כי RLS על core.profiles מחזיר
-       למשתמש רגיל את הפרופיל שלו בלבד (ראו lownApply). שגיאה כאן אינה
-       מפילה את הטעינה: הבורד ייפול חזרה לראשי תיבות ריקים. */
-    sb.schema('crm').rpc('lead_owner_dir'),
-    CRM_Q.lown(),
-    /* תמצית מצב הסנכרון — זמינה לכל אנשי הצוות. היומן המלא נשאר
-       לאדמיניסטרטור בלבד (הגדרות ← יומן סנכרון). */
-    sb.schema('ord').rpc('sync_status'),
+    /* ספריית בעלי הלידים — RPC ולא טבלה (ראו lownApply). שער crm.leads — כמו בשרת. */
+    ldIf(LD_.leads, ()=>sb.schema('crm').rpc('lead_owner_dir')),
+    ldIf(LD_.leads, ()=>CRM_Q.lown()),
     sb.schema('ord').from('order_finance_v').select('*').order('order_date',{ascending:false}).limit(10000),
     sb.schema('ord').from('payment_terms').select('*').order('sort_order',{ascending:true}),   /* 7.46.0 — גם לא-פעילות: השם בטבלה; הבוררים — ptActive */
-    sb.schema('ord').from('order_open_items_v').select('*').limit(10000),
+    ldIf(LD_.ord, ()=>sb.schema('ord').from('order_open_items_v').select('*').limit(10000)),
     sb.schema('ord').from('order_finance_meta').select('order_number,pay_code,pay_method,pay_installments,fin_close,fin_close_by,fin_close_at,fin_close_note,fin_credit_amt').limit(10000),
-    sb.schema('ord').from('pending_returns_v').select('*').limit(5000),
-    /* קיזוזים מאושרים והצעות קיזוז — ריקים למי שאין לו acc.pays */
-    sb.schema('ord').from('pay_offsets_v').select('*').limit(5000),
-    sb.schema('ord').from('pay_offset_suggest_v').select('*').limit(5000),
-    /* לוח הפעימות המלא — 27 שורות בסך הכול. נדרש כדי שאריחי הגבייה יסכמו
-       את **הפעימה שבחלון** ולא את יתרת ההזמנה כולה. נוסף **בסוף** המערך
-       בלבד, לפי הכלל שנולד מהסטת המפרק ב-6.98. */
+    ldIf(LD_.ord, ()=>sb.schema('ord').from('pending_returns_v').select('*').limit(5000)),
+    /* לוח הפעימות המלא — נדרש כדי שאריחי הגבייה יסכמו את **הפעימה שבחלון**. */
     sb.schema('ord').from('order_beats_v').select('order_number,seq,amount,covered,is_paid,due_show,due_is_est,due_src').limit(10000),
-    /* בעלות על עסקאות (6.163.0). **בסוף המערך בלבד**, לפי אותו כלל
-       שנולד מהסטת המפרק ב-6.98 — תוספת באמצע מזיזה בשקט כל גלובל
-       שאחריה. ⚠️ ריק למי שאין לו crm.deals (RLS), וזה תקין. */
-    sb.schema('crm').from('deal_owners').select('deal_id,profile_id,is_primary').limit(10000),
-    /* בעלות על משימות ופגישות (6.185.0). **בסוף המערך**, אותו כלל. */
-    sb.schema('crm').from('task_owners').select('task_id,profile_id,is_primary').limit(20000),
-    sb.schema('crm').from('meeting_owners').select('meeting_id,profile_id,is_primary').limit(10000),
-    /* 7.25.0 — קישורי תשלום. **בסוף המערך**, אותו כלל. ריק למי שאין לו crm.deals (RLS). */
-    CRM_Q.payl()
+    ldIf(LD_.deals, ()=>CRM_Q.down()),
+    /* 7.128.0 — בעלי המשימות הפתוחות בלבד (צמודים ל-CRM_Q.tasks) */
+    ldIf(LD_.tasks, ()=>CRM_Q.townOpen()),
+    ldIf(LD_.meets, ()=>CRM_Q.mown())
   ]);
-  }catch(e){ console.error('טעינת הנתונים נכשלה לגמרי', e); loadErrBanner(['החיבור לשרת']); try{ $('#lastSync').textContent=''; renderAllViews(); }catch(_){} return; }
-  const [l,c,t,d,m,k,p,o,sc,tm,sk,pr,st,lod,lown,sl,fin,pt,oi,fm,rp,po,ps,bts,down,town,mown,payl] = _q;
+  }catch(e){ ld1Fail(_tok); console.error('טעינת הנתונים נכשלה לגמרי', e); loadErrBanner(['החיבור לשרת']); try{ $('#lastSync').textContent=''; renderAllViews(); }catch(_){} return; }
+  const [l,c,t,d,m,o,sc,tm,pr,st,lod,lown,fin,pt,oi,fm,rp,bts,down,town,mown] = _q;
   /* תיקון ממצא 11 — שאילתה שנכשלה כבר לא מתחזה ל"אין נתונים" */
   const _bad = _q.map((r,i)=>(r&&r.error)?{n:LOAD_NAMES[i],e:r.error}:null).filter(Boolean);
   if(_bad.length){ _bad.forEach(b=>console.error('טעינת נתונים נכשלה —', b.n, b.e)); loadErrBanner(_bad.map(b=>b.n)); }
   else loadErrBanner(null);
+  LD_BAD1 = _bad.map(b=>b.n);   /* 7.128.0 — גל 2 מצרף את שלו לאותו פס */
   try{ lownApply((lod||{}).data); }catch(_e){ console.error('lead_owner_dir',_e); }
-  PAYL = (payl||{}).data || [];   /* 7.25.0 */
   try{ lownOfApply((lown||{}).data); }catch(_e){ console.error('lead_owners',_e); }
   try{ reIndexDealOwners((down||{}).data); }catch(_e){ console.error('deal_owners',_e); }
-  try{ reIndexTaskOwners((town||{}).data); }catch(_e){ console.error('task_owners',_e); }
+  try{ if(!(town||{}).error) townPut((town||{}).data); }catch(_e){ console.error('task_owners',_e); }
   try{ reIndexMeetOwners((mown||{}).data); }catch(_e){ console.error('meeting_owners',_e); }
-  LEADS = l.data||[]; CUSTS = c.data||[]; TASKS = t.data||[]; DEALS = d.data||[]; MEETS = m.data||[]; CONTS = k.data||[]; PAYS = p.data||[];
-  ORDS = o.data||[]; SCALLS = sc.data||[]; OTEAMS = tm.data||[]; SKUS = sk.data||[]; PROTS = pr.data||[]; OSET = st.data||[];
+  LEADS = l.data||[]; leadsWmSet(LEADS, true); CUSTS = c.data||[]; DEALS = d.data||[]; MEETS = m.data||[];
+  if(!t.error) tasksPut(t.data||[]);   /* 7.128.1 (F9) — שאילתה שנכשלה אינה מרוקנת את הרשימה (ואינה מושכת 200 "נעלמות") */
+  ORDS = o.data||[]; SCALLS = sc.data||[]; OTEAMS = tm.data||[]; PROTS = pr.data||[]; OSET = st.data||[];
   /* 6.229.0 — view_as_allow הגיע עכשיו: חשיפת כפתורי ההתחקות במסך המשתמשים אם הוא כבר מצויר */
   if(ME && ME.role==='admin'){ try{ vasUsersSync(); }catch(_e){} }
   /* 6.81.0 — אתרי הלקוח נטענים **מחוץ** למערך _q במכוון: הוא מפורק לפי
@@ -27392,20 +27703,15 @@ async function loadLeads(){
   /* מפת הביקורים המשותפים — ללוח (איחוד כרטיסי צפי) ולמסך התשלומים
      (סימון גבייה משותפת). היא נטענת אחרי הנתונים, ולכן שני המסכים
      מצוירים שוב כשהיא מגיעה. */
-  loadVisGrp().then(()=>{ try{ if($('#cal-wrap')) renderCal(); }catch(_e){}
-                          try{ renderPays(); }catch(_e){} });
-  /* מצב הסנכרון — מגיע מ-ord.sync_status(), תמצית ללא תוכן היומן */
-  SYNC_STATUS = (sl && sl.data) || [];
+  loadVisGrp().then(()=>{ try{ if(rvShown('logi') && $('#cal-wrap')) renderCal(); }catch(_e){}   /* 7.128.3 — נסתר: gotoTab מצייר בכניסה */
+                          rvPaint('pays', RV_FULL.pays); });
   FIN = (fin && fin.data) || []; PTERMS = (pt && pt.data) || [];
   loadFinHealth();
   OPENIT = (oi && oi.data) || []; FINMETA = (fm && fm.data) || []; RETPEND = (rp && rp.data) || [];
   beatsIndex((bts && bts.data) || []); reIndexAux();
-  POFF = (po && po.data) || []; POFF_SUG = (ps && ps.data) || [];
-  const invRow = SYNC_STATUS.find(r=>r.fn==='inventory-sync');
-  SKU_SYNC_ROW = (invRow && invRow.last_ok_at) ? { ran_at: invRow.last_ok_at, details:{ items_synced: invRow.last_ok_items } } : null;
-  const priRow = SYNC_STATUS.find(r=>r.fn==='priority-sync');
-  $('#lastSync').textContent = (priRow && priRow.last_ok_at) ? 'סנכרון אחרון: ' + new Date(priRow.last_ok_at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
-  renderAllViews();
+  /* 7.128.0 — גל 2 אחרי שהלובי צויר. ⚠️ token: טעינה חדשה (פעולה שקוראת ל-loadLeads) מבטלת את הגל הישן.
+     7.128.1 (F3) — ב-finally: חריגה באחד המסכים לא משאירה את גל 2 בלי תזמון (ו"טוען…" לנצח). */
+  try{ renderAllViews(); } finally { setTimeout(()=>{ loadWave2(_tok); }, LD_W2_MS); }
 }
 /* ═══ רענון אוטומטי למסכי ה-CRM והלוגיסטיקה (6.151.0) ══════════════
    רומן: "כן כמו בתשלומים. בכל המסכים של CRM גם במסך הזמנות של
@@ -30287,24 +30593,24 @@ function crmAutoHeld(){
 const CRM_AUTO_REG = [
   { k:'leads', tab:'tab-leads', host:'lb-chips',
     get:()=>Promise.all([CRM_Q.leads(), CRM_Q.lown(), CRM_Q.tasks()]),
-    put:(r)=>{ LEADS=r[0].data||[]; lownOfApply((r[1]||{}).data); TASKS=r[2].data||[]; },
+    put:(r)=>{ LEADS=r[0].data||[]; leadsWmSet(LEADS, true); lownOfApply((r[1]||{}).data); tasksPut(r[2].data||[]); },
     draw:()=>renderLeads() },
   { k:'tasks', tab:'tab-tasks', host:'tk-chips',
-    get:()=>Promise.all([CRM_Q.tasks(), CRM_Q.leads(), CRM_Q.town()]),
-    put:(r)=>{ TASKS=r[0].data||[]; LEADS=r[1].data||[]; reIndexTaskOwners((r[2]||{}).data); },
+    get:()=>Promise.all([CRM_Q.tasks(), CRM_Q.leadsD(), CRM_Q.townOpen()]),   /* 7.128.0 — לידים ששונו בלבד */
+    put:(r)=>{ townPut((r[2]||{}).data); tasksPut(r[0].data||[]); leadsMerge(r[1].data); },
     draw:()=>renderTasks() },
   { k:'deals', tab:'tab-deals', host:'deal-chips',
     every: 30000,   /* 7.11.0 — וובהוק מפריוריטי פותח תהליך תוך שניות; שתי דקות היו נראות כ"לא נפתח" */
-    get:()=>Promise.all([CRM_Q.deals(), CRM_Q.leads(), CRM_Q.down()]),
-    put:(r)=>{ DEALS=r[0].data||[]; LEADS=r[1].data||[]; reIndexDealOwners((r[2]||{}).data); },
+    get:()=>Promise.all([CRM_Q.deals(), CRM_Q.leadsD(), CRM_Q.down()]),   /* 7.128.0 — היה כל הלידים (4MB) כל 30 שניות */
+    put:(r)=>{ DEALS=r[0].data||[]; leadsMerge(r[1].data); reIndexDealOwners((r[2]||{}).data); },
     draw:()=>renderDeals() },
   { k:'custs', tab:'tab-customers', host:'cu-chips',
-    get:()=>Promise.all([CRM_Q.custs(), CRM_Q.leads()]),
-    put:(r)=>{ CUSTS=r[0].data||[]; LEADS=r[1].data||[]; },
+    get:()=>Promise.all([CRM_Q.custs(), CRM_Q.leadsD()]),
+    put:(r)=>{ CUSTS=r[0].data||[]; leadsMerge(r[1].data); },
     draw:()=>renderCustomers() },
   { k:'meets', tab:'tab-meets', host:'meet-chips',
-    get:()=>Promise.all([CRM_Q.meets(), CRM_Q.leads(), CRM_Q.mown()]),
-    put:(r)=>{ MEETS=r[0].data||[]; LEADS=r[1].data||[]; reIndexMeetOwners((r[2]||{}).data); },
+    get:()=>Promise.all([CRM_Q.meets(), CRM_Q.leadsD(), CRM_Q.mown()]),
+    put:(r)=>{ MEETS=r[0].data||[]; leadsMerge(r[1].data); reIndexMeetOwners((r[2]||{}).data); },
     draw:()=>renderMeets() },
   /* ⚠️ הלוגיסטיקה עוברת בגשר ולא ב-supabase: oldBoot(true) מרענן את
      המטמון המשותף, ואז שני החלקים נקראים ממנו. */
@@ -30330,9 +30636,17 @@ const CRM_AUTO_REG = [
      הלוגיסטיקה שמרענן — כלומר הוא עבד כל היום על צילום של 07:00 (שעה שהוזזה, קריאה שבוטלה, ביקור שנוסף).
      אחרון ברשימה בכוונה: find מחזיר את הראשון שהטאב שלו גלוי. השיבוץ (team_days) והתמונות נטענים ב-draw. */
   { k:'myday', tab:'tab-today', host:'md-fresh', on:()=>window.canView('dash.myday'),
-    get:()=>oldBoot(true).then(()=>Promise.all([oldPart('orders'), oldPart('service_calls'),
-          sb.schema('ord').from('order_open_items_v').select('*').limit(10000), CRM_Q.prots()])),
-    put:(r)=>{ ORDS=r[0].data||[]; SCALLS=r[1].data||[]; OPENIT=r[2].data||[]; reIndexAux(); PROTS=r[3].data||[]; },
+    /* 7.128.0 smartload — "נותר לספק" והמסמכים רק להזמנות/קריאות שבחלון "היום שלי" (mdScope), במקום כל המערכת כל 2 דק׳.
+       OPENIT דרך openRefresh — נקודת הריענון היחידה שלו (מלכודת ה-view, CLAUDE.md פרק 5); המסמכים ממוזגים ולא מוחלפים. */
+    get:()=>oldBoot(true).then(()=>Promise.all([oldPart('orders'), oldPart('service_calls')])).then(async r=>{
+          if(r.some(x=>!x || x.error)) return r;
+          const s = mdScope(r[0].data, r[1].data);
+          const [pq, cq, _or] = await Promise.all([   /* _or — openRefresh, כותב ל-OPENIT בעצמו */
+            inChunks(()=>sb.schema('ord').from('protocols_v').select(PROTS_COLS), 'order_id', s.oids),   /* 7.128.1 (F4) — מנות של 80 */
+            inChunks(()=>sb.schema('ord').from('protocols_v').select(PROTS_COLS), 'call_id', s.cids),
+            s.ons.length ? openRefresh(s.ons) : null ]);
+          return [r[0], r[1], pq, cq]; }),
+    put:(r)=>{ ORDS=r[0].data||[]; SCALLS=r[1].data||[]; mdProtsMerge(r[2].data); mdProtsMerge(r[3].data); },
     draw:async ()=>{ if(window.canView('docs.media')) await loadDocFiles(true); _mdAt = 0; renderMyDay(); } }
 ];
 
@@ -30399,10 +30713,40 @@ function crmAutoArm(){
 /* ציור כל המסכים מחדש — משמש גם במעבר בין תצוגת טבלה לכרטיסים (תיקון ממצא 24) */
 function renderAllViews(){
   crmAutoArm();
-  /* 6.208.0 — H6: שני המסכים שעברו לכרטיסים במובייל נצבעים מחדש בחציית 760 */
-  try{ siPaint(); }catch(_e){} try{ spiPaint(); }catch(_e){}
-  renderStats(); renderToday(); renderLeads(); renderCustomers(); renderTasks(); renderDeals(); renderMeets(); renderConts(); renderPays(); dlOrdSecSync(); renderSkuTools(); renderSkus(); renderLogi(); renderDocs(); renderInvIfLoaded(); renderPrcIfLoaded(); renderDash();
+  /* 7.128.3 — ברירות המחדל תמיד, גם כשהמסך נסתר: אריח בלובי קובע תצוגה/סינון **לפני** gotoTab, ו-init מאוחר היה דורס אותו. */
+  lbInitDef(); cuInitDef(); tkInitDef(); dlInitDef(); meetInitDef(); logiInit();
+  Object.keys(RV_FULL).forEach(t=>rvPaint(t, RV_FULL[t]));
+  dlOrdSecSync();   /* כרטיס העסקה הפתוח — לא מסך */
+  /* gotoTab מצייר את אלה בכל כניסה, ולכן נסתר = אין מה לרשום. 6.208.0 — H6: ספקים וקליטת חשבוניות עברו לכרטיסים במובייל. */
+  if(rvShown('sup'))  siPaint();
+  if(rvShown('sinv')) spiPaint();
+  if(rvShown('logi')) renderLogi();
+  if(rvShown('inv'))  renderInvIfLoaded();
+  if(rvShown('prc'))  renderPrcIfLoaded();
 }
+/* ═══ 7.128.3 — מצויר רק המסך הגלוי ═══
+   נסתר שהנתונים שלו השתנו נרשם ב-RV_DIRTY, ו-gotoTab מצייר אותו ברגע הכניסה (rvFlush). הציור תמיד מלא (RV_FULL), גם כשמה שנדחה
+   היה חלקי. ⚠️ מסך חדש שמצויר ב-loadLeads נכנס ל-RV_FULL; פונקציית ברירת מחדל חדשה — גם לשורת ה-init ב-renderAllViews. */
+const RV_FULL = {
+  today:     ()=>{ renderStats(); renderToday(); renderDash(); },
+  leads:     ()=>renderLeads(),
+  customers: ()=>renderCustomers(),
+  tasks:     ()=>renderTasks(),
+  deals:     ()=>renderDeals(),
+  meets:     ()=>renderMeets(),
+  contacts:  ()=>renderConts(),
+  pays:      ()=>renderPays(),
+  skus:      ()=>{ renderSkuTools(); renderSkus(); },
+  docs:      ()=>renderDocs()
+};
+const RV_DIRTY = new Set();
+const rvShown = t => { const s = document.getElementById('tab-' + t); return !!s && !s.classList.contains('hidden'); };
+/* חריגה במסך אחד אינה עוצרת את השאר ואינה חוסמת כניסה למסך; מסך שנכשל נשאר רשום ומצויר שוב בכניסה הבאה. */
+function rvPaint(t, fn){
+  if(!rvShown(t)){ RV_DIRTY.add(t); return; }
+  try{ fn(); if(fn === RV_FULL[t]) RV_DIRTY.delete(t); }catch(e){ RV_DIRTY.add(t); console.error('ציור המסך נכשל — ' + t, e); }
+}
+function rvFlush(t){ if(RV_DIRTY.has(t) && RV_FULL[t]) rvPaint(t, RV_FULL[t]); }
 /* עימוד — כפתור "הצג עוד" בכל מסכי הרשימות (הערת רומן 28/07) */
 const PGSTEP=300; const PGL={};
 function pgLim(k){ return PGL[k]||PGSTEP; }
@@ -30847,9 +31191,15 @@ const UPD_KIND_LBL = { lead:'ליד', deal:'עסקה', customer:'לקוח', task
 /* 🔴 6.154.0 — בורר סוגים ולא openLead קשיח. ל-meeting ול-payment
    **אין פותח כרטיס**, ולכן הם נשארים תגית לא-לחיצה במקום קישור מת. */
 const UPD_GO = { lead:'openLead', deal:'openDeal', customer:'openCust', task:'openTask' };
-window.lbuGo = (type, id)=>{
+window.lbuGo = async (type, id)=>{
   const fn = UPD_GO[type]; if(!fn || !id) return;
   const f = window[fn]; if(typeof f !== 'function') return;
+  /* 7.128.4 — עדכון על משימה סגורה: היא אינה ב-TASKS, והפותח היה יוצא בשקט. נמשכת קודם, כמו בחיפוש ובפעמון. */
+  if(window.recPullCan(type) && !recHas(type, id)){
+    const from = CARD_CUR, st = await recPull(type, id);
+    if(CARD_CUR !== from) return;   /* הכרטיס נסגר או הוחלף בזמן השליפה */
+    if(st === 'none' || st === 'err'){ toast(window.recPullMsg(st), 'warn'); return; }
+  }
   goCard(()=>f(id));
 };
 function chainOf(type, id){
@@ -31073,6 +31423,9 @@ function tkOpen(){ return (TASKS||[]).filter(t=>t.status!=='הושלם'); }
    ⚠️ הנפילה אחורה ל-owner_id יושבת בתוך ownOwnersOf ואינה משוכפלת כאן. */
 const tkMine = t => ownOwnersOf('task', t).map(String).includes(String((typeof ME!=='undefined' && ME && ME.id) || ''));
 function tkViewList(){
+  /* 7.128.0 — הסגורות לפי דרישה. ⚠️ CUR_TAB: renderAllViews מצייר גם מסך מוסתר — בלי השער, מי שהשאיר את "הושלמו" פתוח
+     היה מושך את כל הסגורות בכל טעינה (נתפס ב-smartloadtest, טכנאי) */
+  if((TK_VIEW==='main' || TK_VIEW==='done') && TK_PART && CUR_TAB==='tasks') tkDoneEnsure();
   if(TK_VIEW==='main') return (TASKS||[]).slice();   /* 7.2.0 — "ראשי": פתוחות וסגורות, כל הבעלים */
   if(TK_VIEW==='done') return (TASKS||[]).filter(t=>t.status==='הושלם');
   const o = tkOpen();
@@ -31085,8 +31438,8 @@ function tkChips(){
   el.innerHTML =
     `<button class="chip ${TK_VIEW==='mine'?'active':''}" onclick="tkSetView('mine')">שלי ${mine}</button>`+
     `<button class="chip ${TK_VIEW==='open'?'active':''}" onclick="tkSetView('open')">כל הפתוחות ${o.length}</button>`+
-    `<button class="chip ${TK_VIEW==='done'?'active':''}" onclick="tkSetView('done')">הושלמו ${done}</button>`+
-    `<button class="chip ${TK_VIEW==='main'?'active':''}" onclick="tkGoMain()">ראשי ${(TASKS||[]).length}</button>`+
+    `<button class="chip ${TK_VIEW==='done'?'active':''}" onclick="tkSetView('done')">הושלמו${TK_PART?'':' '+done}</button>`+
+    `<button class="chip ${TK_VIEW==='main'?'active':''}" onclick="tkGoMain()">ראשי${TK_PART?'':' '+(TASKS||[]).length}</button>`+
     (window.canEdit('crm.tasks')?`<button class="chip chip-mode ${TK_BULK?'active':''}" onclick="tkBulkToggle()">${TK_BULK?'✕ סיום בחירה':'☑︎ בחירה מרובה'}</button>`:'');
 }
 /* ---- הישות המקושרת ---- */
@@ -31356,7 +31709,8 @@ window.tkDefClear = ()=>{ try{ localStorage.removeItem(TK_DEF_KEY); }catch(_e){}
    cat.value היא no-op שקטה: הערך אינו קיים כאופציה, ה-select נשאר ריק,
    ואין שגיאה. בפרודקשן שלושתם מאוכלסים (2,390 · 46 · 691) ולכן הפגם
    היה בלתי נראה — עד למסד ריק או לסיווג שנעלם מכל השורות. */
-function tkCats(){ return [...new Set(['ליד','לקוח','תהליך מכירה'].concat((TASKS||[]).map(t=>t.category).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'he')); }
+/* 7.128.1 (F11) — כשהסגורות לא נטענו (TK_PART) הרשימה נגזרת מהפתוחות בלבד; הקטגוריה שבסינון נשארת באפשרויות ואינה נופלת ב-tkInitDef. */
+function tkCats(){ return [...new Set(['ליד','לקוח','תהליך מכירה'].concat(Object.keys(TASK_CAT_COLORS)).concat((TASKS||[]).map(t=>t.category).filter(Boolean)).concat((TK_PART && TK_F && TK_F.cat) ? [TK_F.cat] : []))].sort((a,b)=>a.localeCompare(b,'he')); }
 /* מוחל פעם אחת. הסדר: **localStorage אישי → הגדרה מרכזית → 'mine'**,
    בדיוק כמו lbInitDef. ⚠️ ערך שנשמר ואינו קיים עוד יורד — אחרת הוא
    מסנן החוצה כל שורה בלי שאף תיבה תיראה מסומנת (הלקח מ-logiInit). */
@@ -31369,7 +31723,7 @@ function tkInitDef(){
     if(!Array.isArray(TK_F.status)) TK_F.status = TK_F.status ? [TK_F.status] : [];
     TK_F.status = TK_F.status.filter(s=>TASK_STATUSES.includes(s));
     if(TK_F.owner && TK_F.owner!=='__none__' && !LOWN_BY[TK_F.owner]) TK_F.owner='';
-    if(TK_F.cat && !tkCats().includes(TK_F.cat)) TK_F.cat='';
+    if(TK_F.cat && !TK_PART && !tkCats().includes(TK_F.cat)) TK_F.cat='';
     lfDatesLoad(TK_F, 'task');
     if(!['','lead','deal','customer','__none__'].includes(TK_F.kind)) TK_F.kind='';
   }
@@ -31589,7 +31943,7 @@ window.openTask = (id)=>{
     </div>
     <div class="err" id="tk-err"></div>
     <div id="tk-pn-hist" class="hidden">
-    <section class="ob-card"><h2 class="sec">היסטוריה על אותה פנייה (${hsSib.length+hsMts.length})</h2>
+    <section class="ob-card" id="tk-hist-tm" data-task="${esc(id)}"><h2 class="sec">היסטוריה על אותה פנייה (${hsSib.length+hsMts.length})</h2>
       ${lbHistBlock(hsSib, hsMts)}
     </section>
     </div>
@@ -31599,6 +31953,7 @@ window.openTask = (id)=>{
   try{ window.markEmpty('tkModal'); }catch(_e){}
   if(!editable) document.querySelectorAll('#tkSheet input,#tkSheet select,#tkSheet textarea').forEach(el=>el.disabled=true);
   ctabArm('tk', id, 'task');
+  if(t.linked_type && t.linked_id) tkKinFill([[t.linked_type, t.linked_id]], ()=>tkTkHistRedraw(id));   /* 7.128.1 (F2) */
 };
 window.saveTask = async (id)=>{
   const t = (TASKS||[]).find(x=>x.id===id); if(!t) return;
@@ -31679,11 +32034,9 @@ function cardSaved(kind, id, titleHtml){
 window.cardSaved = cardSaved;
 
 function crmRepaint(){
-  ['renderLeads','renderTasks','renderDeals','renderCustomers',
-   'renderMeets','renderToday','renderStats'].forEach(function(fn){
-    try { if(typeof window[fn] === 'function') window[fn](); }
-    catch(e){ console.error('crmRepaint:'+fn, e); }
-  });
+  /* 7.128.3 — הגלוי מצויר, הנסתרים נרשמים ומצוירים בכניסה */
+  ['leads','tasks','deals','customers','meets'].forEach(function(t){ rvPaint(t, RV_FULL[t]); });
+  rvPaint('today', function(){ renderToday(); renderStats(); });
 }
 function renderTasks(){
   /* ⚠️ tkInitDef **לפני** הצ'יפים: הוא עשוי לשנות את TK_VIEW, ובסדר
@@ -31700,15 +32053,16 @@ function renderTasks(){
        ⚠️ ולכן מי שיחפש משימה שהושלמה יצטרך לשנות סינון. */
     const list=base;
     /* 6.198.0 — החיפוש שומר על הקיבוץ לפי סטטוס (היה tkFlat: כותרות הקבוצות נעלמו בהקלדה). */
-    paintKeep('#tasks-list', wideScreen() ? tkTable(list) : capped(list, taskRow, crmEmptyMsg('משימות')));
+    paintKeep('#tasks-list', tkDoneNote() + ((tkDoneNote() && !list.length) ? '' : (wideScreen() ? tkTable(list) : capped(list, taskRow, crmEmptyMsg('משימות')))));
     return;
   }
   const list = base;
   /* 🔴 6.148.0 — רומן: "אני לא רוצה את הסיווגים ... תסיר את כולם."
      טבלה שטוחה. ⚠️ tkBucket עצמו **נשאר**: בורד העסקאות צובע לפיו את
      שורותיו (TK_PAINT), וסימון האיחור בשורה מגיע מ-lbDueMark ולא מהדלי. */
-  paintKeep('#tasks-list', wideScreen() ? tkTable(list)
-    : capped(list, taskRow, TK_VIEW==='mine'?'אין לך משימות פתוחות':crmEmptyMsg('משימות')));
+  /* 7.128.1 (F5) — הודעת הטעינה/הכשל מעל הרשימה בשני הרוחבים; רשימה ריקה בזמן טעינה אינה "אין משימות" */
+  paintKeep('#tasks-list', tkDoneNote() + ((tkDoneNote() && !list.length) ? '' : (wideScreen() ? tkTable(list)
+    : capped(list, taskRow, TK_VIEW==='mine'?'אין לך משימות פתוחות':crmEmptyMsg('משימות')))));
 }
 /* 🔴 7.9.2 — רומן: "תבדוק למה כפתור בוצע לא עובד". **הוא עבד** (נמדד: closed_at בשנייה של הצילום) — מה שלא עבד הוא
    המשוב: בלי טוסט, בלי לסגור את הכרטיס ובלי לצייר אותו, ושגיאה הלכה ל-console. הכרטיס נשאר על "חדש" עם "בוצע ✓",
@@ -31863,6 +32217,13 @@ function cplRepaint(){
   try{
     const t = document.getElementById('tab-customers');
     if(t && !t.classList.contains('hidden')) renderCustomers();
+  }catch(e){ console.error('cpl repaint', e); }
+  /* 7.128.3 — גם עמודת "סוג לקוח" בלידים והשדה הנעול בכרטיס הליד: עד כאן המחירונים כבר היו בזיכרון (ציור מסך הלקוחות הנסתר) */
+  try{
+    if(crmAutoHeld()) RV_DIRTY.add('leads'); else rvPaint('leads', RV_FULL.leads);
+    const lk = document.getElementById('lb-ctype-lock'), inp = lk && lk.querySelector('input');
+    const l = inp && (LEADS||[]).find(x=>x.id === lk.getAttribute('data-lead')), k = lbTypeLocked(l);
+    if(k){ inp.value = lbTypeShown(l, k); }
   }catch(e){ console.error('cpl repaint', e); }
   try{
     document.querySelectorAll('[data-cpl-pid]').forEach(el=>{
@@ -32097,9 +32458,7 @@ window.openCust = async (id)=>{
      ⚠️ המפורש והמוצלב נראים שונה: 113 לידים בלבד מחזיקים customer_id,
         והשאר הוצלבו לפי טלפון — הצגתם כזהים מציגה השערה כעובדה. */
   const ld = custLeads(c);
-  const _cuT = (TASKS||[]).filter(t =>
-      (t.linked_type==='customer' && t.linked_id===id) ||
-      (t.linked_type==='lead' && ld.some(l=>l.id===t.linked_id)));
+  const _cuT = cuKinT(id, ld);   /* 7.128.0 — הוצא ל-cuKinT: גם cuTkHistRedraw קורא אותו */
   const _cuM = (MEETS||[]).filter(m => m.linked_type==='customer' && m.linked_id===id);
   const cuTasks = _cuT.filter(tmOpen),  cuMeets = _cuM.filter(m=>!mDone(m));
   const hsTasks = _cuT.filter(tmDone),  hsMeets = _cuM.filter(mDone);
@@ -32184,7 +32543,7 @@ window.openCust = async (id)=>{
     </div>
 
     <div id="cu-pn-hist" class="hidden">
-    <section class="ob-card"><h2 class="sec">היסטוריה (${hsTasks.length+hsMeets.length})</h2>
+    <section class="ob-card" id="cu-hist-tm" data-cust="${esc(id)}"><h2 class="sec">היסטוריה (${hsTasks.length+hsMeets.length})</h2>
       ${lbHistBlock(hsTasks, hsMeets)}
     </section>
     ${ordPast.length?`<section class="ob-card"><h2 class="sec">הזמנות עבר (${ordPast.length})</h2>${ordPast.map(ordRow).join('')}</section>`:''}
@@ -32195,6 +32554,7 @@ window.openCust = async (id)=>{
      ובלעדיו כרטיס לקוח שני היה מציג את העדכונים של הראשון. */
   ctabArm('cu', id, 'customer');
   runCardHooks('cust', id);
+  tkKinFill([['customer', id]].concat(ld.slice(0, 40).map(x=>['lead', x.id])), ()=>cuTkHistRedraw(id, ld));   /* 7.128.0 */
 };
 
 debounceSearch($('#custSearch'), renderCustomers);
@@ -32246,6 +32606,7 @@ function contTable(list){
   return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="rownum">#</th><th>שם</th><th>טלפון</th><th>מייל</th><th>תפקיד</th><th>לקוח</th></tr></thead><tbody>${rows}</tbody></table></div>${pgFoot('cont',list.length,'אנשי קשר')}`;
 }
 function renderConts(){
+  if(LD2_WAIT && !(CONTS||[]).length){ const b = $('#contacts-list'); if(b) b.innerHTML = crmLoading(); return; }   /* 7.128.0 — גל 2 */
   const q=($('#contSearch').value||'').trim().toLowerCase();   /* 7.62.3 — לא תלוי רישיות (רומן, 04/11/2026: "vic" לא מצא את Victor) */
   let list=CONTS;
   if(q) list=CONTS.filter(k=>String(k.full_name||'').toLowerCase().includes(q)||String(k.phone||'').includes(q)||String(k.email||'').toLowerCase().includes(q));
@@ -37108,6 +37469,8 @@ window.openDeal = async (id)=>{
   /* 6.135.0 — תמיד, ולא רק כשיש ליד. 51 עסקאות במסד אין להן לא ליד ולא
      לקוח, ועד כאן הן לא קיבלו יומן עדכונים בכלל — לא קריאה ולא כתיבה. */
   ctabArm('dl', id, 'deal');
+  { const _ld = ctxOf('deal', id).lead;   /* 7.128.0 — הסגורות לפי דרישה; dlTmDraw מצייר את ההיסטוריה */
+    tkKinFill([['deal', id]].concat(_ld ? [['lead', _ld.id]] : []), ()=>{ if(DLIVE_ID === id) dlTmDraw(id); }); }
 };
 /* הרצועה — אותה שפה של הלידים בדיוק: מילוי **מצטבר** עד השלב הנוכחי,
    כולו בצבע השלב הנוכחי (הכרעת רומן 20/08), ו-.on מסמן היכן עומדים.
@@ -38956,7 +39319,7 @@ let MT_RS_ID = null;
 /* 6.251.0 — ביטול ודחייה משנים משימות **בשרת** (סגירה, הזזה, פולואפ). שאילתה אחת ולא loadLeads
    (הלקח מ-6.153.0); כשל רשת אינו מפיל את הפעולה — הרענון האוטומטי ישלים. */
 async function mtTasksRefresh(){
-  try{ const tr = await CRM_Q.tasks(); if(tr && !tr.error && Array.isArray(tr.data)) TASKS = tr.data; }catch(_e){}
+  try{ const tr = await CRM_Q.tasks(); if(tr && !tr.error && Array.isArray(tr.data)) tasksPut(tr.data); }catch(_e){}
 }
 /* 6.251.0 — "לא ביומן" נכון רק לפגישה של **מארגן אחר**. מאז 4.3 (12/10) פגישה ש-sales@ מארגן מתעדכנת
    ומתבטלת ביומן (meeting-invite), כמו ש-meeting_reschedule כבר מחזירה ב-is_outlook. */
@@ -39123,12 +39486,13 @@ window.openMeet = (id)=>{
       <div class="lbu-list" id="mt-updlist">${crmLoading()}</div>
     </div>
     <div id="mt-pn-hist" class="hidden">
-    <section class="ob-card"><h2 class="sec">היסטוריה על אותה פנייה (${hsT.length+hsM.length})</h2>
+    <section class="ob-card" id="mt-hist-tm" data-meet="${esc(id)}"><h2 class="sec">היסטוריה על אותה פנייה (${hsT.length+hsM.length})</h2>
       ${lbHistBlock(hsT, hsM)}
     </section>
     </div>`;
   mountCard('meetModal', ()=>openMeet(id));
   ctabArm('mt', id, 'meeting');
+  if(_lt && _lid) tkKinFill([[_lt, _lid]], ()=>mtTkHistRedraw(id));   /* 7.128.1 (F2) */
 };
 
 function renderStats(){
@@ -40927,7 +41291,7 @@ window.openLead = (id)=>{
       <div title="כשיש שם לקוח / חברה — השם המלא חובה (הוא איש הקשר)"><label>שם לקוח / חברה</label><input id="lb-company" value="${esc(l.company||'')}"></div>
       <div><label>תפקיד</label><input id="lb-position" value="${esc(l.position||'')}"></div>
       <div><label>עיר</label><input id="lb-city" value="${esc(l.city||'')}"></div>
-      ${(k=>k ? `<div id="lb-ctype-lock" title="המחירון נקבע בכרטיס הלקוח בפריוריטי. שינוי שם מתעדכן כאן לבד."><label>סוג לקוח (לפי כרטיס הלקוח)</label>${roIn(lbTypeShown(l,k))}</div>`
+      ${(k=>k ? `<div id="lb-ctype-lock" data-lead="${esc(l.id)}" title="המחירון נקבע בכרטיס הלקוח בפריוריטי. שינוי שם מתעדכן כאן לבד."><label>סוג לקוח (לפי כרטיס הלקוח)</label>${roIn(lbTypeShown(l,k))}</div>`
         : `<div><label>סוג לקוח</label>${selHtml('lb-ctype',LEAD_TYPES,l.customer_type,true,'','leadtype')}</div>`)(lbTypeLocked(l))}
       <div><label>מקור הגעה${srcHelp()}</label>${selHtml('lb-source',LEAD_SOURCES,l.source,true,'','leadsrc')}</div>
       <div><label>לשלוח קטלוג בוואטסאפ?</label>${selHtml('lb-wacat',['כן','לא'],l.send_whatsapp_catalog===true?'כן':(l.send_whatsapp_catalog===false?'לא':null),true)}</div>
@@ -40968,7 +41332,7 @@ window.openLead = (id)=>{
     </div>
     <div class="err" id="lb-err"></div>
     <div id="lb-pn-hist" class="hidden">
-    <section class="ob-card"><h2 class="sec">היסטוריה (${hsTasks.length+hsMeets.length})</h2>
+    <section class="ob-card" id="lb-hist-tm" data-lead="${esc(l.id)}"><h2 class="sec">היסטוריה (${hsTasks.length+hsMeets.length})</h2>
       ${lbHistBlock(hsTasks, hsMeets)}
     </section>
     </div>
@@ -40986,6 +41350,7 @@ window.openLead = (id)=>{
   if(!editable) document.querySelectorAll('#leadSheet input,#leadSheet select,#leadSheet textarea,#leadSheet .lb-pseg,#leadSheet .lb-psub button').forEach(el=>el.disabled=true);
   ctabArm('lb', id, 'lead');
   lbHistLoad(id);
+  tkKinFill([['lead', id]].concat(_lcid ? [['customer', _lcid]] : []), ()=>lbTkHistRedraw(id));   /* 7.128.0 — הסגורות לפי דרישה */
 };
 window.saveLead = async (id)=>{
   const l = LEADS.find(x=>x.id===id); if(!l) return;
@@ -41650,6 +42015,12 @@ async function lbLoadUpdates(id, type, pfx){
   const box = document.getElementById(p+'-updlist'); if(!box) return;
   const _t = type || 'lead';
   const ctx = updCtx(id, _t, p);
+  /* 7.128.1 (F1) — המשימות הסגורות של השרשרת מהשרת, לפני השליפה. כרטיס שהתחלף בינתיים ⇒ הריצה שלו תצייר. */
+  if(!ctx.only){
+    await chainFill(ctx);
+    const pn = document.getElementById(p+'-pn-upd');   /* 7.128.4 — הלשונית עברה לרשומה אחרת ⇒ הריצה שלה תצייר */
+    if(pn && pn.dataset.uid && pn.dataset.uid !== String(id)) return;
+  }
   const ids = ctx.only ? [id] : ctx.chain.ids;
   /* ⚠️ "גם שינויי מערכת" כבוי כברירת מחדל, ומ-23/08/2026 זה קריטי ולא
      קוסמטי: יישור הסטטוסים היומי ממאנדיי מייצר **כ-215 שורות מערכת ביום**
@@ -41670,10 +42041,12 @@ async function lbLoadUpdates(id, type, pfx){
       : ((error && error.message) || 'סיבה לא ידועה'));
     return;
   }
-  if(!data || !data.length){ box.innerHTML='<div class="note">אין עדכונים עדיין.</div>'; return; }
+  /* 7.128.4 — chainFill נכשל: עדכונים שנכתבו על משימות סגורות חסרים. נאמר, ולא "אין עדכונים". */
+  const _miss = (!ctx.only && ctx.miss) ? `<div class="note">חלק מהעדכונים לא נטענו (עדכונים על משימות שהושלמו). <button type="button" class="chip" onclick="updRetry('${jsq(p)}')">נסה שוב</button></div>` : '';
+  if(!data || !data.length){ box.innerHTML = _miss || '<div class="note">אין עדכונים עדיין.</div>'; return; }
   /* חותמת זמן במצב הסופי: אם התקיעה תחזור, נדע אם הבקשה בכלל חזרה. */
   const _stamp = new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  box.innerHTML = data.map(a=>{
+  box.innerHTML = _miss + data.map(a=>{
     const sys = a.kind !== 'עדכון';
     const ret = a.linked_type === 'lead' && (a.kind === 'פנייה חוזרת' || a.kind === 'נפתח מחדש');
     /* 🔴 מי כתב. `actor_id` ריק אינו מקרה קצה נדיר: מ-23/08/2026
@@ -48161,6 +48534,8 @@ boot();
     try{ await sb.schema('core').from('notifications').update({read_at: new Date().toISOString()}).eq('id', id); }catch(_e){}
     for(var i = 0; i < 40; i++){
       if(nfGo(n, true)) return;
+      /* 7.128.2 — TASKS מחזיק פתוחות בלבד: משימה שנסגרה לא תופיע בו. ברגע שהמשימות נטענו — recPull (nfGo בלי quiet), בלי להמתין 20 שניות. */
+      if(n.linked_type === 'task' && (TK_PART || TK_DONE_LOADED)) break;
       await new Promise(function(r){ setTimeout(r, 500); });
     }
     nfGo(n, false);
@@ -48946,9 +49321,10 @@ boot();
     if(!m) return;
     tries = (tries == null) ? 2400 : tries;
     var me = null, n = 0;
-    try{ me = ME; n = (LEADS && LEADS.length) || 0; }catch(e){}
+    var w2 = false;   /* 7.128.1 (F6) — גל 2 (אנשי הקשר) עוד בדרך: הכרטיס ייפתח איתם */
+    try{ me = ME; n = (LEADS && LEADS.length) || 0; w2 = !!LD2_WAIT; }catch(e){}
     var noPerm = !!me && typeof window.canView === 'function' && !window.canView('crm.leads');
-    if(!noPerm && (!me || !n)){ if(tries > 0) setTimeout(function(){ deepLead(tries - 1); }, 250); return; }
+    if(!noPerm && (!me || !n || w2)){ if(tries > 0) setTimeout(function(){ deepLead(tries - 1); }, 250); return; }
     var id = m[1].toLowerCase();
     try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
     if(noPerm){ toast('אין לך הרשאה לצפות בלידים'); return; }

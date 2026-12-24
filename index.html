@@ -4632,6 +4632,8 @@ tr.lb-on td{ background-color:#eef5fd !important; }
 @media(max-width:759.98px){ #addModal #a-save{ width:100%; } }
 .a-ownline{ display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-sm); color:var(--ink-2);
   padding:var(--sp-1h) var(--sp-2); border:1px dashed var(--line); border-radius:var(--r-md); background-color:#fbfcfe; }
+#addModal .a-ownline{ flex-wrap:wrap; }
+#addModal .a-ownline select{ width:auto; max-width:100%; min-width:0; flex:0 1 auto; }
 /* ---- רוחב שלוש עמודות תת-הסטטוס (6.107.0) ----
    רומן: "בשדות הסטטוסים תקטין טיפה את העמודות אם ניתן".
    נמדד שהן 146px כל אחת = 438px, ובכל שורה לכל היותר אחת מאוכלסת
@@ -5177,7 +5179,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.133.1</div>
+      <div class="ver">גרסה 7.134.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5337,7 +5339,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="ppsave-2026-12-23a">גרסה 7.133.1</div>
+    <div class="side-foot" title="newown-2026-12-24a">גרסה 7.134.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -7329,6 +7331,22 @@ async function doSetPassword(){
   }
 }
 
+/* 7.133.2 — loginnet (רומן, 24/12/2026): עד כאן כל כישלון בכניסה הציג "בדקו דוא"ל וסיסמה", גם כשהבקשה לא הגיעה לשרת.
+   נמדד: מהמחשב של עובד לא נרשם ביומני האימות אף ניסיון, והמסך אמר לו שהסיסמה שגויה — ואופסה סיסמה תקינה.
+   supabase-js אינו זורק על כשל רשת: הוא מחזיר error בשם AuthRetryableFetchError (status 0, או 502–504 מהשער).
+   🔴 "בדקו דוא"ל וסיסמה" נאמר רק כשהשרת ענה. שגיאה בלי status ובלי code = לא התקבלה תשובה מהשרת. */
+function authNetFail(error){
+  const st = +(error && error.status) || 0;
+  return !!error && (error.name === 'AuthRetryableFetchError' || st >= 500 || (!st && !error.code));
+}
+function loginErrText(error){
+  if(authNetFail(error)) return (typeof navigator !== 'undefined' && navigator.onLine === false)
+    ? 'אין חיבור לאינטרנט — הסיסמה לא נבדקה. התחברו לרשת ונסו שוב'
+    : 'אין חיבור לשרת המערכת — הסיסמה לא נבדקה. אם האינטרנט תקין, ייתכן שאנטי-וירוס או סינון ברשת חוסם את המערכת';
+  if(+error.status === 429 || /rate_limit/.test(String(error.code || ''))) return 'יותר מדי ניסיונות — המתינו דקה ונסו שוב';
+  return 'התחברות נכשלה — בדקו דוא"ל וסיסמה';
+}
+
 $('#loginBtn').onclick = async ()=>{
   const btn = $('#loginBtn');
   if(btn.disabled) return;                       /* מניעת שליחה כפולה */
@@ -7339,7 +7357,7 @@ $('#loginBtn').onclick = async ()=>{
   btn.disabled = true; btn.textContent = 'מתחבר…';
   try{
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if(error){ $('#loginErr').textContent = 'התחברות נכשלה — בדקו דוא"ל וסיסמה'; return; }
+    if(error){ console.warn('login', error.name, error.status, error.code); $('#loginErr').textContent = loginErrText(error); return; }
     try{
       if($('#rememberMe') && $('#rememberMe').checked) localStorage.setItem(RMB_KEY,'1');
       else localStorage.removeItem(RMB_KEY);
@@ -7407,7 +7425,7 @@ $('#forgotBtn').onclick = async ()=>{
   fb.disabled = true;
   try{
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    if(error) $('#loginErr').textContent = 'שליחת הקישור נכשלה — פנו למנהל המערכת';
+    if(error) $('#loginErr').textContent = authNetFail(error) ? 'אין חיבור לשרת המערכת — הקישור לא נשלח. בדקו את החיבור ונסו שוב' : 'שליחת הקישור נכשלה — פנו למנהל המערכת';
     else $('#loginOk').textContent = 'נשלח קישור לאיפוס סיסמה לכתובת שהוזנה';
   }catch(e){
     $('#loginErr').textContent = 'שליחת הקישור נכשלה — נסו שוב';
@@ -18706,7 +18724,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'ppsave-2026-12-23a';
+const BUILD_ID = 'newown-2026-12-24a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -40684,12 +40702,25 @@ function lbFillOpts(){
    ⚠️ וכל התאמה אומרת **לפי מה** נמצאה. נמדד: 277 שמות חוזרים בין 4,656
       לקוחות (הגרוע — 12 לאותו שם) ו-156 אימיילים כפולים; "לקוח קיים"
       בלי הנימוק הוא השערה שמוצגת כעובדה. */
+/* 7.134.0 — newown (רומן, 24/12/2026): "פותח ליד חדש עם הטלפון הזה שלא קיים במערכת אבל עמית כן קיים,
+   במידה ויש הצלבה שלא קיימת אל תציג התראה". שם זהה כשהטלפון (או האימייל) שהוקלד **שונה** מזה של הרשומה
+   אינו התאמה — זה אדם אחר עם אותו שם. true = יש מזהה שאפשר להשוות והוא שונה.
+   ⚠️ רשומה בלי טלפון ובלי אימייל, או טופס שעוד לא הוקלד בו טלפון — אין מה שסותר, והשם נספר כמו ב-7.2.2.
+   ⚠️ לקוח שהטלפון שהוקלד שייך לאיש קשר שלו (lbCx) אינו "טלפון אחר". */
+function lbDupContra(o, p9, e){
+  const op = lbP9(o.phone), oe = lbEm(o.email);
+  if(p9 && op && op !== p9){
+    const cx = (typeof CUSTS !== 'undefined' && CUSTS && typeof CONTS !== 'undefined' && CONTS) ? lbCx().get(p9) : null;
+    if(!(cx && cx.ids.has(o.id))) return true;
+  }
+  return !!(e && oe && oe !== e);
+}
 function lbDupHits(nm, ph, em){
   const p9 = lbP9(ph), e = lbEm(em), n = nm.length>=3 ? lbNm(nm) : '';
   const why = (o)=>{ const r=[];
     if(p9 && lbP9(o.phone)===p9) r.push('טלפון');
     if(e  && lbEm(o.email)===e)  r.push('אימייל');
-    if(n  && lbNm(o.full_name||o.name)===n) r.push('שם');
+    if(n  && lbNm(o.full_name||o.name)===n && (r.length || !lbDupContra(o, p9, e))) r.push('שם');
     return r; };
   const pick = (arr)=>arr.map(o=>({o, r:why(o)})).filter(x=>x.r.length);
   return { custs: (p9||e||n) ? pick(CUSTS||[]) : [],
@@ -40770,14 +40801,51 @@ window.lbDupCheck = ()=>{
    פתוחים זה על זה. */
 window.dupGoCust = id=>{ closeCards(); openCust(id); };
 window.dupGoLead = id=>{ closeCards(); openLead(id); };
+/* 7.134.0 — newown (רומן, 24/12/2026): "תאפשר לי לפתוח את הליד על עובד אחר. כמובן שגם המשימה תעבור אליו".
+   הבורר מוצג רק למי שמחלק לידים (crm.leads.assign) — בלי ההרשאה השרת דוחה פתיחה על אחר (guard:lead_own_transfer),
+   והשורה נשארת "הליד יישמר על שמך". המשימה: lead_task_now פותחת אותה על הבעלים הראשי של הליד.
+   🔴 הבורר נבנה פעם אחת בפתיחת הטופס; שינוי הבחירה מעדכן רק את העיגול ואת שורת ההסבר (lbNewOwnSync) —
+      ציור מחדש של השורה היה מאבד את המיקוד בבורר. */
+function lbNewOwnCan(){ return window.canEdit('crm.leads.assign'); }
+function lbNewOwnHint(key){
+  return (!key || key === lbMe()) ? 'גם המשימה שתיפתח אוטומטית תהיה על שמך.' : 'גם המשימה שתיפתח אוטומטית תהיה על שמו.';
+}
+function lbNewOwnPaint(){
+  const w = document.getElementById('a-ownline'); if(!w) return;
+  const me = lbMe();
+  if(!lbNewOwnCan()){
+    w.innerHTML = lbAva(me) + '<span>הליד יישמר על שמך — <b>'
+      + esc((LOWN_BY[me]||{}).name || (ME&&ME.full_name) || 'אתה')
+      + '</b> — וגם המשימה שתיפתח לו אוטומטית.</span>';
+    return;
+  }
+  /* ⚠️ ברירת המחדל תמיד "אני", גם כשאיני ברשימת אנשי המכירות או כשהרשימה לא נטענה — בדיוק מה שנשלח עד 7.133:
+     בורר ריק שמחייב בחירה היה חוסם פתיחת ליד על כשל טעינה של הרשימה. */
+  const reps = (LOWN||[]).filter(function(o){ return o.assignable && o.kind !== 'legacy'; });
+  const opts = reps.some(function(o){ return o.owner_key === me; }) ? reps
+    : [{ owner_key: me, name: (LOWN_BY[me]||{}).name || (ME&&ME.full_name) || 'אני' }].concat(reps);
+  w.innerHTML = '<span id="a-ownava">' + lbAva(me) + '</span><span>הליד ייפתח על שם</span>'
+    + '<select id="a-owner" aria-label="על שם מי נפתח הליד" onchange="lbNewOwnSync()">'
+    + opts.map(function(o){ return '<option value="' + esc(o.owner_key) + '"' + (o.owner_key === me ? ' selected' : '') + '>'
+        + esc(o.name) + (o.owner_key === me ? ' (אני)' : '') + '</option>'; }).join('')
+    + '</select><span id="a-ownhint">' + lbNewOwnHint(me) + '</span>';
+}
+window.lbNewOwnSync = function(){
+  const s = document.getElementById('a-owner'); if(!s) return;
+  const a = document.getElementById('a-ownava'), h = document.getElementById('a-ownhint');
+  if(a) a.innerHTML = lbAva(s.value);
+  if(h) h.textContent = lbNewOwnHint(s.value);
+};
+/* על שם מי נשמר הליד: הבחירה בבורר, ובלי ההרשאה (או בלי בורר) — אני. */
+function lbNewOwnKey(){
+  const s = document.getElementById('a-owner');
+  return (s && s.value && lbNewOwnCan()) ? s.value : lbMe();
+}
 $('#addBtn').onclick = ()=>{
   ['a-name','a-phone','a-email','a-company','a-city'].forEach(k=>{ const e=document.getElementById(k); if(e) e.value=''; });
   lbFillOpts();
   ['a-wacat'].forEach(k=>{ const e=document.getElementById(k); if(e) e.value=''; });
-  const _ow=document.getElementById('a-ownline');
-  if(_ow) _ow.innerHTML = lbAva(lbMe()) + '<span>הליד יישמר על שמך — <b>'
-    + esc((LOWN_BY[lbMe()]||{}).name || (ME&&ME.full_name) || 'אתה')
-    + '</b> — וגם המשימה שתיפתח לו אוטומטית.</span>';
+  lbNewOwnPaint();   /* 7.134.0 — newown */
   $('#a-err').textContent=''; const d=document.getElementById('a-dup'); if(d) d.innerHTML='';
   { const _pw=document.getElementById('a-phwarn'); if(_pw){ _pw.textContent=''; _pw.classList.add('hidden'); } }
   const _sv=document.getElementById('a-save'); if(_sv) _sv.disabled=false;
@@ -40793,6 +40861,7 @@ $('#a-save').onclick = async ()=>{
   const miss = [['a-name','שם מלא'],['a-phone','טלפון'],['a-source','מקור הגעה'],['a-type','סוג לקוח']]
                  .filter(([k])=>!g(k)).map(([,lb])=>lb);
   if(miss.length){ $('#a-err').textContent='חסרים שדות חובה: '+miss.join(' · ')+'.'; return; }
+  const _own = lbNewOwnKey();   /* 7.134.0 — newown: נקרא לפני כל כתיבה ושאלה */
   /* 🔴 7.2.0 — שער הכפילות נבדק שוב בשמירה: הכפתור המנוטרל אינו שער (מקלדת, הדבקה בלי input). */
   const _dv = lbDupVerdict(lbDupHits(g('a-name'), g('a-phone'), g('a-email')));
   /* 7.8.0 — _dupOv: תיאור ההתאמות שהותרו, נכתב כעדכון בליד אחרי שנוצר. null = לא הייתה התרה. */
@@ -40832,7 +40901,7 @@ $('#a-save').onclick = async ()=>{
   /* הבעלות **אחרי** ההכנסה ודרך ה-RPC: owner_id הוא מראה של crm.lead_owners,
      והכנסה ישירה יוצרת ליד שנראה משויך אך אין לו שורת בעלות. */
   if(data && data.id){
-    const { error:oe } = await sb.schema('crm').rpc('lead_set_owner',{ p_lead:data.id, p_owner:ME.id });
+    const { error:oe } = await sb.schema('crm').rpc('lead_set_owner',{ p_lead:data.id, p_owner:_own });
     if(oe) toast('הליד נוצר, אך שיוך הבעלות נכשל — '+oe.message);
     /* 7.8.0 — ההתרה מתועדת בליד עצמו (actor_id = ME, נאכף בפוליסי activities_actor_is_self). */
     if(_dupOv){
@@ -40854,6 +40923,7 @@ $('#a-save').onclick = async ()=>{
        למחרת בבוקר. רומן: "שתיפתח מיד". */
     const { error:te } = await sb.schema('crm').rpc('lead_task_now',{ p_lead:data.id });
     if(te) console.warn('lead_task_now', te);
+    if(!oe && _own !== ME.id) toast('הליד נפתח על שם ' + ((LOWN_BY[_own]||{}).name || 'העובד שנבחר') + ' ✓');
   }
   $('#addModal').classList.add('hidden'); await loadLeads();
 };

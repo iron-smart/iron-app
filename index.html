@@ -5179,7 +5179,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.144.0</div>
+      <div class="ver">גרסה 7.145.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5349,7 +5349,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="picklater-2026-12-28a">גרסה 7.144.0</div>
+    <div class="side-foot" title="awaitpay-2026-12-29a">גרסה 7.145.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -18784,7 +18784,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'picklater-2026-12-28a';
+const BUILD_ID = 'awaitpay-2026-12-29a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -28365,7 +28365,7 @@ function mktInit(){
    ⚠️ הבחירה נקראת בכל ציור (זיכרון הסשן, ואז localStorage) ולא נשמרת במשתנה שנטען פעם אחת — מה שנשמר לפני הציור חל מיד,
       וכשל של localStorage (גלישה פרטית) אינו מבטל את הלחיצה. */
 const VSEC = {
-  sana: [['sales','מכירות',['sa-hero','sa-monthly','sa-orders']], ['pipe','צנרת',['sa-pref','sa-health','sa-offers']],
+  sana: [['sales','מכירות',['sa-hero','sa-monthly','sa-orders']], ['pipe','צנרת',['sa-await','sa-pref','sa-health','sa-offers']],
          ['team','צוות',['sa-reps','sa-week']], ['trend','מגמות',['sa-time','sa-types','sa-lost']]],
   mkt:  [['sales','מכירות',['mkt-sales','mkt-orders']], ['leads','לידים',['mkt-kpi','mkt-more','mkt-trend','mkt-fr','mkt-intent','mkt-lost','mkt-quality']],
          ['camp','מקורות וקמפיינים',['mkt-sources','mkt-campaigns','mkt-owners','mkt-spend']], ['pivot','ניתוח דינמי',['mkt-pivot']]] };
@@ -28688,6 +28688,28 @@ const SA_FLAGS = [
   ['late',  'המשימה הבאה באיחור', o=>!!o.overdue],
   ['none',  'בלי צעד הבא',         o=>!!o.no_task],
 ];
+/* 7.145.0 — awaitpay. רומן, 28/12/2026: "תציג לנו בניתוח מכירות הצעות שאושרו אבל עדיין לא שולמו כלום לא עברו להזמנה",
+   ו"שים לב זה לא נחשב במכירות, רק לתצוגה בניתוח" ⇒ מדור הצנרת, ואף סכום כאן אינו נכנס לאריחי המכירות, ליעדים או לעמלות.
+   🔴 הכלל (מה נחשב תשלום ומה נחשב הזמנה) בשרת בלבד — d.await_pay. שרת בלי המפתח ⇒ אין כרטיס, ולא "אין הצעות". */
+function saAwPay(o){
+  const m = o.method || '';
+  if(+o.docs) return (m ? m+' · ' : '')+'הועלתה אסמכתא';
+  if(o.link)  return (m ? m+' · ' : '')+(o.link==='נפתח' ? 'הקישור נפתח ולא שולם' : 'הקישור עוד לא נפתח');
+  return m==='אשראי' ? 'אשראי · אין קישור פעיל' : (m || '—');
+}
+function saAwait(d){
+  const L = d.await_pay; if(!Array.isArray(L)) return '';
+  const g = o=> o.gross==null ? null : +o.gross, S = L.reduce((a, o)=>a + (g(o)||0), 0);
+  return '<div class="sa-card" id="sa-await"><h3>אושרו ועדיין לא שולמו <span class="cnt">'+(L.length ? L.length+' · '+shekel(Math.round(S))+' כולל מע״מ · ' : '')+'לא נספר במכירות</span></h3>'+
+    '<div class="sa-sub">הלקוח אישר את ההצעה, לא התקבל שום תשלום ולא נפתחה הזמנה. נכון לעכשיו, בלי קשר לטווח שבסרגל. באדום: 3 ימים ומעלה מאז האישור.</div>'+
+    (L.length ? '<div class="tbl-wrap"><table class="tbl" data-gs="own"><thead><tr><th>לקוח</th><th>בעלים</th><th>אושרה</th><th class="num">ימים מאז</th><th class="num">כולל מע״מ</th><th class="num">לפני מע״מ</th><th>תשלום</th><th>המשימה הבאה</th></tr></thead><tbody>'+
+      L.map(o=>'<tr class="clk" data-id="'+esc(o.id)+'" onclick="openDeal(\''+jsq(o.id)+'\')"><td><b>'+esc(o.cust||o.name||'')+'</b>'+(o.pq ? ' <small class="sa-pq">'+esc(o.pq)+'</small>' : '')+'</td>'+
+        '<td>'+esc(saFirst(o.own))+'</td><td>'+(o.approved ? esc(fmtD(o.approved)) : '—')+'</td>'+
+        '<td class="num'+(+o.days>=3 ? ' sa-warn' : '')+'">'+(o.days==null ? '—' : +o.days)+'</td>'+
+        '<td class="num">'+(g(o)==null ? '—' : shekel(Math.round(g(o))))+'</td><td class="num">'+shekel(Math.round(+o.amount||0))+'</td>'+
+        '<td>'+esc(saAwPay(o))+'</td><td>'+saDue(o)+'</td></tr>').join('')+'</tbody></table></div>'
+     : '<div class="empty">אין הצעות שאושרו וממתינות לתשלום</div>')+'</div>';
+}
 function saHealth(d){
   const open = d.open || [], sum = l=> l.reduce((a,o)=>a+(+o.amount||0),0);
   const tiles = SA_FLAGS.map(([k,l,f])=>{ const L = open.filter(f);
@@ -29277,7 +29299,7 @@ window.renderSana = function(){
   if(hit.err){ body.innerHTML = loadFail('', hit.err === true ? '' : hit.err, 'saRefresh()'); return; }
   if(!D){ body.innerHTML = '<div class="empty">אין לך הרשאה לניתוח המכירות</div>'; return; }
   const _fk = saFocusGrab(body);   /* סקירה #50 */
-  body.innerHTML = saHero() + saMonthly() + saOrders() + saPref(D) + saWeekly(D) + saHealth(D) + saOffers(D) + saTime(D) + saReps(D) + saTypes(D) + saLost(D); vsApply('sana'); saFocusPut(body, _fk);   /* 7.68.0 — סך המכירות = פריוריטי, בראש */   /* 7.47.0 — מועדפות במקום התחזית; "דיוק התחזית" ירד · 7.54.0 — הרשימה האוטומטית "מתנדנדות" ירדה */
+  body.innerHTML = saHero() + saMonthly() + saOrders() + saAwait(D) + saPref(D) + saWeekly(D) + saHealth(D) + saOffers(D) + saTime(D) + saReps(D) + saTypes(D) + saLost(D); vsApply('sana'); saFocusPut(body, _fk);   /* 7.68.0 — סך המכירות = פריוריטי, בראש */   /* 7.47.0 — מועדפות במקום התחזית; "דיוק התחזית" ירד · 7.54.0 — הרשימה האוטומטית "מתנדנדות" ירדה */
 };
 /* ===== 7.48.0 — comm: "עמלות" =====
    רומן, 30/10/2026: "כשנרצה לפרוס את זה לאנשי המכירות בדשבורד זה יצטרך להיות לחיץ כלומר הם כן ירצו להראות איך

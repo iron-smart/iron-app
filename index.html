@@ -4833,7 +4833,8 @@ tr.lb-on td{ background-color:#eef5fd !important; }
 #tab-sana .sa-glm > b{ font-size:var(--fs-h); font-weight:800; color:var(--navy); line-height:1.35; }
 #tab-sana .sa-glm > .v{ font-size:var(--fs-sm); color:var(--ink-2); white-space:nowrap; line-height:1.5; }
 #tab-sana .sa-glm > .s{ font-size:var(--fs-sm); font-weight:700; white-space:nowrap; }
-#tab-sana .sa-glm > .pj{ font-size:var(--fs-sm); color:var(--ink-2); white-space:nowrap; line-height:1.5; }
+#tab-sana .sa-glm > .pj{ font-size:var(--fs-sm); color:var(--ink-2); line-height:1.5; }
+#tab-sana .sa-glm > .pjt{ font-size:var(--fs-xs); color:var(--ink-3); line-height:1.5; }   /* 7.146.0 — צפי לכל המכירות */
 #tab-sana .sa-glm > .ok{ color:var(--green); }
 #tab-sana .sa-glm > .mid{ color:var(--amber); }
 #tab-sana .sa-glm > .bad{ color:var(--red); }
@@ -5179,7 +5180,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
   <div class="card">
     <div class="brand">
       <img class="wm" id="loginLogo" src="assets/logo-white.png" alt="IRON FITNESS" onerror="this.style.display='none'; var d=document.createElement('div'); d.className='wmtxt'; d.textContent='IRON FITNESS'; if(this.parentNode) this.parentNode.insertBefore(d,this);">
-      <div class="ver">גרסה 7.145.3</div>
+      <div class="ver">גרסה 7.146.0</div>
     </div>
     <div class="form">
       <h1>ברוכים הבאים</h1>
@@ -5349,7 +5350,7 @@ tr.lb-on td{ background-color:#eef5fd !important; }
       </div>
       <button class="side-out" id="logoutBtn" title="יציאה מהמערכת" aria-label="יציאה מהמערכת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </div>
-    <div class="side-foot" title="lead50-2026-12-30a">גרסה 7.145.3</div>
+    <div class="side-foot" title="closevat-2026-12-31a">גרסה 7.146.0</div>
     <button class="side-collapse" title="כיווץ התפריט" aria-label="כיווץ התפריט" onclick="setSide(false)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </aside>
   <button id="sideOpenTab" title="פתיחת התפריט" aria-label="פתיחת התפריט" onclick="setSide(true)"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -18794,7 +18795,7 @@ window.createProtocol = async (orderId, ctx)=>{
    כאן הוא ברמה העליונה, לפני המודול. שני הצרכנים ממשיכים לעבוד: ייצוא
    המחירון פותר אותו לקסיקלית, ובלוק הגרסה מהסקופ הגלובלי.
    זה הצימוד היחיד שמנע ממודול התמחור להיות ניתן לחילוץ. */
-const BUILD_ID = 'lead50-2026-12-30a';
+const BUILD_ID = 'closevat-2026-12-31a';
 window.BUILD_ID = BUILD_ID;
 /* ===== סביבת בדיקה (iron-smart.github.io/iron-app-next) =====
    אותו קוד, אותו מסד. ההבדל היחיד: לא בודקים גרסה (BUILD_ID כאן תמיד חדש מהגרסה
@@ -28512,7 +28513,10 @@ function saGoals(m, D, G, to){
     /* סקירה #66 — אותו כלל של saGlRing (7.106.1): מעל 999% ⇒ "999%+" עם הסבר; יעד שהוקלד בלי אפסים הציג כאן 93750% */
     const pm = act / goal, pBig = pm >= 10;
     main = '<div class="sa-glm" data-k="sales"><span class="l">מתהליכי מכירה</span><b'+(pBig ? ' title="'+esc('היעד נמוך מאוד ביחס לביצוע — כדאי לבדוק אותו בעריכת היעדים. '+saMoney(act)+' מתוך '+saMoney(goal))+'"' : '')+'>'+(pBig ? '999%+' : Math.round(100 * pm)+'%')+'</b><span class="v">'+saMoney(act)+' מתוך '+saMoney(goal)+'</span>'+
-      (pj != null ? '<span class="pj">צפי לסוף החודש '+saMoney(pj)+'</span>' : '')+'</div>';
+      /* 7.146.0 — closevat (רומן, 31/12/2026: "איך הצפי לסוף חודש יותר נמוך ממה שנמכר?"): הצפי הוא של מתהליכי מכירה בלבד, והמספר
+         הגדול למעלה הוא כל המכירות — הכיתוב אומר זאת, ומתחתיו בקטן הצפי לכל המכירות, באותה נוסחה (total ÷ el × tot). */
+      (pj != null ? '<span class="pj">צפי מתהליכי מכירה '+saMoney(pj)+'</span>'+
+        (D.total && D.total.net != null ? '<span class="pjt">צפי לכל המכירות, כולל אתר '+saMoney(+D.total.net / W.el * W.tot)+'</span>' : '') : '')+'</div>';
   }
   const sc = cuSegColors();
   const rings = sg.map(s=>saGlRing(mdPill(s, sc), segAct(s), G.seg[s], W, s)).join('')+(G.web > 0 ? saGlRing(mdPill('אתר', {}), +(bc.web||{}).net||0, G.web, W, 'web') : '');   /* 7.108.1 — שבב ניטרלי: כל השמות באותו גובה */
@@ -29969,14 +29973,16 @@ window.dlCloseCalc = id=>{
   const d = (typeof DEALS !== 'undefined' && Array.isArray(DEALS) ? DEALS : []).find(x=>x.id===id) || {};
   CC.deal = id;
   const e = ccEl(), f = document.getElementById('dl-ccform');
-  f.innerHTML = ccFormHtml('cc', String(Math.round(+d.amount||0)));
+  /* 7.146.0 — closevat (רומן, 31/12/2026: "החישוב בתשלום תמיד כולל מעמ ברירת מחדל"): אותו סכום כולל מע״מ שמוצג בכרטיס (dlAmtVCell) */
+  const g = d.amount_incl_vat != null ? +d.amount_incl_vat : (+d.amount||0) * VAT_RATE;
+  f.innerHTML = ccFormHtml('cc', String(Math.round((g||0) * 100) / 100));
   f.querySelectorAll('input,select').forEach(x=>x.addEventListener('input', ()=>ccQueue('cc')));
   e.classList.remove('hidden');
   ccRun();
 };
 /* 7.51.0 — הטופס במקום אחד: p = 'cc' (החלונית) או 'ccs' (המסך). */
 function ccFormHtml(p, amt){
-  return '<label><span>סכום ההצעה לפני מע״מ</span><input id="'+p+'-amt" type="number" min="0" step="1" value="'+esc(amt)+'"></label>'
+  return '<label><span>סכום ההצעה כולל מע״מ</span><input id="'+p+'-amt" type="number" min="0" step="any" value="'+esc(amt)+'"></label>'
     + '<label><span>אמצעי תשלום</span><select id="'+p+'-m">'+CC_METHODS.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('')+'</select></label>'
     + '<label><span>מספר תשלומים</span><input id="'+p+'-n" type="number" min="1" max="36" step="1" value="1"></label>'
     + '<label><span>הנחה נוספת (%)</span><input id="'+p+'-x" type="number" min="0" max="50" step="0.5" value="0"></label>';
@@ -29992,7 +29998,7 @@ async function ccRun(p){
   /* 7.55.0 — בקופה הסכום מוצג עם מפרידי אלפים ("120,000"), ולכן נקרא דרך ccsNum ולא +value */
   const amt = Math.max(0, ccsNum(v('amt'))), m = v('m') || 'credit';
   const n = Math.max(1, Math.round(+(v('n') || 1))), x = Math.min(50, Math.max(0, +(v('x') || 0)));   /* 7.50.3 — כמו השרת: 0–50 */
-  const iv = k === 'ccs' && !!(document.getElementById('ccs-vat') || {}).checked;   /* 7.55.0 — "הסכום כולל מע״מ" בקופה בלבד; השרת מנכה */
+  const iv = k === 'cc' || !!(document.getElementById('ccs-vat') || {}).checked;   /* 7.146.0 — החלונית תמיד כולל מע״מ; בקופה לפי התיבה (מסומנת מראש). השרת מנכה */
   const seq = ++S.seq;
   if(k === 'ccs') ccsSeg(m);
   /* 7.51.0 — במסך אין עסקה שממנה בא הסכום: בלי סכום אין מה לחשב, ואין קריאה לשרת. ה-seq כבר עלה — תשובה ישנה לא תדרוס.
@@ -30021,6 +30027,7 @@ function ccHtml(R, idle, err){
     /* 7.53.2 — מ-closing_calc v5 הסף נבדק על ההנחה הכללית (מדרגה + נוספת) בלבד; הנחת תנאי התשלום אינה נספרת בו.
        "סך ההנחה עד 8%" תיאר את הסף הישן — רומן, 31/10/2026: "כן, לתקן". */
     : '<div class="cc-st cc-ok"><b>אין צורך באישור מנהל</b>'+(D.approval_over==null ? '' : '<div>הנחה כללית עד '+ccPct(D.approval_over)+' (בלי הנחת תנאי התשלום)</div>')+'</div>';
+  const dg = !!D.incl_vat && D.amount_in != null && D.gross != null;
   const n = +D.n || 1, ci = +D.customer_interest_ils || 0, tot = ci > 0 && D.gross_with_interest != null ? D.gross_with_interest : D.gross;
   const hero = '<div class="cc-hero"><span>ללקוח, כולל מע״מ'+(ci > 0 ? ' וריבית' : '')+'</span><b>'+(has ? ccIls(tot) : dash)+'</b>'
     + '<small>'+(!has ? '&nbsp;' : n > 1 ? n+' תשלומים × '+ccIls(D.per_payment) : 'תשלום אחד')+'</small></div>';
@@ -30031,7 +30038,8 @@ function ccHtml(R, idle, err){
         row('סכום ההצעה'+(A.label ? ' · '+esc(A.label) : ''), !has ? dash : A.pct==null ? 'לאישור מנהל' : ccPct(A.pct))
       + row('תנאי תשלום'+(T.label ? ' · '+esc(T.label) : ''), has ? ccPct(T.pct) : dash)
       + row('הנחה נוספת', has ? ccPct(D.disc_extra) : dash)
-      + row('סך ההנחה', has ? ccPct(D.disc_total)+' · '+ccIls(D.discount_ils) : dash, 'cc-tot'))
+      /* 7.146.0 — כשהסכום כולל מע״מ גם ההנחה בש״ח כוללת מע״מ (amount_in = מה שהוקלד, ולא amount_gross שעבר עיגול הלוך-חזור), כך שסכום ההצעה פחות ההנחה = כולל מע״מ ללקוח */
+      + row('סך ההנחה'+(dg ? ' כולל מע״מ' : ''), has ? ccPct(D.disc_total)+' · '+ccIls(dg ? D.amount_in - D.gross : D.discount_ils) : dash, 'cc-tot'))
     + card('ללקוח',
         row('לפני מע״מ', has ? ccIls(D.net) : dash)
       + row('כולל מע״מ', has ? ccIls(D.gross) : dash)
@@ -30062,9 +30070,9 @@ function ccsPadHtml(){
   const step = (f, id, a, attrs, lbl)=>'<div class="cc-step"><button type="button" aria-label="'+a[0]+'" onclick="ccsStep(\''+f+'\',-1)">−</button>'
     + '<input id="'+id+'" type="number" '+attrs+' aria-label="'+lbl+'"><button type="button" aria-label="'+a[1]+'" onclick="ccsStep(\''+f+'\',1)">+</button></div>';
   return '<section class="st-card cc-pad"><div class="cc-disp"><div class="cc-disp-top"><span>סכום ההצעה</span>'
-    + '<label class="cc-vat"><input type="checkbox" id="ccs-vat"> הסכום כולל מע״מ</label></div>'
+    + '<label class="cc-vat"><input type="checkbox" id="ccs-vat" checked> הסכום כולל מע״מ</label></div>'
     + '<div class="cc-disp-amt"><span class="cc-cur">₪</span><input id="ccs-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום ההצעה"></div>'
-    + '<div class="cc-disp-sub" id="ccs-amt-sub">לפני מע״מ, כולל משלוח</div></div>'
+    + '<div class="cc-disp-sub" id="ccs-amt-sub">כולל מע״מ, כולל משלוח</div></div>'
     + '<div class="cc-keys">'+CC_PAD.map(key).join('')+'</div></section>'
     + '<section class="st-card cc-terms"><div class="st-hd"><h3>תנאי התשלום</h3></div><div class="cc-tbody">'
     + '<div><div class="cc-lbl" id="ccs-mlbl">אמצעי תשלום</div><input type="hidden" id="ccs-m" value="credit">'

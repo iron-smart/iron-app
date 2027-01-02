@@ -343,17 +343,21 @@ function makePad(canvasId,hintId,clearId,onChange){
   const canvas=document.getElementById(canvasId), hint=document.getElementById(hintId);
   const ctx=canvas.getContext('2d');
   let drew=false, drawing=false;
-  function fit(){ const r=canvas.getBoundingClientRect(); const img=drew?canvas.toDataURL():null;
-    canvas.width=r.width*2; canvas.height=340; ctx.scale(2,2); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.strokeStyle='#0b1620';
-    if(img){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,r.width,170); im.src=img; } }
+  /* 02/01/2027 (sigkeep) — החתימה נשמרת כנקודות ומצוירת מחדש מיד, בלי תמונה שנטענת מאוחר יותר: עד שנטענה הלוח
+     היה ריק, ושינויי גודל רצופים (מקלדת שנסגרת, סיבוב מסך) איבדו או עיוותו את החתימה. baseW = הרוחב שעליו נחתמה, k = ההקטנה למסך צר ממנו. */
+  let strokes=[], baseW=0, curW=0, k=1;
+  function fit(){ const w=canvas.getBoundingClientRect().width; if(!w||w===curW) return;
+    curW=w; if(!strokes.length) baseW=w; k=Math.min(1,w/baseW);
+    canvas.width=w*2; canvas.height=340; ctx.scale(2*k,2*k); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.strokeStyle='#0b1620';
+    strokes.forEach(s=>{ ctx.beginPath(); ctx.moveTo(s[0][0],s[0][1]); for(let i=1;i<s.length;i++) ctx.lineTo(s[i][0],s[i][1]); if(s.length>1) ctx.stroke(); }); }
   fit(); addEventListener('resize',fit);
-  function pos(e){ const r=canvas.getBoundingClientRect(); const p=e.touches?e.touches[0]:e; return [p.clientX-r.left, p.clientY-r.top]; }
-  function start(e){ e.preventDefault(); drawing=true; hint.style.display='none'; const [x,y]=pos(e); ctx.beginPath(); ctx.moveTo(x,y); }
-  function move(e){ if(!drawing) return; e.preventDefault(); const [x,y]=pos(e); ctx.lineTo(x,y); ctx.stroke(); if(!drew){ drew=true; onChange&&onChange(); } }
+  function pos(e){ const r=canvas.getBoundingClientRect(); const p=e.touches?e.touches[0]:e; return [(p.clientX-r.left)/k, (p.clientY-r.top)/k]; }
+  function start(e){ e.preventDefault(); fit(); drawing=true; hint.style.display='none'; if(curW>baseW) baseW=curW; const [x,y]=pos(e); strokes.push([[x,y]]); ctx.beginPath(); ctx.moveTo(x,y); }
+  function move(e){ if(!drawing) return; e.preventDefault(); const [x,y]=pos(e); strokes[strokes.length-1].push([x,y]); ctx.lineTo(x,y); ctx.stroke(); if(!drew){ drew=true; onChange&&onChange(); } }
   function end(){ drawing=false; }
   canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); addEventListener('mouseup',end);
   canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',end);
-  document.getElementById(clearId).onclick=()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); drew=false; hint.style.display='grid'; onChange&&onChange(); };
+  document.getElementById(clearId).onclick=()=>{ strokes=[]; drawing=false; curW=0; fit(); drew=false; hint.style.display='grid'; onChange&&onChange(); };
   // חיתוך לגבולות הדיו והקטנה — משקל מינימלי
   function trimmed(){
     const w=canvas.width,h=canvas.height;
